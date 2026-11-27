@@ -1,5 +1,6 @@
 #include "pch.hpp"
 #include "port.hpp"
+#include "port-timer.hpp"
 
 #include "port/glfw3/port-glfw.hpp"
 #include "game/core/common.hpp"
@@ -29,10 +30,11 @@ namespace Port {
 #ifdef WINDOWS
 static void* g_app_mutex {};
 #endif
+Seconds g_prev_tp {}; // Для хранения времени кадра и вычисления Dt
 
 #ifdef WINDOWS
 // выводит окно с ошибкой
-static inline void draw_error_window(cr<Str> msg) {
+static void draw_error_window(cr<Str> msg) {
   std::setlocale(LC_ALL, "en_US.utf8");
   std::wstring msg_wstr;
   msg_wstr.resize(msg.size());
@@ -40,19 +42,6 @@ static inline void draw_error_window(cr<Str> msg) {
   MessageBoxW(NULL, msg_wstr.c_str(), L"Error", MB_ICONERROR | MB_OK);
 }
 #endif
-
-void process_error(cr<Str> error) {
-  std::cerr << error << std::endl;
-
-  bool print_source_bak = hpw::logger.config.print_source;
-  hpw::logger.config.print_source = false;
-  log_error << error;
-  hpw::logger.config.print_source = print_source_bak;
-
-#ifdef WINDOWS
-  draw_error_window(error);
-#endif
-}
 
 static void init_platform() {
   log_info << "platform initialization...";
@@ -109,6 +98,20 @@ static void free_app_mutex() {
 #endif
 }
 
+// обработка всего что связано с Dt и таймерами
+static void time_process() {
+  cauto tp = safe_call(Port::get_time);
+  auto frame_time = tp - g_prev_tp; // время прошедшее между кадрами
+  frame_time = std::max<Seconds>(0, frame_time); // назад идти не должно
+  g_prev_tp = tp;
+
+  Port::frame_time_accum += frame_time;
+  // лимит спасающий от лагов и зависшего окна при перетаскивании:
+  const Seconds FRAME_TIME_LIMIT = hpw::target_tick_time * 2.0;
+  Port::frame_time_accum = std::min(Port::frame_time_accum, FRAME_TIME_LIMIT);
+}
+
+//------------------------------------------------------------------------------
 
 void init(int argc, char** argv) {
   init_platform();
@@ -117,7 +120,12 @@ void init(int argc, char** argv) {
 }
 
 bool is_ran() { return glfw3_is_ran(); }
-void update() { glfw3_update(); }
+
+void update() {
+  time_process();
+  glfw3_update(); 
+}
+
 void render_canvas() { glfw3_render_canvas(); }
 void sync() { glfw3_sync(); }
 
@@ -126,6 +134,19 @@ void finalize() {
   glfw3_finalize();
   free_app_mutex();
   log_info << "Корректное завершение";
+}
+
+void process_error(cr<Str> error) {
+  std::cerr << error << std::endl;
+
+  bool print_source_bak = hpw::logger.config.print_source;
+  hpw::logger.config.print_source = false;
+  log_error << error;
+  hpw::logger.config.print_source = print_source_bak;
+
+#ifdef WINDOWS
+  draw_error_window(error);
+#endif
 }
 
 } // Port ns

@@ -1,5 +1,6 @@
 #include "pch.hpp"
 #include "game.hpp"
+#include "game/core/graphic.hpp"
 #include "port/port-timer.hpp"
 #include "port/port.hpp"
 
@@ -17,6 +18,8 @@ void update(Delta_time dt) {
 
 void render_canvas() {
   // TODO
+  log_info << "acc:" << Port::frame_time_accum
+    << ", alph:" << graphic::render_alpha;
 }
 
 void finalize() {

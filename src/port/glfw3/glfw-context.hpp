@@ -39,7 +39,7 @@ struct Glfw3_context {
   bool rebind_key_mode {false};
   hpw::keycode key_for_rebind {hpw::keycode::error}; // появится при hpw::rebind_key
   bool once_gamma_conf {true}; // защита от циклического выставления гаммы
-  std::optional<uint32_t> custom_seed {};
+  std::optional<uint32_t> custom_seed {}; // Если задан, то сид игры подменится на этот
 };
 
 inline Glfw3_context g_ctx {};
