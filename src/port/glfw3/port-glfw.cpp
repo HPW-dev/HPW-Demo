@@ -83,7 +83,7 @@ static void init_random() {
 // Обработчик для Ctrl+C
 static void signal_handler(int signal) {
   if (signal == SIGINT) {
-    log_info << "Закрытие через SIGINT...";
+    log_warning << "Закрытие через SIGINT...";
     g_ctx.is_ran = false;
   }
 }
@@ -204,7 +204,7 @@ bool glfw3_is_ran() {
 }
 
 void glfw3_update() {
-  // TODO update states
+  // TODO pool events
 }
 
 void glfw3_render_canvas() {
