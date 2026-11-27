@@ -20,7 +20,7 @@ inline double gamma            {1};    // уровень гаммы
 inline Delta_time effect_state {};     // используется в графических алгоритмах (как time переменнная)
 
 // interpolation:
-inline Delta_time lerp_alpha     {};     // для интерполяции движение при рендерере
+inline Delta_time render_alpha     {};   // для интерполяции движение при рендерере
 inline bool enable_motion_interp {true}; // плавное движение
 
 // frameskip:

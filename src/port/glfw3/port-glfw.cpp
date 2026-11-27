@@ -160,9 +160,9 @@ static void init_port(int argc, char** argv) {
   init_random();
   print_logo();
 
-#ifndef DISABLE_CONFIG
-  load_config();
-#endif
+  #ifndef DISABLE_CONFIG
+    load_config();
+  #endif
 
   if (g_ctx.start_fullscreen.has_value())
     graphic::fullscreen = *g_ctx.start_fullscreen;

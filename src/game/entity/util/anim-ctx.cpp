@@ -129,10 +129,10 @@ void Anim_ctx::draw(Image& dst, cr<Entity> entity, const Vec offset) const {
   const bool use_interp = graphic::enable_motion_interp && !graphic::render_lag &&
      !entity.status.no_motion_interp;
   if (use_interp) { // применить интерполированные координаты для рисования объекта
-    _drawed_pos.x = std::lerp<real>(old_draw_pos.x, cur_draw_pos.x, graphic::lerp_alpha);
-    _drawed_pos.y = std::lerp<real>(old_draw_pos.y, cur_draw_pos.y, graphic::lerp_alpha);
-    cur_contour_draw_pos.x = std::lerp<real>(old_contour_draw_pos.x, cur_contour_draw_pos.x, graphic::lerp_alpha);
-    cur_contour_draw_pos.y = std::lerp<real>(old_contour_draw_pos.y, cur_contour_draw_pos.y, graphic::lerp_alpha);
+    _drawed_pos.x = std::lerp<real>(old_draw_pos.x, cur_draw_pos.x, graphic::render_alpha);
+    _drawed_pos.y = std::lerp<real>(old_draw_pos.y, cur_draw_pos.y, graphic::render_alpha);
+    cur_contour_draw_pos.x = std::lerp<real>(old_contour_draw_pos.x, cur_contour_draw_pos.x, graphic::render_alpha);
+    cur_contour_draw_pos.y = std::lerp<real>(old_contour_draw_pos.y, cur_contour_draw_pos.y, graphic::render_alpha);
   } else {
     _motion_interp_reset = true;
   }
