@@ -5,6 +5,7 @@
 namespace Game {
 
 void init() {
+  log_info << "Game core initialization...";
   // TODO
 }
 
@@ -17,6 +18,7 @@ void render_canvas() {
 }
 
 void finalize() {
+  log_info << "Game finalization...";
   // TODO
 }
 

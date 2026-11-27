@@ -116,7 +116,7 @@ void delay_sec(const Seconds seconds) {
 }
 
 void calibrate_delay(const Seconds target) {
-  log_info << "delay timer calibration...";
+  log_info << "Timer calibration...";
   log_debug << std::format("целевая задержка {} сек.", target);
   assert(target >= 1.0 / 10'000.0 && target <= 1.0);
 
@@ -201,7 +201,7 @@ void set_timer(cr<Str> name) {
 
   // При ручной смене таймера сбрасываем старую калибровку
   g_delay_error = 0.0;
-  log_debug << "selected delay timer: " << g_timer_name;
+  log_info << "Selected timer: " << g_timer_name;
 } // set_timer
 
 Str get_timer() { return g_timer_name; }
