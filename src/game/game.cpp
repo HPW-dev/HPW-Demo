@@ -18,12 +18,10 @@ void update(Delta_time dt) {
 
 void render_canvas() {
   // TODO
-  log_info << "acc:" << Port::frame_time_accum
-    << ", alph:" << graphic::render_alpha;
 }
 
 void finalize() {
-  log_info << "Game finalization...";
+  log_debug << "Game finalization...";
   // TODO
 }
 

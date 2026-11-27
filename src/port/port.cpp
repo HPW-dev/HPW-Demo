@@ -4,6 +4,7 @@
 
 #include "port/glfw3/port-glfw.hpp"
 #include "game/core/common.hpp"
+#include "game/core/core.hpp"
 
 #ifdef WINDOWS
   #ifndef NOMINMAX
