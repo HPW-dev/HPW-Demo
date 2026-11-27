@@ -206,7 +206,7 @@ void set_timer(cr<Str> name) {
 
 Str get_timer() { return g_timer_name; }
 
-Seconds get_cur_time() {
+Seconds system_uptime() {
   return std::chrono::duration_cast<std_seconds>(
     std::chrono::steady_clock::now().time_since_epoch()).count();
 }

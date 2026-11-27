@@ -3,7 +3,7 @@
 
 #include "game/core/core-window.hpp"
 #include "game/input/keys.hpp"
-#include "util/num-types.hpp"
+#include "port/port-timer.hpp"
 #include "util/str.hpp"
 
 
@@ -67,6 +67,6 @@ void finalize();
 /* Накапливает прошедшее время между кадрами, потом из аккумулятора вычитается
 целевой Dt для стабильного фиксированного тикрейта. Так же используется для
 вычисления интерполяции движения при рендере. */
-inline Delta_time frame_time_accum {};
+inline Seconds frame_time_accum {};
 
 } // Port ns

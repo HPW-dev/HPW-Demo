@@ -13,5 +13,5 @@ void calibrate_delay(const Seconds target);
 void set_timer(cr<Str> name);
 // унать какой таймер используется сейчас
 Str get_timer();
-// время в секундах после старта программы
-Seconds get_cur_time();
+// время в секундах после старта системы
+Seconds system_uptime();
