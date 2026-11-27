@@ -1,13 +1,8 @@
-#include <filesystem>
-#include <iostream>
-#include <chrono>
-#include <format>
-
+#include "pch.hpp"
 #include "log.hpp"
 #include "util/file/std-stream.hpp"
-#include "util/str-util.hpp"
 
-// не перемещать это ниже чем log.hpp и str-util.hpp
+
 #ifdef WINDOWS
   #ifndef NOMINMAX
     #define NOMINMAX
@@ -19,31 +14,24 @@
   #include <windows.h>
 #endif
 
-#include "util/platform.hpp"
-#include "util/error.hpp"
 
 namespace hpw {
 
 Logger::~Logger() {
-  // вернуть цвета как были
+  std::lock_guard lock(Logger::mu);
   set_color(Logger_stream::standard);
   close_log_file();
 }
 
-void Logger::set_stream(Logger_stream stream) {
-  Logger::config.stream = stream;
-}
-
 void Logger::set_color(Logger_stream stream) {
 #ifdef WINDOWS
-  // выбор винапишного цвета
   WORD color_console;
   switch (stream) {
     default:
-    case Logger_stream::info: color_console = FOREGROUND_BLUE | FOREGROUND_RED | FOREGROUND_GREEN; break;
+    case Logger_stream::info:    color_console = FOREGROUND_BLUE | FOREGROUND_RED | FOREGROUND_GREEN; break;
     case Logger_stream::warning: color_console = FOREGROUND_INTENSITY | FOREGROUND_RED | FOREGROUND_GREEN; break;
-    case Logger_stream::debug: color_console = FOREGROUND_INTENSITY | FOREGROUND_BLUE; break;
-    case Logger_stream::error: color_console = FOREGROUND_INTENSITY | FOREGROUND_RED; break;
+    case Logger_stream::debug:   color_console = FOREGROUND_INTENSITY | FOREGROUND_BLUE; break;
+    case Logger_stream::error:   color_console = FOREGROUND_INTENSITY | FOREGROUND_RED; break;
   }
 
   ::HANDLE stdout_console = ::GetStdHandle(STD_OUTPUT_HANDLE);
@@ -52,27 +40,30 @@ void Logger::set_color(Logger_stream stream) {
     ::SetConsoleTextAttribute(stdout_console, color_console);
   if (stderr_console != INVALID_HANDLE_VALUE)
     ::SetConsoleTextAttribute(stderr_console, color_console);
-#else // Linux
-  #pragma message("TODO need Linux cli colors")
+#else
+  #pragma message("TODO need Linux CLI colors")
 #endif
 }
 
-void Logger::_print(std::stringstream& ss) const {
-  return_if (Logger::config.stream == Logger_stream::null);
-  return_if (Logger::config.stream == Logger_stream::info && !Logger::config.use_stream_info);
-  return_if (Logger::config.stream == Logger_stream::warning && !Logger::config.use_stream_warning);
-  return_if (Logger::config.stream == Logger_stream::debug && !(Logger::config.use_stream_debug || forced_debug_log));
-  return_if (Logger::config.stream == Logger_stream::error && !Logger::config.use_stream_error);
+void Logger::_print(Logger_stream stream, std::stringstream& ss) const {
+  return_if (stream == Logger_stream::null);
+  return_if (stream == Logger_stream::info && !Logger::config.use_stream_info);
+  return_if (stream == Logger_stream::warning && !Logger::config.use_stream_warning);
+  return_if (stream == Logger_stream::debug && !(Logger::config.use_stream_debug || forced_debug_log));
+  return_if (stream == Logger_stream::error && !Logger::config.use_stream_error);
 
   std::lock_guard lock(Logger::mu);
 
   if (Logger::config.use_terminal) {
-    if (Logger::config.stream == Logger_stream::error) {
+    set_color(stream);
+    if (stream == Logger_stream::error) {
       std::cerr << ss.str();
+      std::cerr.flush();
     } else {
       std::cout << ss.str();
       std::cout.flush();
     }
+    set_color(Logger_stream::standard);
   }
   
   if (Logger::config.file) {
@@ -84,12 +75,13 @@ void Logger::_print(std::stringstream& ss) const {
 Str Logger::get_source_location(cr<std::source_location> sl) {
   if (Logger::config.print_source)
     return std::format("{}:{}: ", sl.file_name(), sl.line());
-  
   return {};
 }
 
 void reopen_log_file(cr<Str> fname) {
   iferror(fname.empty(), "log file name is empty");
+  std::lock_guard lock(Logger::mu); // Защита файла от параллельной записи при переоткрытии
+  
   Logger::config.file.close();
   Str path;
 
@@ -110,76 +102,40 @@ void reopen_log_file(cr<Str> fname) {
 }
 
 void close_log_file() {
-  return_if(!Logger::config.file);
+  std::lock_guard lock(Logger::mu);
+  ret_if (!Logger::config.file);
   Logger::config.file << std::format("stop logging at {0:%H:%M %d.%m.%Y}\n",
     std::chrono::system_clock::now());
   Logger::config.file.close();
 }
 
-Logger::Logger_proxy::~Logger_proxy() {
-  if (Logger::config.use_endl)
-    _ss << std::endl;
+Logger::Logger_proxy::Logger_proxy(Logger& master, Logger_stream stream)
+  : _master {master}, _stream {stream} {}
 
-  _master._print(_ss);
-}
-
-Logger::Logger_proxy::Logger_proxy(Logger& master): _master {master} {}
 Logger::Logger_proxy::Logger_proxy(cr<Logger::Logger_proxy> other)
-  : _master {other._master} { _ss << other._ss.str(); }
-Logger::Logger_proxy::Logger_proxy(Logger::Logger_proxy&& other)
-  : _master {other._master}, _ss {std::move(other._ss)} {}
+  : _master {other._master}, _stream {other._stream} { _ss << other._ss.str(); }
 
-} // npw ns
-
-hpw::Logger& config_log_to_info(cr<std::source_location> sl) {
-  cauto tmp = hpw::Logger::config.use_endl;
-  hpw::Logger::config.use_endl = false;
-  hpw::Logger::set_color(hpw::Logger_stream::info);
-  hpw::logger.set_stream(hpw::Logger_stream::info);
-  if (hpw::Logger::config.print_stream_name)
-    hpw::logger << "Info    | ";
-  hpw::logger << hpw::Logger::get_source_location(sl);
-  hpw::Logger::config.use_endl = tmp;
-  return hpw::logger;
-}
-  
-hpw::Logger& config_log_to_error(cr<std::source_location> sl) {
-  cauto tmp = hpw::Logger::config.use_endl;
-  hpw::Logger::config.use_endl = false;
-  hpw::Logger::set_color(hpw::Logger_stream::error);
-  hpw::logger.set_stream(hpw::Logger_stream::error);
-  if (hpw::Logger::config.print_stream_name)
-    hpw::logger << "Error   | ";
-  hpw::logger << hpw::Logger::get_source_location(sl);
-  hpw::Logger::config.use_endl = tmp;
-  return hpw::logger;
+Logger::Logger_proxy::Logger_proxy(Logger::Logger_proxy&& other) noexcept
+  : _master {other._master}, _stream {other._stream}, _ss {std::move(other._ss)} {
+  other._stream = Logger_stream::null; // Важно: чтобы перемещенный объект не печатал пустую строку в деструкторе!
 }
 
-hpw::Logger& config_log_to_debug(cr<std::source_location> sl) {
-  cauto tmp = hpw::Logger::config.use_endl;
-  hpw::Logger::config.use_endl = false;
-  hpw::Logger::set_color(hpw::Logger_stream::debug);
-  hpw::logger.set_stream(hpw::Logger_stream::debug);
-  if (hpw::Logger::config.print_stream_name)
-    hpw::logger << "Debug   | ";
-  hpw::logger << hpw::Logger::get_source_location(sl);
-  hpw::Logger::config.use_endl = tmp;
-  return hpw::logger;
+Logger::Logger_proxy::~Logger_proxy() {
+  ret_if (_stream == Logger_stream::null);
+
+  if (Logger::config.use_endl)
+    _ss << '\n'; // '\n' вместо std::endl, так как flush уже есть в _print
+
+  _master._print(_stream, _ss);
 }
-  
-hpw::Logger& config_log_to_warning(cr<std::source_location> sl) {
-  cauto tmp = hpw::Logger::config.use_endl;
-  hpw::Logger::config.use_endl = false;
-  hpw::Logger::set_color(hpw::Logger_stream::warning);
-  hpw::logger.set_stream(hpw::Logger_stream::warning);
+
+} // namespace hpw
+
+hpw::Logger::Logger_proxy make_log(hpw::Logger_stream stream, Cstr prefix,
+cr<std::source_location> sl) {
+  hpw::Logger::Logger_proxy proxy(hpw::logger, stream);
   if (hpw::Logger::config.print_stream_name)
-    hpw::logger << "Warning | ";
-  hpw::logger << hpw::Logger::get_source_location(sl);
-  hpw::Logger::config.use_endl = tmp;
-  return hpw::logger;
-}
-  
-hpw::Logger& config_log_to_none() {
-  hpw::logger.set_stream(hpw::Logger_stream::null);
-  return hpw::logger;
+    proxy << prefix;
+  proxy << hpw::Logger::get_source_location(sl);
+  return proxy;
 }
