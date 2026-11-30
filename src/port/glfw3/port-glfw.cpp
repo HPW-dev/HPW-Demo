@@ -208,11 +208,14 @@ void glfw3_update() {
 }
 
 void glfw3_render_canvas() {
-  // TODO
+  draw_game_frame();
 }
 
 void glfw3_sync() {
-  // TODO
+  // ожидание для v-sync
+  auto delay = graphic::get_target_frame_time() - hpw::real_dt - Port::frame_time_accum;
+  delay = std::clamp<Seconds>(delay, 0, 1);
+  delay_sec(delay);
 }
 
 void glfw3_finalize() {
