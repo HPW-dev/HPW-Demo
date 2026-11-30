@@ -209,13 +209,19 @@ void glfw3_update() {
 
 void glfw3_render_canvas() {
   draw_game_frame();
+  glfwSwapBuffers(g_ctx.window);
 }
 
 void glfw3_sync() {
-  // ожидание для v-sync
-  auto delay = graphic::get_target_frame_time() - hpw::real_dt - Port::frame_time_accum;
-  delay = std::clamp<Seconds>(delay, 0, 1);
-  delay_sec(delay);
+  if (graphic::cpu_safe &&
+     !graphic::get_fast_forward() &&
+     !graphic::get_disable_frame_limit())
+  {
+    // ожидание для v-sync
+    auto delay = graphic::get_target_frame_time() - hpw::real_dt - Port::frame_time_accum;
+    delay = std::clamp<Seconds>(delay, 0, 1);
+    delay_sec(delay);
+  }
 }
 
 void glfw3_finalize() {

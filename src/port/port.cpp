@@ -150,7 +150,11 @@ void update() {
   glfw3_update(); 
 }
 
-void render_canvas() { glfw3_render_canvas(); }
+void render_canvas() {
+  glfw3_render_canvas();
+  ++g_fps; 
+}
+
 void sync() { glfw3_sync(); }
 
 void finalize() {

@@ -1,14 +1,32 @@
 #include "pch.hpp"
 #include "game.hpp"
+
+#include "engine/graphic/image/color-table.hpp"
+#include "game/core/messages.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
+#include "game/core/canvas.hpp"
+#include "game/core/scenes.hpp"
 #include "game/core/tasks.hpp"
 #include "game/core/debug.hpp"
 #include "game/core/core.hpp"
+#include "game/scene/options/scene-graphic.hpp"
+#include "game/scene/msgbox/msgbox-enter.hpp"
+#include "game/scene/common/scene-cmd.hpp"
+#include "game/scene/scene-mgr.hpp"
+#include "game/util/resource-helper.hpp"
+#include "game/util/palette-helper.hpp"
+#include "game/util/sound-helper.hpp"
+#include "game/util/font-helper.hpp"
+#include "game/util/validation.hpp"
+#include "game/util/version.hpp"
+#include "game/util/config.hpp"
+#include "game/util/locale.hpp"
 #include "game/util/sync.hpp"
+#include "game/util/cmd/cmd.hpp"
+#include "game/input/keys.hpp"
 #include "port/port-timer.hpp"
 #include "port/port.hpp"
-#include "game/input/keys.hpp"
 
 
 extern uint g_ups;
@@ -25,11 +43,94 @@ static void process_special_keys() {
     graphic::show_fps = !graphic::show_fps;
 }
 
+static void check_frame_skip() {
+  graphic::skip_cur_frame = false;
+
+  // скип через фаст форвард
+  if (graphic::get_fast_forward()) {
+    graphic::skip_cur_frame = (graphic::frame_count %
+      (1 + graphic::FAST_FWD_FRAMESKIP) == 0);
+    graphic::render_lag = true; // для доп. ускорения рендера
+  }
+
+  // настраиваемый фреймскип
+  if (graphic::frame_skip > 0) {
+    const bool skip_me = (graphic::frame_count %
+      (1 + graphic::frame_skip)) != 0;
+
+    if (graphic::auto_frame_skip) { // скип при лагах
+      if (graphic::render_lag)
+        graphic::skip_cur_frame = skip_me;
+    } else { // постоянный скип
+      graphic::skip_cur_frame = skip_me;
+    }
+  }
+}
+
+static void startup_script() {
+#ifdef DEBUG
+  if (!hpw::start_script.empty())
+    hpw::cmd.exec("script " + hpw::cur_dir + hpw::start_script);
+#endif
+}
+
 namespace Game { //-------------------------------------------------------------
 
 void init() {
   log_info << "Game core initialization...";
-  // TODO
+
+  #ifdef RELEASE
+    cauto build_preset = Str(get_game_build_preset());
+    if (build_preset != "fast-build-x32"
+    &&  build_preset != "fast-build-x64")
+      init_validation_info();
+  #endif
+
+  check_color_tables();
+  load_resources();
+  load_locale();
+  load_fonts();
+
+  /* к этому моменту кеймапер будет инициализирован и
+  управление можно будет переназначить с конфига */
+  load_config();
+  load_sounds();
+
+  init_unique(hpw::message_mgr);
+
+  // управление сценами
+  log_info << "настройка игровых сцен...";
+#ifndef DEBUG
+  hpw::empty_level_first = false;
+#endif
+  if (hpw::empty_level_first) {
+    log_info << "start debug level...";
+    hpw::scene_mgr.add("Scene_game");
+  } else {
+    hpw::scene_mgr.add("Scene_epiwarn"); // отсюда в глав. меню попадаем
+  }
+
+  startup_script();
+
+  if (hpw::first_start) {
+    #ifndef DEBUG
+    // поставить хороший графон в релизной версии
+    set_high_quality();
+    #endif
+
+    safe_call(Port::set_resize_mode, graphic::default_resize_mode);
+
+    // на моём ноуте эта палитра больше всего подходит:
+    if (Str(get_game_build_preset()) == "atom-x32")
+      safe_call(Port::set_palette, "graphic/images/palettes/TV+BW (OkLab, Gradient).png");
+  }
+  hpw::first_start = false;
+
+  /* снести LOADING, а то фон меню где первый кадр не
+  перерисовывается, будет отображать эту надпись */
+  graphic::canvas.fill(Pal8::black);
+
+  log_info << "загрузка игры завершена";
 }
 
 void update(Delta_time dt) {
@@ -52,12 +153,25 @@ void update(Delta_time dt) {
 }
 
 void render_canvas() {
-  // TODO
+  ret_if (!graphic::enable_render);
+
+  static auto last_frame_time = safe_call(Port::get_time);
+
+  check_frame_skip();
+  if (!graphic::skip_cur_frame) {
+    // draw_game_frame(); TODO
+  }
+  ++graphic::frame_count;
+
+  // вычислить сколько длился рендер игры
+  cauto new_frame_time = safe_call(Port::get_time);
+  graphic::hard_draw_time = new_frame_time - last_frame_time;
+  last_frame_time = new_frame_time;
 }
 
 void finalize() {
   log_debug << "Game finalization...";
-  // TODO
+  hpw::scene_mgr.clear();
 }
 
 } // Game ns
