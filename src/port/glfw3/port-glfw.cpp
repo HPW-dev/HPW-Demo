@@ -204,7 +204,7 @@ bool glfw3_is_ran() {
 }
 
 void glfw3_update() {
-  // TODO pool events
+  glfwPollEvents();
 }
 
 void glfw3_render_canvas() {

@@ -3,8 +3,10 @@
 #include "port-timer.hpp"
 
 #include "port/glfw3/port-glfw.hpp"
+#include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
 #include "game/core/core.hpp"
+#include "game/util/sync.hpp"
 
 #ifdef WINDOWS
   #ifndef NOMINMAX
@@ -26,12 +28,16 @@
 #endif
 
 
+uint g_ups {}; // сколько апдейтов в секунду (доступен по extern)
+
 namespace Port {
 
 #ifdef WINDOWS
 static void* g_app_mutex {};
 #endif
-Seconds g_prev_tp {}; // Для хранения времени кадра и вычисления Dt
+static Seconds g_prev_tp {}; // Для хранения времени кадра и вычисления Dt
+static Seconds g_fps_timer {}; // при наборе одной секунды, будет обнолвлять фпс
+static uint g_fps {}; // сколько кадров в секунду
 
 #ifdef WINDOWS
 // выводит окно с ошибкой
@@ -99,6 +105,16 @@ static void free_app_mutex() {
 #endif
 }
 
+static void fps_process() {
+  g_fps_timer += hpw::real_dt;
+  if (g_fps_timer > 1) {
+    graphic::cur_fps = safe_div(g_fps, g_fps_timer);
+    hpw::cur_ups = safe_div(g_ups, g_fps_timer);
+    g_fps = g_ups = 0;
+    g_fps_timer -= 1;
+  }
+}
+
 // обработка всего что связано с Dt и таймерами
 static void time_process() {
   cauto tp = safe_call(Port::get_time);
@@ -110,6 +126,13 @@ static void time_process() {
   // лимит спасающий от лагов и зависшего окна при перетаскивании:
   const Seconds FRAME_TIME_LIMIT = hpw::target_tick_time * 2.0;
   Port::frame_time_accum = std::min(Port::frame_time_accum, FRAME_TIME_LIMIT);
+
+  // сожранение dt для игры:
+  hpw::real_dt = frame_time;
+  hpw::safe_dt = std::clamp(frame_time, 0.000001, FRAME_TIME_LIMIT);
+  graphic::effect_state = std::fmod(graphic::effect_state + hpw::real_dt, 1.0);
+
+  fps_process();
 }
 
 //------------------------------------------------------------------------------
