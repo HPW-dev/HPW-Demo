@@ -127,7 +127,7 @@ static void time_process() {
   const Seconds FRAME_TIME_LIMIT = hpw::target_tick_time * 2.0;
   Port::frame_time_accum = std::min(Port::frame_time_accum, FRAME_TIME_LIMIT);
 
-  // сожранение dt для игры:
+  // сохранение dt для игры:
   hpw::real_dt = frame_time;
   hpw::safe_dt = std::clamp(frame_time, 0.000001, FRAME_TIME_LIMIT);
   graphic::effect_state = std::fmod(graphic::effect_state + hpw::real_dt, 1.0);
