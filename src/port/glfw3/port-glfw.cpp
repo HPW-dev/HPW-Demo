@@ -234,8 +234,4 @@ void glfw3_finalize() {
   }
 
   glfwTerminate();
-  
-#ifndef DISABLE_CONFIG
-  save_config();
-#endif
 }

@@ -171,6 +171,11 @@ void render_canvas() {
 
 void finalize() {
   log_debug << "Game finalization...";
+  
+#ifndef DISABLE_CONFIG
+  save_config();
+#endif
+
   hpw::scene_mgr.clear();
 }
 
