@@ -39,16 +39,32 @@ static Seconds g_prev_tp {}; // Для хранения времени кадр�
 static Seconds g_fps_timer {}; // при наборе одной секунды, будет обнолвлять фпс
 static uint g_fps {}; // сколько кадров в секунду
 
-#ifdef WINDOWS
 // выводит окно с ошибкой
 static void draw_error_window(cr<Str> msg) {
+#ifdef WINDOWS
   std::setlocale(LC_ALL, "en_US.utf8");
   std::wstring msg_wstr;
   msg_wstr.resize(msg.size());
   std::mbstowcs(msg_wstr.data(), msg.data(), msg.size());
-  MessageBoxW(NULL, msg_wstr.c_str(), L"Error", MB_ICONERROR | MB_OK);
-}
+  ::MessageBoxW(NULL, msg_wstr.c_str(), L"Error", MB_ICONERROR | MB_OK);
+#else // Linux
+  const Str title = "Error";
+// буду перебирать все конструкторы окон пока не найду рабочий:
+  // zenity:
+  Str cmd = "zenity --error --title=\"" + title + "\" --text=\"" + msg + "\" 2>/dev/null";
+  int result = std::system(cmd.c_str());
+  // kdialog (KDE):
+  if (result != 0) {
+    cmd = "kdialog --error \"" + msg + "\" --title \"" + title + "\" 2>/dev/null";
+    result = std::system(cmd.c_str());
+  }
+  // xmessage (X11):
+  if (result != 0) {
+    cmd = "xmessage -center \"" + title + ": " + msg + "\" 2>/dev/null";
+    std::system(cmd.c_str());
+  }
 #endif
+}
 
 static void init_platform() {
   log_info << "platform initialization...";
@@ -172,9 +188,7 @@ void process_error(cr<Str> error) {
   log_error << error;
   hpw::logger.config.print_source = print_source_bak;
 
-#ifdef WINDOWS
   draw_error_window(error);
-#endif
 }
 
 } // Port ns
