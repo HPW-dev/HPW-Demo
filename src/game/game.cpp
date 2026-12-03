@@ -2,6 +2,7 @@
 #include "game.hpp"
 
 #include "engine/graphic/image/color-table.hpp"
+#include "engine/graphic/util/util-templ.hpp"
 #include "game/core/messages.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
@@ -9,6 +10,8 @@
 #include "game/core/scenes.hpp"
 #include "game/core/tasks.hpp"
 #include "game/core/debug.hpp"
+#include "game/core/epges.hpp"
+#include "game/core/user.hpp"
 #include "game/core/core.hpp"
 #include "game/scene/options/scene-graphic.hpp"
 #include "game/scene/msgbox/msgbox-enter.hpp"
@@ -19,6 +22,7 @@
 #include "game/util/sound-helper.hpp"
 #include "game/util/font-helper.hpp"
 #include "game/util/validation.hpp"
+#include "game/util/dbg-plots.hpp"
 #include "game/util/version.hpp"
 #include "game/util/config.hpp"
 #include "game/util/locale.hpp"
@@ -41,9 +45,17 @@ static void process_special_keys() {
 
   if (is_pressed_once(hpw::keycode::fps))
     graphic::show_fps = !graphic::show_fps;
+
+#ifdef DEBUG
+  // консоль команд
+  if (is_pressed_once(hpw::keycode::console)) {
+    hpw::scene_mgr.add(new_shared<Scene_cmd>());
+    release(hpw::keycode::console); // клавиша должна отлипнуть, иначе будет вход и выход сразу
+  }
+#endif
 }
 
-static void check_frame_skip() {
+/* static void check_frame_skip() { TODO вернуть
   graphic::skip_cur_frame = false;
 
   // скип через фаст форвард
@@ -65,13 +77,60 @@ static void check_frame_skip() {
       graphic::skip_cur_frame = skip_me;
     }
   }
-}
+} */
 
 static void startup_script() {
 #ifdef DEBUG
   if (!hpw::start_script.empty())
     hpw::cmd.exec("script " + hpw::cur_dir + hpw::start_script);
 #endif
+}
+
+static void post_draw(Image& dst) {
+  if (graphic::show_fps) // отобразить фпс
+    draw_fps_info(dst);
+  
+  if (graphic::draw_border) // рамка по краям
+    draw_rect(dst, Rect{0,0, dst.X, dst.Y}, Pal8::white);
+
+  hpw::task_mgr.draw(dst);
+  if (hpw::message_mgr)
+    hpw::message_mgr->draw(dst);
+
+  // EPGE effects:
+  for (crauto epge: graphic::epges) {
+    epge->update(hpw::real_dt);
+    epge->draw(dst);
+  }
+}
+
+static void check_errors() {
+  // ошибка при загрузке звуковой системы
+  if (hpw::sound_mgr_init_error) {
+    hpw::sound_mgr_init_error = false;
+    hpw::scene_mgr.add(new_shared<Scene_msgbox_enter>(
+      get_locale_str("sound_settings.device_init_error"),
+      get_locale_str("common.error"),
+      []{}, 15. // автоскип предупреждения через несколько сек
+    ));
+  }
+
+  // предупреждение при мультиоконном запуске
+  if (hpw::multiple_apps) {
+    log_warning << "multiwindow start";
+    hpw::multiple_apps = false;
+    hpw::scene_mgr.add(new_shared<Scene_msgbox_enter>(
+      get_locale_str("common.multiapp_warning"),
+      get_locale_str("common.warning"),
+      []{}, 15. // автоскип предупреждения через несколько сек
+    ));
+  }
+
+  // пользовательские сообщения
+  if (!hpw::user_warnings.empty()) {
+    hpw::scene_mgr.add( new_shared<Scene_msgbox_enter>(hpw::user_warnings, get_locale_str("common.warning")) );
+    hpw::user_warnings.clear();
+  }
 }
 
 namespace Game { //-------------------------------------------------------------
@@ -144,10 +203,22 @@ void update(Delta_time dt) {
 
   const bool need_update = graphic::step_mode ? hpw::any_key_pressed : true;
   if (need_update) {
-    // update(hpw::target_tick_time); TODO
+    /* if (hpw::replay_read_mode) TODO Replay keys
+      replay_load_keys();
+    elif (hpw::enable_replay)
+      replay_save_keys(); */
+
+    if ( !hpw::scene_mgr.update(dt) ) {
+      log_debug << "scenes are over, call soft_exit";
+      safe_call(Port::soft_exit);
+    }
+
+    if (hpw::message_mgr)
+      hpw::message_mgr->update(dt);
   }
   
   keys_cur_to_prev();
+  check_errors();
   ++g_ups;
   ++hpw::global_ticks;
 }
@@ -155,18 +226,12 @@ void update(Delta_time dt) {
 void render_canvas() {
   ret_if (!graphic::enable_render);
 
-  static auto last_frame_time = safe_call(Port::get_time);
-
-  check_frame_skip();
-  if (!graphic::skip_cur_frame) {
-    // draw_game_frame(); TODO
+  /* check_frame_skip(); TODO вернуть
+  if (!graphic::skip_cur_frame) */ {
+    hpw::scene_mgr.draw(graphic::canvas);
+    post_draw(graphic::canvas);
   }
   ++graphic::frame_count;
-
-  // вычислить сколько длился рендер игры
-  cauto new_frame_time = safe_call(Port::get_time);
-  graphic::hard_draw_time = new_frame_time - last_frame_time;
-  last_frame_time = new_frame_time;
 }
 
 void finalize() {

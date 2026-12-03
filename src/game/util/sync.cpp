@@ -127,19 +127,6 @@ void set_draw_time_autoopt_limit(const Delta_time val) {
   m_draw_time_autoopt_limit = val;
 }
 
-void check_autoopt() {
-  cauto autoopt_trigger = hpw::real_dt >= graphic::get_draw_time_autoopt_limit();
-
-  if (autoopt_trigger) {
-    graphic::render_lag = true;
-    graphic::wait_frame_bak = graphic::wait_frame;
-    graphic::wait_frame = false;
-    graphic::autoopt_timeout = graphic::autoopt_timeout_max;
-  } else {
-    graphic::wait_frame = graphic::wait_frame_bak;
-  }
-}
-
 bool get_vsync() { return m_vsync; }
 bool get_disable_frame_limit() { return m_disable_frame_limit; }
 bool get_fast_forward() { return m_fast_forward; }

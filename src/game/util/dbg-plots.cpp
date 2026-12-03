@@ -16,10 +16,6 @@ struct Dbg_plots::Impl {
     m_plotters = {
       Plotter(U"тик",            []->Plotter::Value { return hpw::tick_time; },          180, 60, 240*4, {5, 5}),
       Plotter(U"тик зум",        []->Plotter::Value { return hpw::tick_time; },          180, 60, 30,    {260, 5}),
-      Plotter(U"софт. кадр",     []->Plotter::Value { return graphic::soft_draw_time; }, 180, 66, 240*6, {5, 75}),
-      Plotter(U"софт. кадр зум", []->Plotter::Value { return graphic::soft_draw_time; }, 180, 66, 60,    {260, 75}),
-      Plotter(U"хард. кадр",     []->Plotter::Value { return graphic::hard_draw_time; }, 180, 66, 240*6, {5, 150}),
-      Plotter(U"хард. кадр зум", []->Plotter::Value { return graphic::hard_draw_time; }, 180, 66, 30,    {260, 150}),
       Plotter(U"FPS",            []->Plotter::Value { return graphic::cur_fps; },        180, 60, 240*6, {5, 225}),
     };
   }
@@ -43,23 +39,14 @@ void Dbg_plots::draw(Image& dst) const { impl->draw(dst); }
 void Dbg_plots::update(Delta_time dt) { impl->update(dt); }
 
 void draw_fps_info(Image& dst) {
-  // прогнозируемая производительность FPS без VSync
-  cauto GAME_PERFOMANCE = safe_div(1.0,
-    std::clamp<real>(hpw::tick_time + graphic::soft_draw_time, 0.0002, 10));
-  static Average<real, 60> game_perfomance_avr;
-  game_perfomance_avr.push(GAME_PERFOMANCE);
 
   std::stringstream txt;
   txt <<   "Dt real         " << n2s(hpw::real_dt, 7);
   txt << "   Safe  " << n2s(hpw::safe_dt, 7);
-  txt << "\nDraw time Soft. " << n2s(graphic::soft_draw_time, 7);
-  txt << "   Hard. " << n2s(graphic::hard_draw_time, 7);
   txt << "\nTick time       " << n2s(hpw::tick_time, 7);
   txt << "   UPS   " << n2s(hpw::cur_ups, 1);
   txt << "\nFPS             " << n2s(graphic::cur_fps, 1);
-  txt << "\nPerfomance      " << n2s(GAME_PERFOMANCE, 1);
-  txt << "\nPerfomance avr. " << n2s(std::floor(game_perfomance_avr()), 0);
-  txt << "\nRender lag      [" << (graphic::render_lag ? '#' : ' ') << "]";
+  //txt << "\nRender lag      [" << (graphic::render_lag ? '#' : ' ') << "]"; TODO
 
   auto str_u32 = sconv<utf32>(txt.str());
   // нарисовать чёрный прямоуг под текст

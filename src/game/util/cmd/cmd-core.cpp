@@ -144,18 +144,8 @@ public:
     iferror(m_sample_delay <= 0, "неправильный параметр задержки между сохранениями");
 
     m_stats = {
-      Stat {.title="'Software draw time Ms.'", .getter=[]{
-        return n2s(graphic::soft_draw_time * 1'000.f, 5); }},
-      Stat {.title="'Hardware draw time Ms.'", .getter=[]{
-        return n2s(graphic::hard_draw_time * 1'000.f, 5); }},
-      Stat {.title="'tick time Ms.'", .getter=[]{
-        return n2s(hpw::tick_time * 1'000.f, 5); }},
-      Stat {.title="'Real Dt. Ms.'", .getter=[]{
-        return n2s(hpw::real_dt * 1'000.f, 5); }},
-      Stat {.title="'FPS'", .getter=[]{
-        return n2s(graphic::cur_fps, 2); }},
-      Stat {.title="'tickrate'", .getter=[]{
-        return n2s(hpw::cur_ups, 2); }},
+      Stat {.title="'FPS'", .getter=[]{ return n2s(graphic::cur_fps, 2); }},
+      Stat {.title="'tickrate'", .getter=[]{ return n2s(hpw::cur_ups, 2); }},
 
     #ifndef NO_GAMEPLAY
       Stat {.title="'Lives'", .getter=[]{

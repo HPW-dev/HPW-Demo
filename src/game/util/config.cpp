@@ -195,8 +195,6 @@ void load_config_graphic(cr<nlohmann::json> config) {
     config.value<real>("max_motion_blur_quality_reduct", graphic::max_motion_blur_quality_reduct);
   graphic::start_focused = config.value<bool>("start_focused", graphic::start_focused);
   safe_call(Port::set_palette, config.value<Str>("palette", graphic::current_palette_file));
-  graphic::frame_skip = config.value<uint>("frame_skip", graphic::frame_skip);
-  graphic::auto_frame_skip = config.value<bool>("auto_frame_skip", graphic::auto_frame_skip);
   safe_call(Port::set_gamma, config.value<double>("gamma", graphic::gamma));
   graphic::show_fps = config.value<bool>("show_fps", graphic::show_fps);
   load_light_quality(config);
@@ -206,11 +204,9 @@ void load_config_graphic(cr<nlohmann::json> config) {
   cauto sync_node = node_or_empty(config, "sync");
   node_check(sync_node);
   graphic::toggle_vsync( sync_node.value<bool>("vsync", graphic::get_vsync()) );
-  graphic::wait_frame_bak = graphic::wait_frame = sync_node.value<bool>("wait_frame", graphic::wait_frame);
   graphic::set_disable_frame_limit( sync_node.value<bool>("disable_frame_limit", graphic::get_disable_frame_limit()) );
   graphic::set_target_fps( sync_node.value<int>("target_fps", graphic::get_target_vsync_fps()) );
   graphic::cpu_safe = sync_node.value<bool>("cpu_safe", graphic::cpu_safe);
-  graphic::autoopt_timeout_max = sync_node.value<Delta_time>("autoopt_timeout_max", graphic::autoopt_timeout_max);
 
   #ifndef NO_EPGE
   cauto epge_node = node_or_empty(config, "epge");
@@ -255,8 +251,6 @@ void save_config() {
   graphic_node["max_motion_blur_quality_reduct"] = graphic::max_motion_blur_quality_reduct;
   graphic_node["start_focused"] = graphic::start_focused;
   graphic_node["palette"] = graphic::current_palette_file;
-  graphic_node["frame_skip"] = graphic::frame_skip;
-  graphic_node["auto_frame_skip"] = graphic::auto_frame_skip;
   graphic_node["gamma"] = graphic::gamma;
   graphic_node["show_fps"] = graphic::show_fps;
   save_light_quality(graphic_node);
@@ -273,10 +267,8 @@ void save_config() {
 
   rauto sync_node = make_node(graphic_node, "sync");
   sync_node["vsync"] = graphic::get_vsync();
-  sync_node["wait_frame"] = graphic::wait_frame;
   sync_node["target_fps"] = graphic::get_target_fps();
   sync_node["cpu_safe"] = graphic::cpu_safe;
-  sync_node["autoopt_timeout_max"] = graphic::autoopt_timeout_max;
   sync_node["disable_frame_limit"] = graphic::get_disable_frame_limit();
 
   rauto input_node = make_node(config, "input");

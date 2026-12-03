@@ -23,16 +23,6 @@ inline Delta_time effect_state {};     // используется в графи
 inline Delta_time render_alpha     {};   // для интерполяции движение при рендерере
 inline bool enable_motion_interp {true}; // плавное движение
 
-// frameskip:
-inline uint frame_skip      {3};    // сколько кадров пропускать
-inline bool auto_frame_skip {true}; // пропускать кадры при тормозах игры
-
-// авто-оптимизация при лагах:
-constx Delta_time default_autoopt_timeout {2.5};
-inline Delta_time autoopt_timeout_max     {default_autoopt_timeout}; // сколько секунд не сбрасывать render_lag
-inline Delta_time autoopt_timeout         {}; // сколько секунд не сбрасывать render_lag
-inline bool render_lag                    {}; // true, когда рендер лагает
-
 // размытие:
 inline real insert_blured_traveled_limit   {10}; // если объект проходит меньшее растояние, то не включать блюр
 inline real max_motion_blur_quality_reduct {16}; // как сильно снижать качество блюра при автооптимизации
