@@ -14,41 +14,9 @@
 #include "game/core/fonts.hpp"
 
 
-Scene_loading::Scene_loading(std::function<void ()>&& _scene_maker)
-: scene_maker {_scene_maker}
-{
-  // найти в ресурсах загруженные картинки с фонами
-  // удалить всё что не содержит в названии logo
-  auto bg_names = get_all_res_names(false);
-  std::erase_if(bg_names, [](cr<Str> src) {
-    return src.find("graphic/images/loading screens/") == Str::npos;
-  });
-  assert(!bg_names.empty());
-
-  cauto bg_name = bg_names.at( rndu_fast(bg_names.size()-1) );
-  bg = hpw::sprites.find(bg_name).get();
-  assert(bg);
-}
-
-void Scene_loading::update(const Delta_time dt) {
-  // если сцена отработала, можно вернутся обратно
-  if (used) {
-    if (time_out-- <= 0) // защита от зацикливания
-      hpw::scene_mgr.back();
-  }
-
-  if (drawed && !used) {
-    scene_maker();
-    used = true;
-  }
-} // update
-
-void Scene_loading::draw(Image& dst) const {
-  crauto bg_image = bg->image();
+static Image make_loading_screen(cr<Image> bg_image) {
   assert(bg_image);
-  assert(dst.size == bg_image.size);
-
-  drawed = true;
+  Image dst(bg_image.X, bg_image.Y);
 
   // нарисовать фон
   insert_fast(dst, bg_image);
@@ -72,4 +40,45 @@ void Scene_loading::draw(Image& dst) const {
   // нарисовать сначала тень, а поверх сам шрифт
   insert_fast<&blend_min>(dst, txt_shadow);
   insert_fast<&blend_max>(dst, txt_overlay);
-} // draw
+
+  return dst;
+}
+
+Scene_loading::Scene_loading(std::function<void ()>&& _scene_maker)
+: scene_maker {_scene_maker}
+{
+  // найти в ресурсах загруженные картинки с фонами
+  auto bg_names = get_all_res_names(false);
+  // удалить всё что не содержит в названии logo
+  std::erase_if(bg_names, [](cr<Str> src) {
+    return src.find("graphic/images/loading screens/") == Str::npos;
+  });
+  assert(!bg_names.empty());
+
+  cauto bg_name = bg_names.at( rndu_fast(bg_names.size()-1) );
+  cauto bg = hpw::sprites.find(bg_name).get();
+  assert(bg);
+  loading_screen = make_loading_screen(bg->image());
+}
+
+void Scene_loading::update(const Delta_time dt) {
+  // если сцена отработала, можно вернутся обратно
+  if (used) {
+    if (time_out-- <= 0) // защита от зацикливания
+      hpw::scene_mgr.back();
+  }
+
+  if (drawed && !used) {
+    scene_maker();
+    used = true;
+  }
+}
+
+void Scene_loading::draw(Image& dst) const {
+  insert_fast(dst, loading_screen);
+
+  if (frames_needed > 0)
+    --frames_needed;
+  else
+    drawed = true;
+}

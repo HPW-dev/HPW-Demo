@@ -1,9 +1,9 @@
 #pragma once
-
 #include <functional>
 
 #include "game/scene/scene.hpp"
 #include "util/vector-types.hpp"
+#include "engine/graphic/image/image.hpp"
 
 
 class Sprite;
@@ -12,9 +12,10 @@ class Sprite;
 class Scene_loading final: public Scene {
   std::function<void ()> scene_maker {};
   mutable bool drawed {false};
+  mutable int frames_needed {3}; // для предотвращения тёмного экрана при дабл-буфере
   bool used {false};
-  int time_out {10};
-  const Sprite* bg {}; // фон
+  int time_out {13};
+  Image loading_screen;
 
 public:
   staticx Cstr NAME = "loading";
