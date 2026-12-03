@@ -194,8 +194,8 @@ void load_config_graphic(cr<nlohmann::json> config) {
   graphic::max_motion_blur_quality_reduct =
     config.value<real>("max_motion_blur_quality_reduct", graphic::max_motion_blur_quality_reduct);
   graphic::start_focused = config.value<bool>("start_focused", graphic::start_focused);
-  safe_call(Port::set_palette, config.value<Str>("palette", graphic::current_palette_file));
-  safe_call(Port::set_gamma, config.value<double>("gamma", graphic::gamma));
+  if (Port::set_palette) Port::set_palette(config.value<Str>("palette", graphic::current_palette_file));
+  if (Port::set_gamma) Port::set_gamma(config.value<double>("gamma", graphic::gamma));
   graphic::show_fps = config.value<bool>("show_fps", graphic::show_fps);
   load_light_quality(config);
   load_heat_distort_mode(config);
