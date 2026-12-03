@@ -49,7 +49,7 @@ stats.csv
 ignore me.lnk
 delme.*
 run.py
-result.ppm
+**/result.ppm
 **/*.lnk
 **/*.bak
 **/vgcore.*
