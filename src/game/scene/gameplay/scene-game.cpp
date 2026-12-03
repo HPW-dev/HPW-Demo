@@ -128,7 +128,7 @@ Scene_game::Scene_game(const bool start_tutorial)
   hpw::entity_mgr->register_types();
   init_levels();
   init_shared(graphic::camera);
-  graphic::render_lag = false; // когда игра грузиться, она думает что лагает
+  graphic::render_lag = false; // когда игра грузиться, она думает что лагает TODO
   // на средних настройках закэшировать вспышки перед запуском игры
   if (graphic::light_quality == Light_quality::medium)
     cache_light_spheres();
@@ -158,10 +158,10 @@ void Scene_game::update(const Delta_time dt) {
   if (is_pressed_once(hpw::keycode::escape))
     hpw::scene_mgr.add(new_shared<Scene_game_pause>());
   #ifdef DEBUG
-  if (is_pressed_once(hpw::keycode::debug))
-    hpw::scene_mgr.add(new_shared<Scene_debug>());
-  if (is_pressed_once(hpw::keycode::fast_forward))
-    graphic::set_fast_forward( !graphic::get_fast_forward() );
+    if (is_pressed_once(hpw::keycode::debug))
+      hpw::scene_mgr.add(new_shared<Scene_debug>());
+    if (is_pressed_once(hpw::keycode::fast_forward))
+      graphic::set_fast_forward( !graphic::get_fast_forward() );
   #endif
 
   hpw::level_mgr->update(get_level_vel(), dt);

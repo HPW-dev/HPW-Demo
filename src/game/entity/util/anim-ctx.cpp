@@ -126,8 +126,10 @@ void Anim_ctx::draw(Image& dst, cr<Entity> entity, const Vec offset) const {
   }
 
   _drawed_pos = cur_draw_pos;
-  const bool use_interp = graphic::enable_motion_interp && !graphic::render_lag &&
-     !entity.status.no_motion_interp;
+  const bool use_interp =
+    graphic::enable_motion_interp &&
+    !graphic::render_lag &&
+    !entity.status.no_motion_interp;
   if (use_interp) { // применить интерполированные координаты для рисования объекта
     _drawed_pos.x = std::lerp<real>(old_draw_pos.x, cur_draw_pos.x, graphic::render_alpha);
     _drawed_pos.y = std::lerp<real>(old_draw_pos.y, cur_draw_pos.y, graphic::render_alpha);

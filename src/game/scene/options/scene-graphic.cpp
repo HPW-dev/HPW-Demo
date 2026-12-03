@@ -41,11 +41,10 @@ void set_high_quality() {
   graphic::motion_blur_quality_mul = 0.5;
   graphic::cpu_safe = true;
   graphic::heat_distort_mode = Heat_distort_mode::enabled;
-  graphic::wait_frame_bak = graphic::wait_frame = true;
   graphic::double_buffering = true;
   graphic::light_quality = Light_quality::high;
-  graphic::frame_skip = 0;
-  graphic::auto_frame_skip = false;
+  /* graphic::frame_skip = 0; TODO
+  graphic::auto_frame_skip = false; */
   graphic::enable_motion_interp = true;
   graphic::motion_blur_mode = Motion_blur_mode::enabled;
   graphic::blur_mode = Blur_mode::high;
@@ -83,18 +82,16 @@ struct Scene_graphic::Impl {
     graphic::toggle_vsync(false);
     graphic::set_disable_frame_limit(false);
     graphic::set_target_fps(graphic::get_target_vsync_fps());
-    graphic::autoopt_timeout_max = graphic::default_autoopt_timeout;
     graphic::motion_blur_mode = Motion_blur_mode::autoopt;
     graphic::blur_mode = Blur_mode::autoopt;
     graphic::blink_particles = true;
     graphic::motion_blur_quality_mul = 1.0;
     graphic::cpu_safe = false;
     graphic::heat_distort_mode = Heat_distort_mode::autoopt;
-    graphic::wait_frame_bak = graphic::wait_frame = true;
     graphic::double_buffering = true;
     graphic::light_quality = Light_quality::medium;
-    graphic::frame_skip = 4;
-    graphic::auto_frame_skip = true;
+    /* graphic::frame_skip = 4; TODO
+    graphic::auto_frame_skip = true; */
     graphic::enable_motion_interp = true;
   }
 
@@ -114,13 +111,12 @@ struct Scene_graphic::Impl {
     graphic::motion_blur_quality_mul = 0.5;
     graphic::cpu_safe = false;
     graphic::heat_distort_mode = Heat_distort_mode::enabled;
-    graphic::wait_frame_bak = graphic::wait_frame = false;
     graphic::double_buffering = true;
     graphic::motion_blur_mode = Motion_blur_mode::enabled;
     graphic::blur_mode = Blur_mode::high;
     graphic::light_quality = Light_quality::high;
-    graphic::frame_skip = 1;
-    graphic::auto_frame_skip = true;
+    /* graphic::frame_skip = 1; TODO
+    graphic::auto_frame_skip = true; */
     graphic::enable_motion_interp = true;
   }
 
@@ -128,17 +124,15 @@ struct Scene_graphic::Impl {
     graphic::toggle_vsync(false);
     graphic::set_disable_frame_limit(false);
     graphic::set_target_fps(std::min(240, graphic::get_target_vsync_fps() * 2));
-    graphic::autoopt_timeout_max = 15;
     graphic::blink_particles = true;
     graphic::cpu_safe = false;
-    graphic::wait_frame_bak = graphic::wait_frame = false;
     graphic::double_buffering = true;
     graphic::heat_distort_mode = Heat_distort_mode::disabled;
     graphic::motion_blur_mode = Motion_blur_mode::disabled;
     graphic::blur_mode = Blur_mode::low;
     graphic::light_quality = Light_quality::low;
-    graphic::frame_skip = 3;
-    graphic::auto_frame_skip = true;
+    /* graphic::frame_skip = 3; TODO
+    graphic::auto_frame_skip = true; */
     graphic::enable_motion_interp = false;
   }
 
@@ -476,30 +470,24 @@ struct Scene_graphic::Impl {
           get_locale_str("graphic_menu.description.double_buffering")
         ),
         new_shared<Menu_bool_item>(
-          get_locale_str("graphic_menu.wait_frame"),
-          []{ return graphic::wait_frame; },
-          [](bool new_val) { graphic::wait_frame_bak = graphic::wait_frame = new_val; },
-          get_locale_str("graphic_menu.description.wait_frame")
-        ),
-        new_shared<Menu_bool_item>(
           get_locale_str("graphic_menu.cpu_safe"),
           []{ return graphic::cpu_safe; },
           [](bool new_val) { graphic::cpu_safe = new_val; },
           get_locale_str("graphic_menu.description.cpu_safe")
         ),
-        new_shared<Menu_bool_item>(
+        /* new_shared<Menu_bool_item>( TODO
           get_locale_str("graphic_menu.auto_frame_skip"),
           []{ return graphic::auto_frame_skip; },
           [](bool val){ graphic::auto_frame_skip = val; },
           get_locale_str("graphic_menu.description.auto_frame_skip")
         ),
-        new_shared<Menu_int_item>(
+        new_shared<Menu_int_item>( TODO
           get_locale_str("graphic_menu.frame_skip"),
           []{ return graphic::frame_skip; },
           [](int val){ graphic::frame_skip = std::clamp(val, 0, 30); },
           1,
           get_locale_str("graphic_menu.description.frame_skip")
-        ),
+        ), */
         new_shared<Menu_bool_item>(
           get_locale_str("graphic_menu.blink_particles"),
           []{ return graphic::blink_particles; },

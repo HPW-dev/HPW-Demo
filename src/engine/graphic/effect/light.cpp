@@ -132,7 +132,7 @@ void Light::draw_light_sphere(Image& dst, const Vec pos, real tmp_radius) const 
 void Light::draw_fullscreen_blink(Image& dst) const {
   if (graphic::light_quality == Light_quality::medium) {
     // мигать при лагах
-    return_if (graphic::render_lag && ((graphic::frame_count & 1) == 0));
+    return_if (graphic::render_lag && ((graphic::frame_count & 1) == 0) );
     dst.fill(Pal8::white);
     return;
   }
@@ -145,8 +145,11 @@ void Light::draw_fullscreen_blink(Image& dst) const {
 void Light::draw_light_star(Image& dst, const Vec pos, const real tmp_radius) const {
   return_if(cur_duration <= 0 && !flags.repeat);
   // на низких настройках можно мигать при тормозах
-  return_if (graphic::light_quality == Light_quality::low &&
-    graphic::render_lag && ((graphic::frame_count & 1) == 0));
+  return_if (
+    graphic::light_quality == Light_quality::low &&
+    graphic::render_lag &&
+    ((graphic::frame_count & 1) == 0)
+  );
 
   cauto ratio = effect_ratio();
   auto range = tmp_radius * 1.5 * LIGHT_AMPLIFY;

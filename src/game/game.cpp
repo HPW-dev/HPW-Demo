@@ -55,7 +55,7 @@ static void process_special_keys() {
 #endif
 }
 
-/* static void check_frame_skip() { TODO вернуть
+static void check_frame_skip() {
   graphic::skip_cur_frame = false;
 
   // скип через фаст форвард
@@ -66,6 +66,7 @@ static void process_special_keys() {
   }
 
   // настраиваемый фреймскип
+  /* TODO вернуть
   if (graphic::frame_skip > 0) {
     const bool skip_me = (graphic::frame_count %
       (1 + graphic::frame_skip)) != 0;
@@ -76,8 +77,10 @@ static void process_special_keys() {
     } else { // постоянный скип
       graphic::skip_cur_frame = skip_me;
     }
-  }
-} */
+  } */
+
+  graphic::render_lag = true; // TODO затычка - удалить
+}
 
 static void startup_script() {
 #ifdef DEBUG
@@ -226,8 +229,8 @@ void update(Delta_time dt) {
 void render_canvas() {
   ret_if (!graphic::enable_render);
 
-  /* check_frame_skip(); TODO вернуть
-  if (!graphic::skip_cur_frame) */ {
+  check_frame_skip();
+  if (!graphic::skip_cur_frame) {
     hpw::scene_mgr.draw(graphic::canvas);
     post_draw(graphic::canvas);
   }

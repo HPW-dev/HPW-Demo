@@ -5,12 +5,12 @@
 namespace graphic {
 
 constx int FAST_FWD_UPD_SPDUP = 10; // во сколько раз ускорить апдейт при скипе
-constx int FAST_FWD_FRAMESKIP = 3; // сколько кадров пропускать при скипе
+constx int FAST_FWD_FRAMESKIP = 3;  // сколько кадров пропускать при скипе
   
-inline bool step_mode {false}; // режим пошагового выполнения
+inline bool step_mode {false};      // режим пошагового выполнения
 inline bool skip_cur_frame {false}; // пропустить отрисовку текущего кадра
-inline uint frame_count {}; // столько кадров прошло с начала игры
-inline Delta_time cur_fps {}; // текущий FPS
+inline uint frame_count {};         // столько кадров прошло с начала игры
+inline Delta_time cur_fps {};       // текущий FPS
 
 void toggle_vsync(bool val);
 void set_disable_frame_limit(bool val);

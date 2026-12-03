@@ -35,6 +35,9 @@ inline bool blink_particles                {true}; // включает мига�
 inline Light_quality light_quality         {Light_quality::medium};      // качество вcпышки
 inline Heat_distort_mode heat_distort_mode {Heat_distort_mode::autoopt}; // качество искажения воздуха
 
+// автооптимизация:
+inline bool render_lag {false}; // станет True, если обнаружено что рендер лагает
+
 // прочее:
 inline std::string_view TEST_IMAGES_DIR    {"graphic/images/misc/test images/"}; // путь до папки тестовых пикч
 inline std::string_view DEFAULT_TEST_IMAGE {"graphic/images/misc/test images/cube.png"};
