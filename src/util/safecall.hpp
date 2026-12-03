@@ -3,23 +3,24 @@
 #include <utility>
 
 #ifdef DEBUG
+  #include <source_location>
   #include "log.hpp"
 #endif
 
-
-// Безопасный вызов функции с проверкой, что она есть
 template <typename F, typename... Args>
-inline auto safe_call(F&& func, Args&&... args) -> std::invoke_result_t<F, Args...> {
+inline auto safe_call_impl(const std::source_location& loc, F&& func, Args&&... args) 
+-> std::invoke_result_t<F, Args...> 
+{
   using RET = std::invoke_result_t<F, Args...>;
 
-  // чекаем что функция есть
   if constexpr (std::is_constructible_v<bool, F>) {
     if (!func) {
       #ifdef DEBUG
-        log_error << "safe_call - func is null";
+        log_error << "safe_call - func is null at " 
+                  << loc.file_name() << ":" << loc.line() 
+                  << " (" << loc.function_name() << ")";
       #endif
             
-      // Если RET это void, просто выходим. Иначе возвращаем дефолтное RET{}
       if constexpr (std::is_void_v<RET>) {
         return; 
       } else {
@@ -28,6 +29,7 @@ inline auto safe_call(F&& func, Args&&... args) -> std::invoke_result_t<F, Args.
     }
   }
 
-  // просто запуск функции
   return std::forward<F>(func)(std::forward<Args>(args)...);
 }
+
+#define safe_call(...) safe_call_impl(std::source_location::current(), __VA_ARGS__)
