@@ -37,13 +37,15 @@ inline static Palette_file_names get_palette_file_names() {
     return src.find(graphic::DEFAULT_PALETTE_FILES_DIR) == str_npos
       || src == graphic::DEFAULT_PALETTE_FILES_DIR;
   });
-  
+
+  // заранее загрузить палитры чтобы проще сортировать
+  std::unordered_map<Str, Palette> loaded_pals;
+  for (crauto f: file_list)
+    loaded_pals[f] = load_palette(load_res(f));
+
   // сортирует список палитр по цветам
-  std::sort(file_list.begin(), file_list.end(), [](cr<Str> a, cr<Str> b) {
-    return by_similar(
-      load_palette(load_res(a)),
-      load_palette(load_res(b))
-    );
+  std::sort(file_list.begin(), file_list.end(), [&](cr<Str> a, cr<Str> b) {
+    return by_similar(loaded_pals[a], loaded_pals[b]);
   });
     
   for (crauto palette_name: file_list) {

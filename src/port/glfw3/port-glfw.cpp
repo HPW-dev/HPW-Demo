@@ -212,10 +212,10 @@ void glfw3_render_canvas() {
   glfwSwapBuffers(g_ctx.window);
 }
 
-static Delta_time next_frame_time = 0;
-static Delta_time prev_target = 0;
-
 void glfw3_sync() {
+  static Delta_time next_frame_time = 0;
+  static Delta_time prev_target = 0;
+
   if (
   !graphic::get_fast_forward() &&
   !graphic::get_disable_frame_limit() &&
