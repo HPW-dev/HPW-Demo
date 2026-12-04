@@ -6,6 +6,7 @@
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
 #include "game/core/core.hpp"
+#include "game/util/lag-detector.hpp"
 #include "game/util/sync.hpp"
 
 #ifdef WINDOWS
@@ -34,6 +35,7 @@
 
 uint g_ups {}; // сколько апдейтов в секунду (доступен по extern)
 
+
 namespace Port {
 
 #ifdef WINDOWS
@@ -45,6 +47,7 @@ namespace Port {
 static Seconds g_prev_tp {}; // Для хранения времени кадра и вычисления Dt
 static Seconds g_fps_timer {}; // при наборе одной секунды, будет обнолвлять фпс
 static uint g_fps {}; // сколько кадров в секунду
+
 
 // выводит окно с ошибкой
 static void draw_error_window(cr<Str> msg) {
@@ -157,15 +160,27 @@ static void fps_process() {
   }
 }
 
+//------------------------------------------------------------------------------
+
+void init(int argc, char** argv) {
+  init_platform();
+  init_app_mutex();
+  glfw3_init(argc, argv);
+  reset_lag_detector();
+}
+
+bool is_ran() { return glfw3_is_ran(); }
+
 void process_dt() {
   cauto tp = safe_call(Port::get_time);
+  Port::frame_tick_start = tp;
   auto frame_time = tp - g_prev_tp; // время прошедшее между кадрами
   frame_time = std::max<Seconds>(0, frame_time); // назад идти не должно
   g_prev_tp = tp;
 
   Port::frame_time_accum += frame_time;
   // лимит спасающий от лагов и зависшего окна при перетаскивании:
-  const Seconds FRAME_TIME_LIMIT = hpw::target_tick_time * 2.0;
+  const Seconds FRAME_TIME_LIMIT = 0.5;
   Port::frame_time_accum = std::min(Port::frame_time_accum, FRAME_TIME_LIMIT);
 
   // сохранение dt для игры:
@@ -173,18 +188,12 @@ void process_dt() {
   hpw::safe_dt = std::clamp(frame_time, 0.000001, FRAME_TIME_LIMIT);
   graphic::effect_state = std::fmod(graphic::effect_state + hpw::real_dt, 1.0);
 
+  // определить лагает ли игра
+  graphic::render_lag = lag_detect(hpw::real_dt,
+    graphic::get_target_fps(), !graphic::get_disable_frame_limit());
+
   fps_process();
 }
-
-//------------------------------------------------------------------------------
-
-void init(int argc, char** argv) {
-  init_platform();
-  init_app_mutex();
-  glfw3_init(argc, argv);
-}
-
-bool is_ran() { return glfw3_is_ran(); }
 
 void update() {
   glfw3_update(); 

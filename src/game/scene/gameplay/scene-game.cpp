@@ -20,16 +20,17 @@
 #include "game/core/huds.hpp"
 #include "game/core/tasks.hpp"
 #include "game/core/debug.hpp"
-#include "game/hud/hud-util.hpp"
-#include "game/util/sync.hpp"
-#include "game/util/replay-check.hpp"
-#include "game/util/virt-joystick.hpp"
 #include "game/input/keys.hpp"
-#include "game/util/camera.hpp"
-#include "game/util/animation-helper.hpp"
-#include "game/util/score-table.hpp"
+#include "game/hud/hud-util.hpp"
 #include "game/util/post-effect/game-post-effects.hpp"
 #include "game/util/post-effect/post-effects.hpp"
+#include "game/util/animation-helper.hpp"
+#include "game/util/virt-joystick.hpp"
+#include "game/util/lag-detector.hpp"
+#include "game/util/replay-check.hpp"
+#include "game/util/score-table.hpp"
+#include "game/util/camera.hpp"
+#include "game/util/sync.hpp"
 #include "game/util/cmd/cmd.hpp"
 #include "game/level/level-space.hpp"
 #include "game/level/level-tutorial.hpp"
@@ -128,7 +129,11 @@ Scene_game::Scene_game(const bool start_tutorial)
   hpw::entity_mgr->register_types();
   init_levels();
   init_shared(graphic::camera);
-  graphic::render_lag = false; // когда игра грузиться, она думает что лагает TODO
+
+  // когда игра грузиться, она думает что лагает
+  graphic::render_lag = false;
+  reset_lag_detector();
+
   // на средних настройках закэшировать вспышки перед запуском игры
   if (graphic::light_quality == Light_quality::medium)
     cache_light_spheres();

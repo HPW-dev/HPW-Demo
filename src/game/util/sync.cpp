@@ -1,6 +1,7 @@
 #include "pch.hpp"
 #include "sync.hpp"
 
+#include "game/util/lag-detector.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/core.hpp"
 #include "port/port-timer.hpp"
@@ -65,7 +66,9 @@ void set_fast_forward(bool val) {
 
     set_disable_frame_limit(false);
     set_target_fps(25);
-    graphic::render_lag = false; // в фреймскипе игра подумает что она лагает
+    // в фреймскипе игра подумает что она лагает
+    graphic::render_lag = false;
+    reset_lag_detector();
     graphic::motion_blur_mode = Motion_blur_mode::disabled;
     graphic::blur_mode = Blur_mode::low;
     graphic::light_quality = Light_quality::disabled;

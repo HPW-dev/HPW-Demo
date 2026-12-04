@@ -70,5 +70,6 @@ void finalize();
 целевой Dt для стабильного фиксированного тикрейта. Так же используется для
 вычисления интерполяции движения при рендере. */
 inline Seconds frame_time_accum {};
+inline Seconds frame_tick_start {}; // время начала текущего тика
 
 } // Port ns

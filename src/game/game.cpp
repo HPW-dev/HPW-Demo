@@ -20,6 +20,7 @@
 #include "game/util/resource-helper.hpp"
 #include "game/util/palette-helper.hpp"
 #include "game/util/sound-helper.hpp"
+#include "game/util/lag-detector.hpp"
 #include "game/util/font-helper.hpp"
 #include "game/util/validation.hpp"
 #include "game/util/dbg-plots.hpp"
@@ -78,8 +79,6 @@ static void check_frame_skip() {
       graphic::skip_cur_frame = skip_me;
     }
   } */
-
-  graphic::render_lag = true; // TODO затычка - удалить
 }
 
 static void startup_script() {
@@ -234,6 +233,7 @@ void render_canvas() {
     hpw::scene_mgr.draw(graphic::canvas);
     post_draw(graphic::canvas);
   }
+
   ++graphic::frame_count;
 }
 

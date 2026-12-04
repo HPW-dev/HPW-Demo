@@ -212,15 +212,33 @@ void glfw3_render_canvas() {
   glfwSwapBuffers(g_ctx.window);
 }
 
+static Delta_time next_frame_time = 0;
+static Delta_time prev_target = 0;
+
 void glfw3_sync() {
-  if (graphic::cpu_safe &&
+  if (/*graphic::cpu_safe &&*/
      !graphic::get_fast_forward() &&
      !graphic::get_disable_frame_limit())
   {
-    // ожидание для v-sync
-    auto delay = graphic::get_target_frame_time() - hpw::real_dt - Port::frame_time_accum;
-    delay = std::clamp<Seconds>(delay, 0, 1);
-    delay_sec(delay);
+    cauto now = safe_call(Port::get_time);
+    cauto target = graphic::get_target_frame_time();
+
+    if (next_frame_time <= 0.0 || std::abs(target - prev_target) > 1e-6) {
+      next_frame_time = now + target;
+      prev_target = target;
+      return;
+    }
+
+    cauto delay = next_frame_time - now;
+    if (delay > 0.0) {
+      if (delay < 1.0)
+        delay_sec(delay);
+      // Сдвигаем сетку строго на target — без дрейфа и без магических чисел
+      next_frame_time += target;
+    } else {
+      // Опоздали (лагающая сцена): не спим, перепривязываем сетку к текущему времени
+      next_frame_time = now + target;
+    }
   }
 }
 
