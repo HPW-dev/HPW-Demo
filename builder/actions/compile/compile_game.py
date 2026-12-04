@@ -25,29 +25,62 @@ def compile_game(tgt: Target, ctx: Context, host: Host):
     tgt.options.append('fopenmp')
 
   if host.system == Sys_name.windows:
-    tgt.linked_libs.extend([
-      '-lwinmm', # <mmsystem.h>
-      '-lglfw3dll',
-      '-lopengl32',
-      '-lOpenAL32.dll',
-    ])
+    if ctx.static_linking:
+      tgt.defines.append('AL_LIBTYPE_STATIC') # для статического OpenAL-soft
+      tgt.linked_libs.extend([
+        '-static',
+        '-Wl,--allow-multiple-definition', # из-за бага С++26 в Mingw GCC16
+        '-lglfw3',
+        '-lOpenAL32',
+        '-lopengl32',
+        '-lgdi32', # зависимость для GLFW
+        '-lwinmm', # Зависимость для OpenAL и GLFW
+        '-lole32', # Зависимость для OpenAL (WASAPI/MMDevice)
+        '-luuid',  # Зависимость для OpenAL
+      ])
+    else: # DLL
+      tgt.linked_libs.extend([
+        '-lwinmm', # <mmsystem.h>
+        '-lglfw3dll',
+        '-lopengl32',
+        '-lOpenAL32.dll',
+        '-shared-libgcc',
+      ])
+
     # можно и консоль вырубить, если это не релиз:
     if tgt.opt_preset != 'debug-x32' and \
        tgt.opt_preset != 'debug-x64' and \
        tgt.opt_preset != 'fast-build':
       print(to_green('> Вырубаем консоль для H.P.W'))
       tgt.linked_libs.append('-mwindows')
+
   elif host.system == Sys_name.linux:
-    tgt.linked_libs.extend([
-      '-lglfw',
-      '-lGL',
-      '-lm',
-      '-lopenal',
-      '-fpie',
-    ])
-  tgt.linked_libs.extend([
-    '-shared-libgcc',
-  ])
+    if ctx.static_linking:
+      tgt.defines.append('AL_LIBTYPE_STATIC')
+      # рантайм и сторонние либы статически, но системные GL, X11 и glibc динамическими
+      tgt.linked_libs.extend([
+        '-static-libgcc',
+        '-static-libstdc++',
+        '-Wl,-Bstatic',
+        '-lglfw3',
+        '-lopenal',
+        
+        '-Wl,-Bdynamic',
+        '-lGL',
+        '-lX11',
+        '-lpthread',
+        '-ldl',
+        '-lm',
+      ])
+    else:
+      tgt.linked_libs.extend([
+        '-shared-libgcc',
+        '-lglfw',
+        '-lGL',
+        '-lm',
+        '-lopenal',
+        '-fpie',
+      ])
 
   if host.system == Sys_name.windows:
     tgt.lib_dirs.extend([

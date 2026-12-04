@@ -216,9 +216,6 @@ def accept_args(tgt: Target, ctx: Context, host: Host):
   ctx.with_lan = not bool(args.no_lan)
   ctx.with_gameplay = not bool(args.no_gameplay)
   ctx.static_linking = bool(args.static)
-  if ctx.static_linking:
-    # TODO ещё надо команды GCC на линухе и винде потестить
-    quit(to_red('(Заглушка) статическая сборка ещё недопилена'))
   if bool(args.no_pch):
     ctx.pch_path = ''
     tgt.pch_path = ''

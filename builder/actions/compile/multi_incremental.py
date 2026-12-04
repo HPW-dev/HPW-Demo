@@ -128,6 +128,7 @@ def make_db(header_map: dict, tgt: Target, ctx: Context):
     "with_lan": ctx.with_lan,
     "with_gameplay": ctx.with_gameplay,
     "compiler_path": ctx.compiler_path,
+    "static_linking": ctx.static_linking,
   }
 
   # инфа о PCH
@@ -244,7 +245,8 @@ def equal_opts(db_path: str, tgt: Target, ctx: Context) -> bool:
       opts_differ(db['opts'], ctx.src_dir, 'src_dir', 'изменился путь к сурсам') or \
       opts_differ(db['opts'], ctx.tmp_dir, 'tmp_dir', 'изменился путь tmp-папки') or \
       opts_differ(db['pch'] , ctx.pch_path, 'path', 'изменился путь PCH') or \
-      opts_differ(db['opts'], ctx.compiler_path, 'compiler_path', 'изменился компилятор'):
+      opts_differ(db['opts'], ctx.compiler_path, 'compiler_path', 'изменился компилятор') or \
+      opts_differ(db['opts'], ctx.static_linking, 'static_linking', 'изменился тип линковки'):
       return False
     
   return True
