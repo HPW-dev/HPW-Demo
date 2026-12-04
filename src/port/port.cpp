@@ -33,8 +33,11 @@ uint g_ups {}; // сколько апдейтов в секунду (досту�
 namespace Port {
 
 #ifdef WINDOWS
-static void* g_app_mutex {};
+  static void* g_app_mutex {};
+#else // Linux
+  static int g_app_lock_fd {-1};
 #endif
+
 static Seconds g_prev_tp {}; // Для хранения времени кадра и вычисления Dt
 static Seconds g_fps_timer {}; // при наборе одной секунды, будет обнолвлять фпс
 static uint g_fps {}; // сколько кадров в секунду
@@ -97,28 +100,47 @@ static void finalize_platform() {
 
 // для предупреждения о двух окнах игры
 static void init_app_mutex() {
-#ifdef WINDOWS
-  g_app_mutex = ::CreateMutex(NULL, TRUE, "HPW: Double window mutex");
-  if (::GetLastError() == ERROR_ALREADY_EXISTS) {
-    hpw::multiple_apps = true;
-    ::CloseHandle(g_app_mutex);
-    g_app_mutex = nullptr;
-    log_warning << "Запущено больше двух экземпляров игры";
-  }
-#else
-  #pragma message("need impl for other_game_started() on Linux")
-#endif
+  #ifdef WINDOWS
+    g_app_mutex = ::CreateMutex(NULL, TRUE, "HPW: Double window mutex");
+    if (::GetLastError() == ERROR_ALREADY_EXISTS) {
+      hpw::multiple_apps = true;
+      ::CloseHandle(g_app_mutex);
+      g_app_mutex = nullptr;
+      log_warning << "Запущено больше двух экземпляров игры";
+    }
+  #else // Linux
+    // Создаём или открываем lock-файл в /tmp (O_CLOEXEC чтобы не передавать дочерним процессам)
+    g_app_lock_fd = ::open("/tmp/hpw_double_window.lock", O_CREAT | O_RDWR | O_CLOEXEC, 0666);
+    if (g_app_lock_fd == -1) {
+      log_warning << "Не удалось открыть lock-файл для проверки копий игры";
+      return;
+    }
+
+    // Пытаемся захватить эксклюзивную неблокирующую блокировку
+    if (::flock(g_app_lock_fd, LOCK_EX | LOCK_NB) == -1) {
+      if (errno == EWOULDBLOCK) {
+        hpw::multiple_apps = true;
+        log_warning << "Запущено больше двух экземпляров игры";
+      }
+      ::close(g_app_lock_fd);
+      g_app_lock_fd = -1;
+    }
+  #endif
 }
 
 static void free_app_mutex() {
-#ifdef WINDOWS
-  if (g_app_mutex) {
-    ::ReleaseMutex(g_app_mutex);
-    ::CloseHandle(g_app_mutex);
-  }
-#else
-  #pragma message("need impl for free_app_mutex() on Linux")
-#endif
+  #ifdef WINDOWS
+    if (g_app_mutex) {
+      ::ReleaseMutex(g_app_mutex);
+      ::CloseHandle(g_app_mutex);
+    }
+  #else // Linux
+    if (g_app_lock_fd != -1) {
+      ::flock(g_app_lock_fd, LOCK_UN);
+      ::close(g_app_lock_fd);
+      g_app_lock_fd = -1;
+    }
+  #endif
 }
 
 static void fps_process() {
