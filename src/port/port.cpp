@@ -157,8 +157,7 @@ static void fps_process() {
   }
 }
 
-// обработка всего что связано с Dt и таймерами
-static void time_process() {
+void process_dt() {
   cauto tp = safe_call(Port::get_time);
   auto frame_time = tp - g_prev_tp; // время прошедшее между кадрами
   frame_time = std::max<Seconds>(0, frame_time); // назад идти не должно
@@ -188,7 +187,6 @@ void init(int argc, char** argv) {
 bool is_ran() { return glfw3_is_ran(); }
 
 void update() {
-  time_process();
   glfw3_update(); 
 }
 

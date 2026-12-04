@@ -235,7 +235,6 @@ void Scene_game::replay_init() {
   // globals
   hpw::game_ticks = 0;
   hpw::any_key_pressed = false;
-  hpw::cur_upf = 0;
   hpw::cur_ups = 0;
   clear_entity_uid();
   hpw::clear_score();

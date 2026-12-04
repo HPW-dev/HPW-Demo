@@ -54,8 +54,10 @@ void process_error(cr<Str> error);
 void init(int argc, char** argv); 
 // false, если игровой цикл завершили
 [[nodiscard]] bool is_ran();
-// Обновить состояния порта, чекнуть физический инпут, посчитать Dt
+// Обновить состояния порта, чекнуть физический инпут
 void update();
+// обработка всего что связано с Dt и таймерами
+void process_dt();
 // Нарисовать полноэкранную текстуру игры
 void render_canvas();
 // Задержка игры (V-Sync)
