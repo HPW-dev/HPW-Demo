@@ -63,12 +63,14 @@ Audio load_flac(cr<Bytes> mem, cr<Str> path) {
   ret.compression = Audio::Compression::flac;
   drflac_free(flac_info, {});
 
-  log_debug << "channels: "    << ret.channels;
-  log_debug << "compression: " << scast<int>(ret.compression);
-  log_debug << "format: "      << scast<int>(ret.format);
-  log_debug << "frequency: "   << ret.frequency;
-  log_debug << "data.sz: "     << ret.data.size();
-  log_debug << "samples: "     << ret.samples;
+  log_debug
+    <<   "chans:"   << ret.channels
+    //<< ", compr:"   << scast<int>(ret.compression)
+    //<< ", format:"  << scast<int>(ret.format)
+    << ", freq:"    << ret.frequency
+    << ", bytes:"   << ret.data.size()
+    << ", samp's':" << ret.samples
+    << '\n';
   return ret;
 }
 
