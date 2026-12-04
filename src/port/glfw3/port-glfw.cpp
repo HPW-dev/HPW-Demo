@@ -216,10 +216,12 @@ static Delta_time next_frame_time = 0;
 static Delta_time prev_target = 0;
 
 void glfw3_sync() {
-  if (/*graphic::cpu_safe &&*/
-     !graphic::get_fast_forward() &&
-     !graphic::get_disable_frame_limit())
-  {
+  if (
+  !graphic::get_fast_forward() &&
+  !graphic::get_disable_frame_limit() &&
+  // при glfw синхронизации нам тут спать не надо будет
+  !graphic::get_vsync()
+  ) {
     cauto now = safe_call(Port::get_time);
     cauto target = graphic::get_target_frame_time();
 
