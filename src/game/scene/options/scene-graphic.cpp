@@ -39,7 +39,6 @@ void set_high_quality() {
   graphic::set_disable_frame_limit(false);
   graphic::blink_particles = false;
   graphic::motion_blur_quality_mul = 0.5;
-  graphic::cpu_safe = true;
   graphic::heat_distort_mode = Heat_distort_mode::enabled;
   graphic::double_buffering = true;
   graphic::light_quality = Light_quality::high;
@@ -86,7 +85,6 @@ struct Scene_graphic::Impl {
     graphic::blur_mode = Blur_mode::autoopt;
     graphic::blink_particles = true;
     graphic::motion_blur_quality_mul = 1.0;
-    graphic::cpu_safe = false;
     graphic::heat_distort_mode = Heat_distort_mode::autoopt;
     graphic::double_buffering = true;
     graphic::light_quality = Light_quality::medium;
@@ -109,7 +107,6 @@ struct Scene_graphic::Impl {
     graphic::set_target_fps(graphic::get_target_vsync_fps() + 15);
     graphic::blink_particles = false;
     graphic::motion_blur_quality_mul = 0.5;
-    graphic::cpu_safe = false;
     graphic::heat_distort_mode = Heat_distort_mode::enabled;
     graphic::double_buffering = true;
     graphic::motion_blur_mode = Motion_blur_mode::enabled;
@@ -125,7 +122,6 @@ struct Scene_graphic::Impl {
     graphic::set_disable_frame_limit(false);
     graphic::set_target_fps(std::min(240, graphic::get_target_vsync_fps() * 2));
     graphic::blink_particles = true;
-    graphic::cpu_safe = false;
     graphic::double_buffering = true;
     graphic::heat_distort_mode = Heat_distort_mode::disabled;
     graphic::motion_blur_mode = Motion_blur_mode::disabled;
@@ -468,12 +464,6 @@ struct Scene_graphic::Impl {
           []{ return graphic::double_buffering; },
           [](bool new_val) { safe_call(Port::toggle_double_buffering, new_val); },
           get_locale_str("graphic_menu.description.double_buffering")
-        ),
-        new_shared<Menu_bool_item>(
-          get_locale_str("graphic_menu.cpu_safe"),
-          []{ return graphic::cpu_safe; },
-          [](bool new_val) { graphic::cpu_safe = new_val; },
-          get_locale_str("graphic_menu.description.cpu_safe")
         ),
         /* new_shared<Menu_bool_item>( TODO
           get_locale_str("graphic_menu.auto_frame_skip"),

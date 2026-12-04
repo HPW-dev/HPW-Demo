@@ -12,7 +12,6 @@ namespace graphic {
 inline bool draw_border        {true}; // показывать рамку на весь экране
 inline bool show_mouse_cursour {};     // показывать курсор мыши в окне игры
 inline bool start_focused      {};     // запускает окно сразу поверх других
-inline bool cpu_safe           {};     // при VSync снижает нагрузку на CPU, но -кадры
 inline bool fullscreen         {};     // на весь экран
 inline bool double_buffering   {true}; // двойная буфферизация
 inline bool enable_render      {true}; // включение отображения графики (общее)

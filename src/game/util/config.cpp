@@ -206,7 +206,6 @@ void load_config_graphic(cr<nlohmann::json> config) {
   graphic::toggle_vsync( sync_node.value<bool>("vsync", graphic::get_vsync()) );
   graphic::set_disable_frame_limit( sync_node.value<bool>("disable_frame_limit", graphic::get_disable_frame_limit()) );
   graphic::set_target_fps( sync_node.value<int>("target_fps", graphic::get_target_vsync_fps()) );
-  graphic::cpu_safe = sync_node.value<bool>("cpu_safe", graphic::cpu_safe);
 
   #ifndef NO_EPGE
   cauto epge_node = node_or_empty(config, "epge");
@@ -268,7 +267,6 @@ void save_config() {
   rauto sync_node = make_node(graphic_node, "sync");
   sync_node["vsync"] = graphic::get_vsync();
   sync_node["target_fps"] = graphic::get_target_fps();
-  sync_node["cpu_safe"] = graphic::cpu_safe;
   sync_node["disable_frame_limit"] = graphic::get_disable_frame_limit();
 
   rauto input_node = make_node(config, "input");
