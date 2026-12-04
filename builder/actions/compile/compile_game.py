@@ -39,6 +39,7 @@ def compile_game(tgt: Target, ctx: Context, host: Host):
         '-luuid',  # Зависимость для OpenAL
       ])
     else: # DLL
+      tgt.defines.append("GLFW_DLL")
       tgt.linked_libs.extend([
         '-lwinmm', # <mmsystem.h>
         '-lglfw3dll',
@@ -72,7 +73,7 @@ def compile_game(tgt: Target, ctx: Context, host: Host):
         '-ldl',
         '-lm',
       ])
-    else:
+    else: # .SO
       tgt.linked_libs.extend([
         '-shared-libgcc',
         '-lglfw',
