@@ -84,8 +84,10 @@ Audio load_opus(cr<Bytes> mem, cr<Str> path) {
 
 Audio load_vorbis(cr<Bytes> mem, cr<Str> path) {
   int error;
-  auto vorbis_file = stb_vorbis_open_memory(rcast<const unsigned char*>(mem.data()), 
-    mem.size(), &error, {});
+  auto vorbis_file = stb_vorbis_open_memory(
+    rcast<const unsigned char*>(mem.data()), 
+    mem.size(), &error, {}
+  );
   cauto vorbis_info = stb_vorbis_get_info(vorbis_file);
   cauto stream_length_in_samples = stb_vorbis_stream_length_in_samples(vorbis_file);
   stb_vorbis_close(vorbis_file);
