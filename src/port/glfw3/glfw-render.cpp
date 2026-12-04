@@ -235,7 +235,7 @@ void init_window() {
   // вкл/выкл даблбуфер
   glfwWindowHint (
     GLFW_DOUBLEBUFFER,
-    graphic::double_buffering
+    (graphic::double_buffering || graphic::get_vsync())
       ? GL_TRUE
       : GL_FALSE
   ); 
@@ -351,8 +351,16 @@ void toggle_fullscreen(bool enable) {
 void toggle_double_buffering(bool enable) {
   log_debug << "new double-buffering mode: " << yn2s(enable);
   graphic::double_buffering = enable;
+
+  // забываем чё жали, а-то окно будет дёргаться вечно
+  release(hpw::keycode::enable);
+
   if (g_ctx.window)
     init_window();
+
+  // при одиночном буффере VSync уже не поможет
+  if ( !graphic::double_buffering)
+    graphic::toggle_vsync(false);
 }
 
 void update_viewport() {
@@ -424,8 +432,10 @@ void set_gamma(double gamma) {
 
 void toggle_vsync(bool enable) {
   if (g_ctx.window) {
-    log_debug << "V-Sync: " << yn2s(enable);
-    glfwSwapInterval(enable ? 1 : 0);
+    // VSync нормально ставится только в фулскрине
+    const bool use_vsync = enable && graphic::fullscreen;
+    log_debug << "V-Sync: " << yn2s(use_vsync);
+    glfwSwapInterval(use_vsync ? 1 : 0);
   } else {
     log_debug << "Ignore V-Sync modification - window is not created";
   }

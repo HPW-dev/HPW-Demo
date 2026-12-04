@@ -21,14 +21,12 @@ static Delta_time m_draw_time_autoopt_limit = 1.0 / (60 * 0.9); // лимит р
 namespace graphic {
 
 void toggle_vsync(bool val) {
-  m_vsync = val;
+  const bool use_vsync = val && graphic::fullscreen;
+  m_vsync = use_vsync;
 
-  if (Port::toggle_vsync)
-    safe_call(Port::toggle_vsync, val);
-  else
-    log_debug << "graphic::toggle_vsync: был вызван без иниц-го Port::toggle_vsync";
+  safe_call(Port::toggle_vsync, use_vsync);
 
-  if (val) {
+  if (use_vsync) {
     set_disable_frame_limit(false);
     set_target_fps( get_target_vsync_fps() );
   }
