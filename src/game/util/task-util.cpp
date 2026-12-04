@@ -1,5 +1,7 @@
-#include <cassert>
+#include "pch.hpp"
 #include "task-util.hpp"
+
+#include "game/core/tasks.hpp"
 #include "util/timer.hpp"
 
 struct Task_timed::Impl {
@@ -27,3 +29,20 @@ Task_timed::Task_timed(const Delta_time delay, cr<Action> action)
   : _impl {new_unique<Impl>(*this, delay, action)} {}
 Task_timed::~Task_timed() {}
 void Task_timed::update(const Delta_time dt) { _impl->update(dt); }
+
+Task_1_frame::Task_1_frame(cr<Action> action)
+: _action(action)
+{
+    assert(action);
+}
+
+Task_1_frame::~Task_1_frame() {}
+
+void Task_1_frame::update(const Delta_time _) {
+  _action();
+  this->kill();
+}
+
+void add_1_task(cr<Action> action) {
+  hpw::task_mgr.add(new_shared<Task_1_frame>(action));
+}
