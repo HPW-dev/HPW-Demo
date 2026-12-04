@@ -23,8 +23,12 @@
   #include <cstdlib>
   #include <string>
 #else // Linux
-  #include <iostream>
+  #include <sys/file.h>
   #include <unistd.h>
+  #include <fcntl.h>
+  
+  #include <cerrno>
+  #include <iostream>
 #endif
 
 
