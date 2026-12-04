@@ -37,6 +37,7 @@ def save_build_info(tgt: Target, ctx: Context, host: Host):
       'optimization preset': tgt.opt_preset,
       'python ver': host.python_ver.rstrip(),
       'c++ ver': translate_none(host.compiler_ver).rstrip(),
+      'static linking': ctx.static_linking,
       'options': ' '.join(tgt.options),
       'defines': ' '.join(tgt.defines),
       'linked libs': ' '.join(tgt.linked_libs),
