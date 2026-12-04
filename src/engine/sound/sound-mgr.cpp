@@ -31,7 +31,6 @@ struct Sound_mgr_oal::Impl {
     Shared<Packet_decoder> packet_decoder {}; // выдаёт поблочно данные аудио файла
     cp<Audio> sound {}; // прикреплённый звук из банка
     Audio_id audio_id {BAD_AUDIO}; // ID для управления звуком
-    bool repeat {false};
 
     inline void update(Impl* master) {
       assert(packet_decoder);
@@ -49,16 +48,7 @@ struct Sound_mgr_oal::Impl {
         alSourceUnqueueBuffers(oal_source_id, 1, &buffer_id);
         check_oal_error("unqueue buffer");
 
-        auto decoded_buffer = packet_decoder->decode(master->m_config.buffer_sz);
-        if (decoded_buffer.empty()) {
-          if (repeat) {
-            // Перематываем звук в начало
-            packet_decoder = master->make_packet_decoder(*sound);
-            decoded_buffer = packet_decoder->decode(master->m_config.buffer_sz);
-          }
-          break_if (decoded_buffer.empty());
-        }
-
+        cauto decoded_buffer = packet_decoder->decode(master->m_config.buffer_sz);
         cauto sound_buffer = format.converter(decoded_buffer,
           decoded_buffer.size() / format.bytes_per_sample);
         alBufferData(buffer_id, format.oal_format, sound_buffer.data(),
@@ -69,16 +59,6 @@ struct Sound_mgr_oal::Impl {
         check_oal_error("re-enqueueing buffer to source");
         
         --buffers_processed;
-      }
-
-      // фикс от Buffer Underrun
-      if (repeat) {
-        ALint state;
-        alGetSourcei(oal_source_id, AL_SOURCE_STATE, &state);
-        if (state == AL_STOPPED) {
-          alSourcePlay(oal_source_id);
-          check_oal_error("alSourcePlay restart");
-        }
       }
     } // update
   }; // Audio_info
@@ -118,7 +98,6 @@ struct Sound_mgr_oal::Impl {
 
     crauto sound = find_audio(sound_name);
     Audio_info audio_info;
-    audio_info.repeat = repeat;
     audio_info.packet_decoder = make_packet_decoder(sound);
     audio_info.sound = &sound;
 
@@ -133,8 +112,6 @@ struct Sound_mgr_oal::Impl {
     crauto format = to_compatible_oal_format(*audio_info.sound);
     cfor (buffer_id, m_config.buffers) {
       cauto decoded_buffer = audio_info.packet_decoder->decode(m_config.buffer_sz);
-      break_if (decoded_buffer.empty());
-
       cauto sound_buffer = format.converter(decoded_buffer,
         decoded_buffer.size() / format.bytes_per_sample);
       alBufferData(audio_info.oal_buffer_ids.at(buffer_id), format.oal_format,
@@ -155,7 +132,7 @@ struct Sound_mgr_oal::Impl {
     alSource3f(audio_info.oal_source_id, AL_VELOCITY,
       source_velocity.x, source_velocity.y, source_velocity.z);
     check_oal_error("alSource3f AL_VELOCITY");
-    alSourcei(audio_info.oal_source_id, AL_LOOPING, AL_FALSE);
+    alSourcei(audio_info.oal_source_id, AL_LOOPING, repeat ? AL_TRUE : AL_FALSE);
     check_oal_error("alSourcei AL_LOOPING");
     alDistanceModel(AL_INVERSE_DISTANCE);
     check_oal_error("alDistanceModel");
