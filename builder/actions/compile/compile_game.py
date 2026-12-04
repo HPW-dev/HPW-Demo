@@ -90,7 +90,6 @@ def compile_game(tgt: Target, ctx: Context, host: Host):
   tgt.sources.extend(find(f'{src_dir}util/*.c'))
   tgt.sources.extend(find(f'{src_dir}util/*.cpp'))
 
-  tgt.sources.extend(find(f'{src_dir}port/windows/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}port/glfw3/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}port/ogl3/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}port/*.cpp'))
