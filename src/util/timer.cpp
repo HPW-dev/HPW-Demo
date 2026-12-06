@@ -1,6 +1,6 @@
 #include "pch.hpp"
 #include "timer.hpp"
-#include "util/random.hpp"
+
 
 void Timer::set_timer(const Delta_time new_timer) {
   assert(new_timer >= 0);
@@ -19,8 +19,7 @@ Delta_time Timer::ratio() const { return m_timer / m_timer_max; }
 
 unsigned Timer::update(const Delta_time dt) {
   assert(m_timer_max >= 0);
-  if (m_timer_max == 0)
-    return 1;
+  ret_if (m_timer_max == 0, 1);
 
   m_timer -= dt;
   unsigned loops = 0; // сколько раз таймер сработал за один вызов

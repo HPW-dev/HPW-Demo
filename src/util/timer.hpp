@@ -27,4 +27,7 @@ public:
   void randomize_stable();
 
   inline operator bool() const { return m_timer_max > 0; }
+
+  // узнать чему равна задержка таймера
+  inline Delta_time delay() const { return m_timer_max; }
 }; // Timer
