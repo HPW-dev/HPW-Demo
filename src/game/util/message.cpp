@@ -1,10 +1,12 @@
 #include "pch.hpp"
 #include "message.hpp"
+
+#include "engine/graphic/util/graphic-util.hpp"
+#include "engine/graphic/image/image.hpp"
 #include "game/core/fonts.hpp"
 #include "game/core/core.hpp"
 #include "game/util/sync.hpp"
-#include "engine/graphic/image/image.hpp"
-#include "engine/graphic/util/graphic-util.hpp"
+
 
 struct Message_mgr::Impl {
   constx uint LINE_LIMIT = 22;
@@ -90,3 +92,4 @@ void Message_mgr::draw(Image& dst) const { impl->draw(dst); }
 void Message_mgr::clear() { impl->clear(); }
 void Message_mgr::set_visible(const bool enable) { impl->set_visible(enable); }
 cr<Message_mgr::Messages> Message_mgr::messages() const { return impl->messages(); }
+void Message_mgr::text(utf32 txt) { impl->move(Message{ .text=txt, .bf = &blend_diff }); }
