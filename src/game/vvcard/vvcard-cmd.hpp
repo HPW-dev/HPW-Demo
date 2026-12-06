@@ -40,7 +40,7 @@ struct sprite {
 
 // Отрисовка текста
 struct text {
-  utf32 txt {};
+  utf32sv txt {};
   Vec pos {};
 
   blend_pf bf {&blend_diff};

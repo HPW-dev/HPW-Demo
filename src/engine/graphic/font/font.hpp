@@ -4,6 +4,7 @@
 #include "engine/graphic/image/color-blend.hpp"
 #include "engine/graphic/image/image-fwd.hpp"
 
+
 // базовый класс для шрифтов
 class Font_base {
   nocopy(Font_base);
@@ -17,13 +18,13 @@ public:
   Font_base() = default;
   virtual ~Font_base() = default;
   // узнать ширину текста
-  virtual int text_width(cr<utf32> text) const noexcept;
+  virtual int text_width(utf32sv text) const noexcept;
   // узнать высоту текста
-  virtual int text_height(cr<utf32> text) const noexcept;
+  virtual int text_height(utf32sv text) const noexcept;
   // размер текста в 2D векторе
-  virtual Veci text_size(cr<utf32> text) const noexcept;
+  virtual Veci text_size(utf32sv text) const noexcept;
   // отобразить текст
-  virtual void draw(Image& dst, const Veci pos, cr<utf32> text,
+  virtual void draw(Image& dst, const Veci pos, utf32sv text,
     blend_pf bf = &blend_past, const int optional = 0) const = 0;
   virtual bool is_mono() const = 0;
   inline crauto w() const noexcept { return w_; }

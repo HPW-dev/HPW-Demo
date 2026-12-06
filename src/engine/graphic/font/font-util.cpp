@@ -4,7 +4,7 @@
 #include "engine/graphic/font/font.hpp"
 
 void draw_center(cp<Font_base> font, Image& dst,
-cr<utf32> msg, blend_pf bf) {
+utf32sv msg, blend_pf bf) {
   auto w = font->text_width(msg);
   auto h = font->text_height(msg);
   Veci pos{
@@ -14,7 +14,7 @@ cr<utf32> msg, blend_pf bf) {
   font->draw(dst, pos, msg, bf);
 }
 
-void text_bordered(Image& dst, cr<utf32> txt, cp<Font_base> font,
+void text_bordered(Image& dst, utf32sv txt, cp<Font_base> font,
 const Rect border, const Veci offset, blend_pf bf, int opt) {
   assert(dst);
   assert(font);
@@ -44,7 +44,7 @@ const Rect border, const Veci offset, blend_pf bf, int opt) {
       stop = true;
       break;
     }
-    str += word + U' ';
+    str += utf32(word) + U' ';
   }
   if (stop) {
     // удалить '\n'

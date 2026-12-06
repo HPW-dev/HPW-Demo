@@ -1,7 +1,8 @@
 #include "pch.hpp"
 #include "scene-vvcard-test.hpp"
 
-#include "engine/physic/phys.hpp"
+#include "engine/graphic/util/graphic-util.hpp"
+#include "engine/graphic/util/util-templ.hpp"
 #include "game/util/sprite-helper.hpp"
 #include "game/util/vec-helper.hpp"
 #include "game/util/sync.hpp"
@@ -9,8 +10,10 @@
 #include "game/core/messages.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
-#include "game/bgp/bgp.hpp"
+#include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
+#include "game/bgp/bgp.hpp"
+#include "engine/physic/phys.hpp"
 
 
 constexpr auto AREA_X = graphic::width;
@@ -120,7 +123,28 @@ struct Scene_vvcard_test::Impl {
     return *_frames.at(frame);
   }
 
-  void draw(Image& dst) const {
+  void draw_legacy(Image& dst) const {
+    _bg_effect->draw(dst);
+
+    for (rauto o: _objects)
+      insert(dst, get_frame(o.frame), o.phys.get_pos());
+
+    // показать фпс
+    cauto fps_txt = U"FPS: " + n2s<utf32>(graphic::cur_fps, 1);
+    cauto fps_pos = get_screen_center() + Vec(-50, 0);
+    assert(graphic::font);
+    const Veci pos(std::round(fps_pos.x), std::round(fps_pos.y));
+    // фоновой прямоугольник
+    {
+      cauto rect_border = 8;
+      const Veci border(rect_border, rect_border);
+      cauto bg = Recti(pos - border, graphic::font->text_size(fps_txt) + border*2);
+      draw_rect_filled<blend_readable>(dst, bg, Pal8::black);
+    }
+    graphic::font->draw(dst, pos, fps_txt, &blend_max);
+  }
+
+  void draw_vvcard(Image& dst) const {
     #ifdef DEBUG
       vvcard::add(vvcard::cmd::fill{Pal8(18)});
     #else
@@ -146,6 +170,13 @@ struct Scene_vvcard_test::Impl {
     });
 
     vvcard::flush(dst);
+  }
+
+  void draw(Image& dst) const {
+    if (_legacy_render)
+      draw_legacy(dst);
+    else
+      draw_vvcard(dst);
   }
 }; // Impl
 

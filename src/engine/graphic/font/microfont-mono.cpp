@@ -74,7 +74,7 @@ struct Microfont_mono::Impl {
     // TODO
   }
 
-  inline void draw(Image& dst, const Veci pos, cr<utf32> txt, blend_pf bf, const int opt) const {
+  inline void draw(Image& dst, const Veci pos, utf32sv txt, blend_pf bf, const int opt) const {
     assert(dst);
     return_if(txt.empty());
     int posx = pos.x;
@@ -107,5 +107,5 @@ struct Microfont_mono::Impl {
 
 Microfont_mono::Microfont_mono(cr<Str> path): _impl {new_unique<Impl>(*this, path)} {}
 Microfont_mono::~Microfont_mono() {}
-void Microfont_mono::draw(Image& dst, const Veci pos, cr<utf32> txt, blend_pf bf, const int opt) const
+void Microfont_mono::draw(Image& dst, const Veci pos, utf32sv txt, blend_pf bf, const int opt) const
   { _impl->draw(dst, pos, txt, bf, opt); }

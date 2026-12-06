@@ -72,7 +72,7 @@ void operator()(cr<cmd::rect> cmd, Image& dst) {
 }; // Executor
 
 
-constexpr std::size_t CHUNK_SZ = 32 * 1024;
+constexpr std::size_t CHUNK_SZ = 8 * 1024 * 1024;
 std::pmr::monotonic_buffer_resource g_pool{CHUNK_SZ}; // для ускорения g_commands
 std::pmr::vector<cmd::render_cmd> g_commands{&g_pool}; // команды на рендер
 Executor g_executor {}; // исполнитель команд

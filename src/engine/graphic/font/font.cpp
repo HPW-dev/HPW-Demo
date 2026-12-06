@@ -1,7 +1,7 @@
 #include "pch.hpp"
 #include "font.hpp"
 
-int Font_base::text_width(cr<utf32> text) const noexcept {
+int Font_base::text_width(utf32sv text) const noexcept {
   int chars = 0;
   int idx = 0;
 
@@ -17,7 +17,7 @@ int Font_base::text_width(cr<utf32> text) const noexcept {
   return chars * (space_.x + w_);
 }
 
-int Font_base::text_height(cr<utf32> text) const noexcept {
+int Font_base::text_height(utf32sv text) const noexcept {
   int strings = 1;
   // посчитать сколько переносов строки в тексте
   for (auto ch: text)
@@ -26,7 +26,7 @@ int Font_base::text_height(cr<utf32> text) const noexcept {
   return strings * space_.y * h_;
 }
 
-Veci Font_base::text_size(cr<utf32> text) const noexcept
+Veci Font_base::text_size(utf32sv text) const noexcept
   { return Veci(text_width(text), text_height(text)); }
 
 void Font_base::set_w(int w) {

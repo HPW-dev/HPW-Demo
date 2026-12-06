@@ -33,7 +33,7 @@ void Unifont::init(cr<File> file, int height, bool mono) {
     _load_glyph(i);
 }
 
-int Unifont::text_width(cr<utf32> text) const noexcept {
+int Unifont::text_width(utf32sv text) const noexcept {
   int size = 0;
   int max_size = 0;
 
@@ -51,7 +51,7 @@ int Unifont::text_width(cr<utf32> text) const noexcept {
   return max_size + 1;
 }
 
-void Unifont::draw(Image& dst, const Veci pos, cr<utf32> text,
+void Unifont::draw(Image& dst, const Veci pos, utf32sv text,
 blend_pf bf, const int optional) const {
   int posx = pos.x;
   int posy = pos.y;
