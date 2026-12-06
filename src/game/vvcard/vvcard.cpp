@@ -33,7 +33,18 @@ void operator()(cr<cmd::brightness> cmd, Image& dst) {
   apply_brightness(dst, cmd.value);
 }
 
+// быстрая вставка
+void operator()(cr<cmd::fast_blit> cmd, Image& dst) {
+  insert_fast(dst, cmd.img);
+}
+
+// Отрисовка спрайта
+void operator()(cr<cmd::draw_sprite> cmd, Image& dst) {
+  insert(dst, cmd.spr, cmd.pos, cmd.bf, cmd.bf_opt);
+}
+
 }; // Executor
+
 
 constexpr std::size_t CHUNK_SZ = 32 * 1024;
 std::pmr::monotonic_buffer_resource g_pool{CHUNK_SZ}; // для ускорения g_commands

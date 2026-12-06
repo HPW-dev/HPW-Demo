@@ -1,8 +1,13 @@
 #pragma once
 #include <variant>
-#include "engine/graphic/image/color-blend.hpp"
-#include "engine/graphic/image/color.hpp"
 
+#include "engine/graphic/image/color-blend.hpp"
+#include "engine/graphic/image/image-fwd.hpp"
+#include "engine/graphic/image/color.hpp"
+#include "util/vec.hpp"
+
+
+class Sprite;
 
 namespace vvcard {
 namespace cmd {
@@ -20,12 +25,25 @@ struct invert {};
 // прибавка/уменьшение яркости
 struct brightness { int value; };
 
+// прямая вставка в экран
+struct fast_blit { Image& img; };
+
+// Отрисовка спрайта
+struct draw_sprite {
+  Sprite& spr;
+  Vec pos {};
+  blend_pf bf {&blend_past};
+  int bf_opt {};
+};
+
 
 // база для всех команд
 using render_cmd = std::variant<
   fill
 , invert
 , brightness
+, fast_blit
+, draw_sprite
 >;
 
 } // cmd ns
