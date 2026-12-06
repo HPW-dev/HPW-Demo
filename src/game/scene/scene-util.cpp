@@ -14,6 +14,10 @@
 #include "game/scene/common/scene-cmd.hpp"
 #include "scene-main-menu.hpp"
 
+#ifdef USE_TESTS
+#include "game/scene/tests/scene-vvcard-test.hpp"
+#endif
+
 #ifndef NO_GAMEPLAY
 #include "game/scene/gameplay/scene-game-pause.hpp"
 #include "game/scene/gameplay/scene-gameover.hpp"
@@ -37,6 +41,10 @@ static std::unordered_map<Str, Maker> table {
   ITEM(Scene_epge)
   ITEM(Scene_cmd)
   
+  #ifdef USE_TESTS
+  ITEM(Scene_vvcard_test)
+  #endif
+
   #ifndef NO_GAMEPLAY
   ITEM(Scene_hud_select)
   ITEM(Scene_game_pause)

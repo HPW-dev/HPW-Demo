@@ -6,7 +6,7 @@
 #include "util/mem-types.hpp"
 #include "util/mempool.hpp"
 #include "util/str.hpp"
-#include "game/entity/util/phys.hpp"
+#include "engine/physic/phys.hpp"
 
 class Hitbox;
 
