@@ -82,10 +82,13 @@ static void check_frame_skip() {
 }
 
 static void startup_script() {
-#ifdef DEBUG
-  if (!hpw::start_script.empty())
+  if (!hpw::start_script.empty()) {
+  #ifdef DEBUG
     hpw::cmd.exec("script " + hpw::cur_dir + hpw::start_script);
-#endif
+  #else
+    log_warning << "startup scripts allowed in DEBUG mode!";
+  #endif
+  }
 }
 
 static void post_draw(Image& dst) {
