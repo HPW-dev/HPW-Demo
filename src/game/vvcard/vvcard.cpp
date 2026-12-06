@@ -1,8 +1,6 @@
 #include "pch.hpp"
 #include "vvcard.hpp"
 
-#include <memory_resource>
-
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/font/font-util.hpp"
@@ -71,10 +69,7 @@ void operator()(cr<cmd::rect> cmd, Image& dst) {
 
 }; // Executor
 
-
-constexpr std::size_t CHUNK_SZ = 8 * 1024 * 1024;
-std::pmr::monotonic_buffer_resource g_pool{CHUNK_SZ}; // для ускорения g_commands
-std::pmr::vector<cmd::render_cmd> g_commands{&g_pool}; // команды на рендер
+Vector<cmd::render_cmd> g_commands {}; // команды на рендер
 Executor g_executor {}; // исполнитель команд
 
 
@@ -92,6 +87,7 @@ void flush(Image& dst) {
 
   // в конце кадра комады не нужны
   g_commands.clear();
+  g_commands.reserve(32'768);
 }
 
 } // vvcard ns
