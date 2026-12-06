@@ -3,9 +3,13 @@
 
 #include "game/core/sprites.hpp"
 
-cr<Image> find_image_safe(cr<Str> name) {
+
+cr<Sprite> find_sprite_safe(cr<Str> name) {
   auto spr = hpw::sprites.find(name);
   iferror(!spr, "sprite \"" << name << "\" not finded");
+  return *spr;
+}
 
-  return spr->image();
+cr<Image> find_image_safe(cr<Str> name) {
+  return find_sprite_safe(name).image();
 }

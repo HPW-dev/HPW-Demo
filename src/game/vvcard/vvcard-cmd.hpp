@@ -26,11 +26,11 @@ struct invert {};
 struct brightness { int value; };
 
 // прямая вставка в экран
-struct fast_blit { Image& img; };
+struct fast_blit { const Image& img; };
 
 // Отрисовка спрайта
 struct draw_sprite {
-  Sprite& spr;
+  const Sprite& spr;
   Vec pos {};
   blend_pf bf {&blend_past};
   int bf_opt {};

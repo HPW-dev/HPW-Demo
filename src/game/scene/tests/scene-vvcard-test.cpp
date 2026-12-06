@@ -2,6 +2,8 @@
 #include "scene-vvcard-test.hpp"
 
 #include "engine/physic/phys.hpp"
+#include "game/util/sprite-helper.hpp"
+#include "game/util/vec-helper.hpp"
 #include "game/vvcard/vvcard.hpp"
 #include "game/core/messages.hpp"
 #include "game/core/scenes.hpp"
@@ -9,12 +11,16 @@
 #include "game/input/keys.hpp"
 
 
+constexpr auto AREA_X = graphic::width;
+constexpr auto AREA_Y = graphic::height;
+
 struct Obj {
   Phys phys {};
   Timer frame_time {1};
-  constx uint FRAMES {3};
+  constx uint FRAMES {5};
   uint frame {};
   int layer {};
+  blend_pf bf {&blend_past};
 
   void update(Delta_time dt) {
     phys.update(dt);
@@ -29,10 +35,12 @@ struct Scene_vvcard_test::Impl {
   constx uint OBJECTS_MIN = 0u;
   size_t _objects_count {0};
   Vector<Obj> _objects {};
+  std::unordered_map<uint, cp<Sprite>> _frames {};
 
   Impl() {
-    print_inputs();
+    init_frames();
     reset_objects(OBJECTS_DEF);
+    print_inputs();
   }
 
   void print_inputs() {
@@ -69,16 +77,43 @@ struct Scene_vvcard_test::Impl {
 
     _objects.clear();
     _objects.resize(_objects_count);
+
+    for (rauto o: _objects) {
+      // рандомная раскидка по экрану
+      o.phys.set_pos(rnd_screen_pos_safe());
+      // случайный кадр
+      o.frame_time = Timer(rndr(0.5, 1.0));
+      o.frame_time.randomize_stable();
+      o.frame = rndu(Obj::FRAMES-1);
+      // случайный вектор движения
+      // TODO
+    }
     
     hpw::message_mgr->text(U"Объектов на экране: " +
       n2s<utf32>(_objects.size()));
+  }
+
+  void init_frames() {
+    _frames[0] = &find_sprite_safe("graphic/images/gameplay/bullets/blinker/1.png");
+    _frames[1] = &find_sprite_safe("graphic/images/gameplay/bullets/blinker/2.png");
+    _frames[2] = &find_sprite_safe("graphic/images/gameplay/bullets/blinker/3.png");
+    _frames[3] = &find_sprite_safe("graphic/images/gameplay/bullets/blinker/4.png");
+    _frames[4] = &find_sprite_safe("graphic/images/gameplay/bullets/blinker/5.png");
+  }
+
+  [[nodiscard]] cr<Sprite> get_frame(uint frame) const {
+    return *_frames.at(frame);
   }
 
   void draw(Image& dst) const {
     vvcard::add(vvcard::cmd::fill{});
 
     for (rauto o: _objects) {
-      // TODO vcard draw objs
+      vvcard::add(vvcard::cmd::draw_sprite{
+        .spr = get_frame(o.frame),
+        .pos = o.phys.get_pos(),
+        .bf = blend_past,
+      });
     }
 
     vvcard::flush(dst);
