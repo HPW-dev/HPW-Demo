@@ -1,6 +1,8 @@
 #include "pch.hpp"
+
 #include "bgp.hpp"
 #include "bgp-util.hpp"
+
 
 namespace bgp {
 
@@ -11,7 +13,7 @@ static Table& _get_table() {
   return _table;
 }
 
-Shared<Bgp> make(cr<Str> name) {
+Unique<Bgp> make(cr<Str> name) {
   try {
     return _get_table().at(name)();
   } catch (...) {}

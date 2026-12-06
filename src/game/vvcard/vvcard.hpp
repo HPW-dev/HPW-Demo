@@ -1,6 +1,6 @@
 #pragma once
-#include "vvcard-cmd.hpp"
 #include "engine/graphic/image/image-fwd.hpp"
+#include "vvcard-cmd.hpp"
 
 
 namespace vvcard {

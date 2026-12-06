@@ -1,5 +1,4 @@
 #pragma once
-
 #include <mutex>
 #include <functional>
 
@@ -11,6 +10,7 @@
 #include "util/unicode.hpp"
 #include "game/core/bgps.hpp"
 #include "game/bgp/bgp.hpp"
+
 
 class Menu;
 class Sprite;

@@ -4,11 +4,12 @@
 #include "engine/physic/phys.hpp"
 #include "game/util/sprite-helper.hpp"
 #include "game/util/vec-helper.hpp"
+#include "game/util/sync.hpp"
 #include "game/vvcard/vvcard.hpp"
 #include "game/core/messages.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
-#include "game/util/sync.hpp"
+#include "game/bgp/bgp.hpp"
 #include "game/input/keys.hpp"
 
 
@@ -45,8 +46,10 @@ struct Scene_vvcard_test::Impl {
   size_t _objects_count {0};
   Vector<Obj> _objects {};
   std::unordered_map<uint, cp<Sprite>> _frames {};
+  Unique<bgp::Bgp> _bg_effect {};
 
   Impl() {
+    _bg_effect = bgp::make("bgp_liquid");
     init_frames();
     reset_objects(OBJECTS_DEF);
     print_inputs();
@@ -71,6 +74,8 @@ struct Scene_vvcard_test::Impl {
   
     for (rauto o: _objects)
       o.update(dt);
+    
+    _bg_effect->update(dt);
   }
 
   void change_mode() {
@@ -116,7 +121,8 @@ struct Scene_vvcard_test::Impl {
   }
 
   void draw(Image& dst) const {
-    vvcard::add(vvcard::cmd::fill{Pal8(18)});
+    //vvcard::add(vvcard::cmd::fill{Pal8(18)});
+    _bg_effect->draw(dst);
 
     for (rauto o: _objects) {
       vvcard::add(vvcard::cmd::sprite{
