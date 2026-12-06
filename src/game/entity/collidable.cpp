@@ -1,14 +1,15 @@
-#include <omp.h>
-#include <cassert>
-#include "util/phys.hpp"
-#include "util/error.hpp"
+#include "pch.hpp"
 #include "collidable.hpp"
-#include "util/hitbox.hpp"
-#include "util/entity-util.hpp"
-#include "util/anim-ctx-util.hpp"
-#include "game/core/debug.hpp"
-#include "game/core/entities.hpp"
+
 #include "engine/graphic/image/image.hpp"
+#include "engine/physic/phys.hpp"
+#include "game/core/entities.hpp"
+#include "game/core/debug.hpp"
+#include "util/anim-ctx-util.hpp"
+#include "util/entity-util.hpp"
+#include "util/hitbox.hpp"
+#include "util/error.hpp"
+
 
 Collidable::Collidable()
 : Entity(GET_SELF_TYPE)

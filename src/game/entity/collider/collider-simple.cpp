@@ -3,7 +3,7 @@
 #include "collider-simple.hpp"
 #include "game/entity/collidable.hpp"
 #include "game/entity/util/hitbox.hpp"
-#include "game/entity/util/phys.hpp"
+#include "engine/physic/phys.hpp"
 #include "game/entity/util/entity-util.hpp"
 
 struct Collider_simple::Impl {

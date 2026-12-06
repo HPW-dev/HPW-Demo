@@ -8,7 +8,7 @@
 #include "game/core/tasks.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/entities.hpp"
-#include "game/entity/util/phys.hpp"
+#include "engine/physic/phys.hpp"
 #include "game/entity/player/player.hpp"
 #include "game/util/vec-helper.hpp"
 #include "engine/graphic/image/image.hpp"

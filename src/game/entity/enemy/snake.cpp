@@ -9,7 +9,7 @@
 #include "game/core/anims.hpp"
 #include "game/core/canvas.hpp"
 #include "game/entity/player/player.hpp"
-#include "game/entity/util/phys.hpp"
+#include "engine/physic/phys.hpp"
 #include "game/entity/util/anim-ctx.hpp"
 #include "game/entity/util/scatter.hpp"
 #include "game/entity/util/entity-util.hpp"

@@ -36,7 +36,7 @@
 #include "game/level/level-tutorial.hpp"
 #include "game/entity/player/player-dark.hpp"
 #include "game/entity/util/mem-map.hpp"
-#include "game/entity/util/phys.hpp"
+#include "engine/physic/phys.hpp"
 #include "game/entity/util/entity-util.hpp"
 #include "game/entity/collider/collider.hpp"
 #include "engine/graphic/util/util-templ.hpp"

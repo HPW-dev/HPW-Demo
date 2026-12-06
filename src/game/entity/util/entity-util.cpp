@@ -1,6 +1,6 @@
 #include "pch.hpp"
 #include "entity-util.hpp"
-#include "phys.hpp"
+
 #include "anim-ctx.hpp"
 #include "game/core/common.hpp"
 #include "game/core/anims.hpp"
@@ -14,10 +14,12 @@
 #include "game/entity/collidable.hpp"
 #include "game/entity/particle.hpp"
 #include "game/entity/collider/collider-2d-tree.hpp"
-#include "engine/graphic/animation/anim.hpp"
 #include "engine/graphic/animation/frame.hpp"
-#include "engine/graphic/image/image.hpp"
+#include "engine/graphic/animation/anim.hpp"
 #include "engine/graphic/sprite/sprite.hpp"
+#include "engine/graphic/image/image.hpp"
+#include "engine/physic/phys.hpp"
+
 
 static Uid m_entity_uid = 0;
 

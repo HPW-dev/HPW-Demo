@@ -1,7 +1,7 @@
 #include "pch.hpp"
 #include "scatter.hpp"
 #include "game/entity/entity.hpp"
-#include "game/entity/util/phys.hpp"
+#include "engine/physic/phys.hpp"
 #include "game/core/entities.hpp"
 #include "game/util/camera.hpp"
 

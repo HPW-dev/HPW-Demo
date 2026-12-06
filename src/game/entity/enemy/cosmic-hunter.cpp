@@ -7,7 +7,7 @@
 #include "game/entity/player/player.hpp"
 #include "game/entity/util/anim-ctx-util.hpp"
 #include "game/entity/util/entity-util.hpp"
-#include "game/entity/util/phys.hpp"
+#include "engine/physic/phys.hpp"
 
 // замедление вращения, когда мало хп
 struct Slowdown_while_damage {
