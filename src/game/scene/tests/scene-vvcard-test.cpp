@@ -11,6 +11,7 @@
 #include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
+#include "game/core/core.hpp"
 #include "game/input/keys.hpp"
 #include "game/bgp/bgp.hpp"
 #include "engine/physic/phys.hpp"
@@ -156,12 +157,14 @@ struct Scene_vvcard_test::Impl {
         .spr = get_frame(o.frame),
         .pos = o.phys.get_pos(),
         .bf = blend_past,
+        .flag_lag_blink = true,
       });
     }
 
     // показать фпс
     vvcard::add(vvcard::cmd::text{
-      .txt = U"FPS: " + n2s<utf32>(graphic::cur_fps, 1),
+      .txt = U"FPS: " + n2s<utf32>(graphic::cur_fps, 1) + U'\n'
+           + U"UPS: " + n2s<utf32>(hpw::cur_ups, 0),
       .pos = get_screen_center() + Vec(-50, 0),
       .bf = &blend_max,
       .rect_color = Pal8::black,

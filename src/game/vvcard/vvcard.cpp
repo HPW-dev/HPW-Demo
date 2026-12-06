@@ -5,13 +5,16 @@
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/font/font-util.hpp"
 #include "engine/graphic/image/image.hpp"
+#include "game/core/graphic.hpp"
 #include "game/core/fonts.hpp"
+#include "game/util/sync.hpp"
 
 
 namespace vvcard {
 
 // исполняет команды для отрисовки
 struct Executor {
+  uint _rendered_sprite {}; // нужен для разнообразия при мерцании из-за лагов
 
 // заливка
 void operator()(cr<cmd::fill> cmd, Image& dst) {
@@ -40,7 +43,18 @@ void operator()(cr<cmd::fast_blit> cmd, Image& dst) {
 
 // Отрисовка спрайта
 void operator()(cr<cmd::sprite> cmd, Image& dst) {
-  insert(dst, cmd.spr, cmd.pos, cmd.bf, cmd.bf_opt);
+  ++_rendered_sprite;
+
+  // причины, по которым не надо рисовать спрайт:
+  bool draw_me = true;
+  if (graphic::render_lag) {
+    if (cmd.flag_lag_remove
+    || (cmd.flag_lag_blink && ((graphic::frame_count + _rendered_sprite) & 1)) )
+      draw_me = false;
+  }
+  
+  if (draw_me)
+    insert(dst, cmd.spr, cmd.pos, cmd.bf, cmd.bf_opt);
 }
 
 // Отрисовка текста

@@ -36,6 +36,10 @@ struct sprite {
   Vec pos {};
   blend_pf bf {&blend_past};
   int bf_opt {};
+
+  // флаги
+  bool flag_lag_blink  : 1 {false}; // мигать при лагах
+  bool flag_lag_remove : 1 {false}; // не рисовать при лагах
 };
 
 // Отрисовка текста
