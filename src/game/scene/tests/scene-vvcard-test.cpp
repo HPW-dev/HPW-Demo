@@ -76,8 +76,6 @@ struct Scene_vvcard_test::Impl {
 
   void draw(Image& dst) const {
     vvcard::add(vvcard::cmd::fill{});
-    vvcard::add(vvcard::cmd::invert{});
-    vvcard::add(vvcard::cmd::brightness{-49});
 
     for (rauto o: _objects) {
       // TODO vcard draw objs

@@ -1,5 +1,8 @@
 #include "pch.hpp"
 #include "vvcard.hpp"
+
+#include <memory_resource>
+
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/image/image.hpp"
@@ -32,7 +35,9 @@ void operator()(cr<cmd::brightness> cmd, Image& dst) {
 
 }; // Executor
 
-Vector<cmd::render_cmd> g_commands {}; // команды на рендер
+constexpr std::size_t CHUNK_SZ = 32 * 1024;
+std::pmr::monotonic_buffer_resource g_pool{CHUNK_SZ}; // для ускорения g_commands
+std::pmr::vector<cmd::render_cmd> g_commands{&g_pool}; // команды на рендер
 Executor g_executor {}; // исполнитель команд
 
 
