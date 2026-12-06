@@ -9,30 +9,49 @@
 
 
 struct Scene_vvcard_test::Impl {
-  inline Impl() {
+  bool _legacy_render {false};
+  constx uint OBJECTS_MAX = 500'000u;
+  constx uint OBJECTS_DEF = 250u;
+  constx uint OBJECTS_MIN = 0u;
+  uint _objects {OBJECTS_DEF};
+
+  Impl() {
     print_inputs();
   }
 
-  inline void print_inputs() {
-    hpw::message_mgr->move(Message{ .text=
+  void print_inputs() {
+    hpw::message_mgr->text(
       U"Управление:\n"
       U"  " + get_key_name(hpw::keycode::left)  + U"/"
-            + get_key_name(hpw::keycode::right) + U" - Алгоритм ресайза\n"
+            + get_key_name(hpw::keycode::right) + U" - Режим рендера\n"
       U"  " + get_key_name(hpw::keycode::up)    + U"/"
-            + get_key_name(hpw::keycode::down)  + U" - Увел./Умень. скорость зума\n",
-      .bf = &blend_diff
-    });
+            + get_key_name(hpw::keycode::down)  + U" - Увел./Умень. на 250 число объектов на экране\n"
+    );
   }
 
-  inline void update(const Delta_time dt) {
-    /*if (is_pressed_once(hpw::keycode::left)) next_resizer(-1);
-    if (is_pressed_once(hpw::keycode::right)) next_resizer(+1);
-    if (is_pressed_once(hpw::keycode::up)) add_speed(+0.01);
-    if (is_pressed_once(hpw::keycode::down)) add_speed(-0.01); */
+  void update(const Delta_time dt) {
+    if (is_pressed_once(hpw::keycode::left))   change_mode();
+    if (is_pressed_once(hpw::keycode::right))  change_mode();
+    if (is_pressed_once(hpw::keycode::up))     reset_objects(_objects + 250);
+    if (is_pressed_once(hpw::keycode::down))   reset_objects(_objects - 250);
     if (is_pressed_once(hpw::keycode::escape)) hpw::scene_mgr.back();
   }
 
-  inline void draw(Image& dst) const {
+  void change_mode() {
+    _legacy_render = !_legacy_render;
+    hpw::message_mgr->text(U"Рендерер: " +
+      utf32(_legacy_render ? U"старый" : U"новый"));
+  }
+
+  void reset_objects(uint new_objs) {
+    // TODO reset entties
+    _objects = new_objs;
+    if (_objects >= OBJECTS_MAX)
+      _objects = OBJECTS_MIN;
+    hpw::message_mgr->text(U"Объектов на экране: " + n2s<utf32>(_objects));
+  }
+
+  void draw(Image& dst) const {
     dst.fill({});
   }
 }; // Impl

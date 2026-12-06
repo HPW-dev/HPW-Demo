@@ -6,6 +6,7 @@
 #include "game/scene/tests/Scene-qr-generator-test.hpp"
 #include "game/scene/tests/scene-input-delay-test.hpp"
 #include "game/scene/tests/scene-subpixel-test.hpp"
+#include "game/scene/tests/scene-vvcard-test.hpp"
 #include "game/scene/tests/scene-random-test.hpp"
 #include "game/util/resource-helper.hpp"
 #include "game/util/locale.hpp"
@@ -38,12 +39,13 @@ struct Scene_tests::Impl {
     _menu = menu_from_json(
       json_from_res("scripts/ui/menu/tests.json"),
       Action_table {        
+        {"vvcard_test", []{ hpw::scene_mgr.add(new_shared<Scene_vvcard_test>()); }},
         {"scene_empty", []{ hpw::scene_mgr.add(new_shared<Scene_empty>()); }},
+        {"random_test", []{ hpw::scene_mgr.add(new_shared<Scene_random_test>()); }},
         {"input_delay_test", []{ hpw::scene_mgr.add(new_shared<Scene_input_delay_test>()); }},
+        {"interpolation_test", []{ hpw::scene_mgr.add(new_shared<Scene_interpolation_test>()); }},
         {"qr_generator_test", []{ hpw::scene_mgr.add(new_shared<Scene_qr_generator_test>()); }},
         {"subpixel_test", []{ hpw::scene_mgr.add(new_shared<Scene_subpixel_test>()); }},
-        {"interpolation_test", []{ hpw::scene_mgr.add(new_shared<Scene_interpolation_test>()); }},
-        {"random_test", []{ hpw::scene_mgr.add(new_shared<Scene_random_test>()); }},
       }
     );
   }
