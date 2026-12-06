@@ -25,6 +25,14 @@ struct Obj {
   void update(Delta_time dt) {
     phys.update(dt);
     frame = (frame + frame_time.update(dt)) % FRAMES;
+    
+    // отскок:
+    cauto pos = phys.get_pos();
+    cauto vel = phys.get_vel();
+    if (pos.x < 0      ) { phys.set_pos({0,        pos.y   }); phys.set_vel({-vel.x,  vel.y}); }
+    if (pos.y < 0      ) { phys.set_pos({pos.x,    0       }); phys.set_vel({ vel.x, -vel.y}); }
+    if (pos.x >= AREA_X) { phys.set_pos({AREA_X-1, pos.y   }); phys.set_vel({-vel.x,  vel.y}); }
+    if (pos.y >= AREA_Y) { phys.set_pos({pos.x,    AREA_Y-1}); phys.set_vel({ vel.x, -vel.y}); }
   }
 };
 
@@ -81,12 +89,13 @@ struct Scene_vvcard_test::Impl {
     for (rauto o: _objects) {
       // рандомная раскидка по экрану
       o.phys.set_pos(rnd_screen_pos_safe());
+      // случайный вектор движения
+      o.phys.set_vel(rand_normalized_stable());
+      o.phys.set_speed(rndr(0, 4.0_pps));
       // случайный кадр
       o.frame_time = Timer(rndr(0.5, 1.0));
       o.frame_time.randomize_stable();
       o.frame = rndu(Obj::FRAMES-1);
-      // случайный вектор движения
-      // TODO
     }
     
     hpw::message_mgr->text(U"Объектов на экране: " +
@@ -106,7 +115,7 @@ struct Scene_vvcard_test::Impl {
   }
 
   void draw(Image& dst) const {
-    vvcard::add(vvcard::cmd::fill{});
+    vvcard::add(vvcard::cmd::fill{Pal8(18)});
 
     for (rauto o: _objects) {
       vvcard::add(vvcard::cmd::draw_sprite{
