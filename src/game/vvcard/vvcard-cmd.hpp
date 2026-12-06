@@ -10,7 +10,8 @@ namespace cmd {
 // заливка сплошным цветом
 struct fill {
   Pal8 color {Pal8::black};
-  blend_pf bf {blend_past};
+  blend_pf bf {&blend_past};
+  int bf_opt {};
 };
 
 // база для всех команд

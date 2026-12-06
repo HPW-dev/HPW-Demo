@@ -6,13 +6,39 @@
 
 namespace vvcard {
 
+// исполняет команды для отрисовки
+struct Executor {
+
+  // заливка
+  void operator()(cr<cmd::fill> cmd, Image& dst) {
+    if (cmd.bf == &blend_past) {
+      dst.fill(cmd.color);
+    } else {
+      for (auto& pixel: dst)
+        pixel = cmd.bf(cmd.color, pixel, cmd.bf_opt);
+    }
+  }
+
+}; // Executor
+
+Vector<cmd::render_cmd> g_commands {}; // команды на рендер
+Executor g_executor {}; // исполнитель команд
+
+
 void add(cmd::render_cmd&& cmd) {
-  // TODO
+  g_commands.emplace_back(std::move(cmd));
 }
 
 void flush(Image& dst) {
   assert(dst);
-  // TODO
+
+  // подать отрисовщику все команды
+  auto renderer = [&dst](crauto cmd) { g_executor(cmd, dst); };
+  for (crauto cmd: g_commands)
+    std::visit(renderer, cmd);
+
+  // в конце кадра комады не нужны
+  g_commands.clear();
 }
 
 } // vvcard ns
