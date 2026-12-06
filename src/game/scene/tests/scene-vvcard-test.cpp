@@ -121,8 +121,11 @@ struct Scene_vvcard_test::Impl {
   }
 
   void draw(Image& dst) const {
-    //vvcard::add(vvcard::cmd::fill{Pal8(18)});
-    _bg_effect->draw(dst);
+    #ifdef DEBUG
+      vvcard::add(vvcard::cmd::fill{Pal8(18)});
+    #else
+      _bg_effect->draw(dst);
+    #endif
 
     for (rauto o: _objects) {
       vvcard::add(vvcard::cmd::sprite{
