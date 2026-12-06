@@ -122,13 +122,19 @@ struct Scene_vvcard_test::Impl {
   }
 
   void draw_legacy(Image& dst) const {
-    _bg_effect->draw(dst);
+    #ifdef DEBUG
+      dst.fill(Pal8(18));
+    #else
+      _bg_effect->draw(dst);
+    #endif
 
     for (rauto o: _objects)
       insert(dst, get_frame(o.frame), o.phys.get_pos());
 
     // показать фпс
-    cauto fps_txt = U"FPS: " + n2s<utf32>(graphic::cur_fps, 1);
+    cauto fps_txt = U"FPS " + n2s<utf32>(graphic::cur_fps, 1) + U'\n'
+                  + U"UPS " + n2s<utf32>(hpw::cur_ups, 0) + U'\n'
+                  + U"OBJ " + n2s<utf32>(_objects_count);
     cauto fps_pos = get_screen_center() + Vec(-50, 0);
     assert(graphic::font);
     const Veci pos(std::round(fps_pos.x), std::round(fps_pos.y));
@@ -144,7 +150,7 @@ struct Scene_vvcard_test::Impl {
 
   void draw_vvcard(Image& dst) const {
     #ifdef DEBUG
-      vvcard::add(vvcard::cmd::fill{Pal8(18)});
+      vvcard::add(vvcard::cmd::fill{Pal8(18)}, vvcard::LAYER_LOWER);
     #else
       _bg_effect->draw(dst);
     #endif
@@ -159,16 +165,19 @@ struct Scene_vvcard_test::Impl {
     }
 
     // показать фпс
-    vvcard::add(vvcard::cmd::text{
-      .txt = U"FPS " + n2s<utf32>(graphic::cur_fps, 1) + U'\n'
-           + U"UPS " + n2s<utf32>(hpw::cur_ups, 0) + U'\n'
-           + U"OBJ " + n2s<utf32>(_objects_count),
-      .pos = get_screen_center() + Vec(-50, 0),
-      .bf = &blend_max,
-      .rect_color = Pal8::black,
-      .rect_bf = &blend_readable,
-      .rect_border = 8,
-    });
+    vvcard::add(
+      vvcard::cmd::text{
+        .txt = U"FPS " + n2s<utf32>(graphic::cur_fps, 1) + U'\n'
+            + U"UPS " + n2s<utf32>(hpw::cur_ups, 0) + U'\n'
+            + U"OBJ " + n2s<utf32>(_objects_count),
+        .pos = get_screen_center() + Vec(-50, 0),
+        .bf = &blend_max,
+        .rect_color = Pal8::black,
+        .rect_bf = &blend_readable,
+        .rect_border = 8,
+      },
+      vvcard::LAYER_HIGHER
+    );
 
     vvcard::flush(dst);
   }
