@@ -8,6 +8,7 @@
 #include "game/core/messages.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
+#include "game/util/sync.hpp"
 #include "game/input/keys.hpp"
 
 
@@ -118,12 +119,22 @@ struct Scene_vvcard_test::Impl {
     vvcard::add(vvcard::cmd::fill{Pal8(18)});
 
     for (rauto o: _objects) {
-      vvcard::add(vvcard::cmd::draw_sprite{
+      vvcard::add(vvcard::cmd::sprite{
         .spr = get_frame(o.frame),
         .pos = o.phys.get_pos(),
         .bf = blend_past,
       });
     }
+
+    // показать фпс
+    vvcard::add(vvcard::cmd::text{
+      .txt = U"FPS: " + n2s<utf32>(graphic::cur_fps, 1),
+      .pos = get_screen_center() + Vec(-50, 0),
+      .bf = &blend_max,
+      .rect_color = Pal8::black,
+      .rect_bf = &blend_readable,
+      .rect_border = 8,
+    });
 
     vvcard::flush(dst);
   }

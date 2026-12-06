@@ -4,6 +4,8 @@
 #include "engine/graphic/image/color-blend.hpp"
 #include "engine/graphic/image/image-fwd.hpp"
 #include "engine/graphic/image/color.hpp"
+#include "util/unicode.hpp"
+#include "util/rect.hpp"
 #include "util/vec.hpp"
 
 
@@ -29,10 +31,32 @@ struct brightness { int value; };
 struct fast_blit { const Image& img; };
 
 // Отрисовка спрайта
-struct draw_sprite {
+struct sprite {
   const Sprite& spr;
   Vec pos {};
   blend_pf bf {&blend_past};
+  int bf_opt {};
+};
+
+// Отрисовка текста
+struct text {
+  utf32 txt {};
+  Vec pos {};
+
+  blend_pf bf {&blend_diff};
+  int bf_opt {};
+
+  std::optional<Pal8> rect_color {}; // если задан, то включится фоновой прямоугольник
+  blend_pf rect_bf {&blend_readable};
+  uint rect_border {4};
+};
+
+// Прямоугольник
+struct rect {
+  Rect rect {};
+  Pal8 color {Pal8::black};
+  bool filled {true};
+  blend_pf bf {&blend_diff};
   int bf_opt {};
 };
 
@@ -43,7 +67,9 @@ using render_cmd = std::variant<
 , invert
 , brightness
 , fast_blit
-, draw_sprite
+, sprite
+, text
+, rect
 >;
 
 } // cmd ns

@@ -5,7 +5,9 @@
 
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
+#include "engine/graphic/font/font-util.hpp"
 #include "engine/graphic/image/image.hpp"
+#include "game/core/fonts.hpp"
 
 
 namespace vvcard {
@@ -39,8 +41,32 @@ void operator()(cr<cmd::fast_blit> cmd, Image& dst) {
 }
 
 // Отрисовка спрайта
-void operator()(cr<cmd::draw_sprite> cmd, Image& dst) {
+void operator()(cr<cmd::sprite> cmd, Image& dst) {
   insert(dst, cmd.spr, cmd.pos, cmd.bf, cmd.bf_opt);
+}
+
+// Отрисовка текста
+void operator()(cr<cmd::text> cmd, Image& dst) {
+  assert(graphic::font);
+
+  const Veci pos(std::round(cmd.pos.x), std::round(cmd.pos.y));
+
+  // фоновой прямоугольник
+  if (cmd.rect_color.has_value()) {
+    const Veci border(cmd.rect_border, cmd.rect_border);
+    cauto bg = Recti(pos - border, graphic::font->text_size(cmd.txt) + border*2);
+    draw_rect_filled(dst, bg, *cmd.rect_color, cmd.rect_bf, cmd.bf_opt);
+  }
+
+  graphic::font->draw(dst, pos, cmd.txt, cmd.bf, cmd.bf_opt);
+}
+
+// Отрисовка прямоугольника
+void operator()(cr<cmd::rect> cmd, Image& dst) {
+  if (cmd.filled)
+    draw_rect_filled(dst, cmd.rect, cmd.color, cmd.bf, cmd.bf_opt);
+  else
+    draw_rect(dst, cmd.rect, cmd.color, cmd.bf, cmd.bf_opt);
 }
 
 }; // Executor
