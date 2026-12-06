@@ -1,6 +1,7 @@
 #include "pch.hpp"
 #include "scene-vvcard-test.hpp"
 
+#include "engine/physic/phys.hpp"
 #include "game/vvcard/vvcard.hpp"
 #include "game/core/messages.hpp"
 #include "game/core/scenes.hpp"
@@ -8,15 +9,21 @@
 #include "game/input/keys.hpp"
 
 
+struct Obj {
+  Phys phys {};
+};
+
 struct Scene_vvcard_test::Impl {
   bool _legacy_render {false};
   constx uint OBJECTS_MAX = 500'000u;
   constx uint OBJECTS_DEF = 250u;
   constx uint OBJECTS_MIN = 0u;
-  uint _objects {OBJECTS_DEF};
+  size_t _objects_count {0};
+  Vector<Obj> _objects {};
 
   Impl() {
     print_inputs();
+    reset_objects(OBJECTS_DEF);
   }
 
   void print_inputs() {
@@ -32,8 +39,8 @@ struct Scene_vvcard_test::Impl {
   void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::left))   change_mode();
     if (is_pressed_once(hpw::keycode::right))  change_mode();
-    if (is_pressed_once(hpw::keycode::up))     reset_objects(_objects + 250);
-    if (is_pressed_once(hpw::keycode::down))   reset_objects(_objects - 250);
+    if (is_pressed_once(hpw::keycode::up))     reset_objects(_objects_count + 250);
+    if (is_pressed_once(hpw::keycode::down))   reset_objects(_objects_count - 250);
     if (is_pressed_once(hpw::keycode::escape)) hpw::scene_mgr.back();
   }
 
@@ -44,11 +51,15 @@ struct Scene_vvcard_test::Impl {
   }
 
   void reset_objects(uint new_objs) {
-    // TODO reset entties
-    _objects = new_objs;
-    if (_objects >= OBJECTS_MAX)
-      _objects = OBJECTS_MIN;
-    hpw::message_mgr->text(U"Объектов на экране: " + n2s<utf32>(_objects));
+    _objects_count = new_objs;
+    if (_objects_count >= OBJECTS_MAX)
+      _objects_count = OBJECTS_MIN;
+
+    _objects.clear();
+    _objects.resize(_objects_count);
+    
+    hpw::message_mgr->text(U"Объектов на экране: " +
+      n2s<utf32>(_objects.size()));
   }
 
   void draw(Image& dst) const {
