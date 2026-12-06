@@ -14,9 +14,12 @@ struct fill {
   int bf_opt {};
 };
 
+// просто инверсия всего кадра
+struct invert {};
+
 // база для всех команд
 using render_cmd = std::variant<
-  fill
+  fill, invert
 >;
 
 } // cmd ns

@@ -1,6 +1,7 @@
 #include "pch.hpp"
 #include "vvcard.hpp"
-
+#include "engine/graphic/util/graphic-util.hpp"
+#include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/image/image.hpp"
 
 
@@ -9,15 +10,20 @@ namespace vvcard {
 // исполняет команды для отрисовки
 struct Executor {
 
-  // заливка
-  void operator()(cr<cmd::fill> cmd, Image& dst) {
-    if (cmd.bf == &blend_past) {
-      dst.fill(cmd.color);
-    } else {
-      for (auto& pixel: dst)
-        pixel = cmd.bf(cmd.color, pixel, cmd.bf_opt);
-    }
+// заливка
+void operator()(cr<cmd::fill> cmd, Image& dst) {
+  if (cmd.bf == &blend_past) {
+    dst.fill(cmd.color);
+  } else {
+    for (auto& pixel: dst)
+      pixel = cmd.bf(cmd.color, pixel, cmd.bf_opt);
   }
+}
+
+// инверсия
+void operator()(cr<cmd::invert> _, Image& dst) {
+  apply_invert(dst);
+}
 
 }; // Executor
 

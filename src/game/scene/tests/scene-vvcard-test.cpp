@@ -76,9 +76,12 @@ struct Scene_vvcard_test::Impl {
 
   void draw(Image& dst) const {
     vvcard::add(vvcard::cmd::fill{});
+    vvcard::add(vvcard::cmd::invert{});
+
     for (rauto o: _objects) {
       // TODO vcard draw objs
     }
+
     vvcard::flush(dst);
   }
 }; // Impl
