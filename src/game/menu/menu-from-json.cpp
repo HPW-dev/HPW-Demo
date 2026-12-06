@@ -30,7 +30,7 @@ cr<nlohmann::json> item_node, cr<Action_table> actions) {
   try {
     action = actions.at(action_name);
   } catch (...) {
-    log_error << "не удалось привязать действие \"" << action_name
+    log_warning << "не удалось привязать действие \"" << action_name
       << "\" для кнопки \"" << utf32_to_8(title) << "\"";
   }
 

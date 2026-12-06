@@ -12,6 +12,7 @@
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/font/font-util.hpp"
+#include "port/port.hpp"
 
 
 struct Scene_input_delay_test::Impl {
@@ -59,14 +60,14 @@ struct Scene_input_delay_test::Impl {
     }
 
     if (is_pressed_once(hpw::keycode::shoot) && _show_point) {
-      _time_stats.push(safe_call(port::get_time) - _start_time);
+      _time_stats.push(safe_call(Port::get_time) - _start_time);
       _frame_stats.push(_frames);
       _reset_point();
     }
 
     if (_spawn_timer.update(dt) && !_show_point) {
       _show_point = true;
-      _start_time = safe_call(port::get_time);
+      _start_time = safe_call(Port::get_time);
       _frames = 0;
     }
   }
