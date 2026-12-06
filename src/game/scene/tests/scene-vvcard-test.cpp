@@ -158,6 +158,7 @@ struct Scene_vvcard_test::Impl {
         .pos = o.phys.get_pos(),
         .bf = blend_past,
         .flag_lag_blink = true,
+        .flag_lag_remove = true,
       });
     }
 
