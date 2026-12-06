@@ -178,13 +178,14 @@ def compile_game(tgt: Target, ctx: Context, host: Host):
   if ctx.with_tests:
     tgt.sources.extend(find(f'{src_dir}game/scene/tests/*.cpp'))
   
-  tgt.sources.extend(find(f'{src_dir}engine/graphic/epge/*.cpp'))
-  tgt.sources.extend(find(f'{src_dir}engine/graphic/image/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}engine/graphic/sprite/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}engine/graphic/effect/*.cpp'))
+  tgt.sources.extend(find(f'{src_dir}engine/graphic/image/*.cpp'))
+  tgt.sources.extend(find(f'{src_dir}engine/graphic/epge/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}engine/graphic/font/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}engine/graphic/util/*.cpp'))
 
+  tgt.sources.extend(find(f'{src_dir}engine/physic/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}engine/sound/*.cpp'))
 
   tgt.sources += netplay_sources

@@ -11,6 +11,15 @@
 
 struct Obj {
   Phys phys {};
+  Timer frame_time {1};
+  constx uint FRAMES {3};
+  uint frame {};
+  int layer {};
+
+  void update(Delta_time dt) {
+    phys.update(dt);
+    frame = (frame + frame_time.update(dt)) % FRAMES;
+  }
 };
 
 struct Scene_vvcard_test::Impl {
@@ -42,6 +51,9 @@ struct Scene_vvcard_test::Impl {
     if (is_pressed_once(hpw::keycode::up))     reset_objects(_objects_count + 250);
     if (is_pressed_once(hpw::keycode::down))   reset_objects(_objects_count - 250);
     if (is_pressed_once(hpw::keycode::escape)) hpw::scene_mgr.back();
+  
+    for (rauto o: _objects)
+      o.update(dt);
   }
 
   void change_mode() {
@@ -63,7 +75,11 @@ struct Scene_vvcard_test::Impl {
   }
 
   void draw(Image& dst) const {
-    dst.fill({});
+    vvcard::add(vvcard::cmd::fill{});
+    for (rauto o: _objects) {
+      // TODO vcard draw objs
+    }
+    vvcard::flush(dst);
   }
 }; // Impl
 
