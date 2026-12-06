@@ -83,25 +83,43 @@ void operator()(cr<cmd::rect> cmd, Image& dst) {
 
 }; // Executor
 
-Vector<cmd::render_cmd> g_commands {}; // команды на рендер
-Executor g_executor {}; // исполнитель команд
+// пригодится для сортировки по уровням
+struct Sort_key {
+  Layer layer;
+  u32_t index;
+
+  bool operator<(cr<Sort_key> other) const noexcept {
+    return layer < other.layer;
+  }
+};
+
+static Vector<cmd::render_cmd> g_commands {}; // команды на рендер
+static Vector<Sort_key> g_keys {}; // для сортировки по уровням
+static Executor g_executor {}; // исполнитель команд
 
 
-void add(cmd::render_cmd&& cmd) {
+void add(cmd::render_cmd&& cmd, Layer layer) {
+  cauto index = scast<u32_t>(g_commands.size());
   g_commands.emplace_back(std::move(cmd));
+  g_keys.push_back(Sort_key{layer, index});
 }
 
 void flush(Image& dst) {
   assert(dst);
 
-  // подать отрисовщику все команды
-  auto renderer = [&dst](crauto cmd) { g_executor(cmd, dst); };
-  for (crauto cmd: g_commands)
-    std::visit(renderer, cmd);
+  // одинаковые по уровню команды stable_sort не тронет
+  std::stable_sort(g_keys.begin(), g_keys.end());
 
-  // в конце кадра комады не нужны
+  // подать отрисовщику все команды:
+  auto renderer = [&dst](crauto cmd) { g_executor(cmd, dst); };
+  for (crauto key : g_keys)
+    std::visit(renderer, g_commands[key.index]);
+
+  // в конце кадра комады уже не нужны:
   g_commands.clear();
   g_commands.reserve(32'768);
+  g_keys.clear();
+  g_keys.reserve(32'768);
 }
 
 } // vvcard ns
