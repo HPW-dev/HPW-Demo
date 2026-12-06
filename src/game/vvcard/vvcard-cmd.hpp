@@ -17,9 +17,15 @@ struct fill {
 // просто инверсия всего кадра
 struct invert {};
 
+// прибавка/уменьшение яркости
+struct brightness { int value; };
+
+
 // база для всех команд
 using render_cmd = std::variant<
-  fill, invert
+  fill
+, invert
+, brightness
 >;
 
 } // cmd ns

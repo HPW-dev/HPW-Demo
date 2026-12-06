@@ -25,6 +25,11 @@ void operator()(cr<cmd::invert> _, Image& dst) {
   apply_invert(dst);
 }
 
+// яркость
+void operator()(cr<cmd::brightness> cmd, Image& dst) {
+  apply_brightness(dst, cmd.value);
+}
+
 }; // Executor
 
 Vector<cmd::render_cmd> g_commands {}; // команды на рендер

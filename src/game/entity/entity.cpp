@@ -1,9 +1,11 @@
 #include "pch.hpp"
 #include "entity.hpp"
-#include "game/core/core.hpp"
-#include "game/entity/entity-mgr.hpp"
+
 #include "game/entity/util/entity-util.hpp"
+#include "game/entity/entity-mgr.hpp"
 #include "game/core/canvas.hpp"
+#include "game/core/core.hpp"
+
 
 Entity::Entity()
 : Entity_animated (*this)
