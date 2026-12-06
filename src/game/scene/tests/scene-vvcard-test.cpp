@@ -107,9 +107,6 @@ struct Scene_vvcard_test::Impl {
       o.frame_time.randomize_stable();
       o.frame = rndu(Obj::FRAMES-1);
     }
-    
-    hpw::message_mgr->text(U"Объектов на экране: " +
-      n2s<utf32>(_objects.size()));
   }
 
   void init_frames() {
@@ -158,14 +155,14 @@ struct Scene_vvcard_test::Impl {
         .pos = o.phys.get_pos(),
         .bf = blend_past,
         .flag_lag_blink = true,
-        .flag_lag_remove = true,
       });
     }
 
     // показать фпс
     vvcard::add(vvcard::cmd::text{
-      .txt = U"FPS: " + n2s<utf32>(graphic::cur_fps, 1) + U'\n'
-           + U"UPS: " + n2s<utf32>(hpw::cur_ups, 0),
+      .txt = U"FPS " + n2s<utf32>(graphic::cur_fps, 1) + U'\n'
+           + U"UPS " + n2s<utf32>(hpw::cur_ups, 0) + U'\n'
+           + U"OBJ " + n2s<utf32>(_objects_count),
       .pos = get_screen_center() + Vec(-50, 0),
       .bf = &blend_max,
       .rect_color = Pal8::black,
