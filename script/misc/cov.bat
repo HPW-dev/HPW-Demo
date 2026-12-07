@@ -1,6 +1,11 @@
 @echo off
+:: качаем gcovr: pip install gcovr
 :: запускать из root
 :: собирай с --coverage
-del gcovr.html 2> NUL
-gcovr -r . --html --html-details -o "gcovr.html"
-gcovr.html 2> NUL
+
+if not exist ".tmp" mkdir ".tmp"
+del /Q ".tmp\*" 2> NUL
+
+gcovr -r . --html --html-details -o ".tmp\gcovr.html"
+
+if exist ".tmp\gcovr.html" start "" ".tmp\gcovr.html"
