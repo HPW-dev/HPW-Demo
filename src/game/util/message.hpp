@@ -4,14 +4,14 @@
 
 #include "engine/graphic/image/color-blend.hpp"
 #include "engine/graphic/image/image-fwd.hpp"
-#include "util/num-types.hpp"
-#include "util/mem-types.hpp"
 #include "util/unicode.hpp"
 #include "util/action.hpp"
 
 
+namespace message {
+
 // сообщение для игрового лога на экране
-struct Message {
+struct Msg {
   using Text_gen = std::function<utf32 ()>;
 
   Delta_time lifetime {2.5}; // сколько секунд показывать сообщение
@@ -22,23 +22,15 @@ struct Message {
   Pal8 color {Pal8::white};
   uint blink_delay {};       // если > 1, то сообщение будет мерцать с указанной задержкой
 };
+using Messages = std::deque<Msg>;
 
-// игровые логи на экране
-class Message_mgr {
-  struct Impl;
-  Unique<Impl> impl {};
-  using Messages = std::deque<Message>;
+void add(utf32 txt);                 // создаёт обычное сообщение с текстом
+void add(Msg&& msg);                 // добавить сообщение
+cr<Messages> get_all();        // получить все сообщения
+void clear();                        // удалить все сообщения
+void set_visible(const bool enable); // управление видимостью сообщений
 
-public:
-  Message_mgr();
-  ~Message_mgr();
-  
-  void text(utf32 txt);                // создаёт обычное сообщение с текстом
-  void move(Message&& msg);            // добавить сообщение
-  cr<Messages> messages() const;       // получить все сообщения
-  void clear();                        // удалить все сообщения
-  void set_visible(const bool enable); // управление видимостью сообщений
+void update(const Delta_time dt);
+void draw(Image& dst);
 
-  void update(const Delta_time dt);
-  void draw(Image& dst) const;
-};
+} // message ns
