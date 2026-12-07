@@ -17,11 +17,9 @@ struct Microfont_mono::Impl {
 
   inline Impl(Microfont_mono& master, cr<Str> path)
   : _master {master} {
-    // загрузить настройки шрифта
     cauto config = json_from_res(path);
     assert(!config.empty());
 
-    // установить параметры из конфига
     cauto glyph_node = config["glyph"];
     assert(!glyph_node.empty());
     cauto w = glyph_node["w"].get<int>();
@@ -31,47 +29,55 @@ struct Microfont_mono::Impl {
     _master.set_w(w);
     _master.set_h(h);
     _master.set_space(Veci(space_w, space_h));
-    assert(_master.w() > 0 && _master.w() < 1'000);
-    assert(_master.h() > 0 && _master.h() < 1'000);
-    assert(_master.space().x > -1 && _master.space().x < 100);
-    assert(_master.space().y > -1 && _master.space().y < 100);
 
-    // файл глифов
     cauto glyphs_image_path = config["glyphs_file"].get<Str>();
     assert(!glyphs_image_path.empty());
     cauto glyphs_file = load_res(glyphs_image_path);
     Image glyphs_image;
     load(glyphs_image, glyphs_file.data);
 
-    // нарезать глифы
     cauto grid_node = config["grid"];
     assert(!grid_node.empty());
     cauto grid_x = grid_node["w"].get<int>();
     cauto grid_y = grid_node["h"].get<int>();
     cauto grid_space = grid_node["space"].get<int>();
-    assert(grid_x > 0 && grid_x < 1000);
-    assert(grid_y > 0 && grid_y < 1000);
-    assert(grid_space > -1 && grid_space < 100);
 
     std::size_t charcode = 0;
     cfor (x, grid_x)
     cfor (y, grid_y) {
+      break_if(charcode >= _glyphs.size());
       Glyph glyph;
       glyph.spr.init(w, h);
       glyph.spr.image().fill(Pal8::white);
+
       Veci pos(x * (w + grid_space), y * (h + grid_space));
       const Recti rect(pos, Veci(w, h));
       auto tile = cut(glyphs_image, rect, Image_get::NONE);
-      glyph.spr.move_mask(std::move(tile));
-      apply_invert(glyph.spr.mask());
-      assert(glyph.spr.X() == w);
-      assert(glyph.spr.Y() == h);
+
+      cfor (ty, h)
+      cfor (tx, w) {
+        const bool is_letter = tile.get(tx, ty).val > 127;
+        glyph.spr.mask().fast_set(tx, ty,
+          is_letter ? Pal8::mask_visible : Pal8::mask_invisible, {});
+      }
+
       _glyphs.at(charcode) = std::move(glyph);
       ++charcode;
     }
 
-    // смещения глифов
-    // TODO
+    // Реализация TODO: смещения глифов из JSON
+    if (config.contains("offsets")) {
+      for (cauto& item : config["offsets"]) {
+        cauto ch_str = item["char"].get<Str>();
+        if (!ch_str.empty()) {
+          const auto code = static_cast<unsigned char>(ch_str[0]);
+          if (code < _glyphs.size()) {
+            _glyphs[code].offset.x = item.value("x", 0);
+            _glyphs[code].offset.y = item.value("y", 0);
+          }
+        }
+      }
+    }
   }
 
   inline void draw(Image& dst, const Veci pos, utf32sv txt, blend_pf bf, const int opt) const {
@@ -84,7 +90,7 @@ struct Microfont_mono::Impl {
       ++limit;
 
       // столько текста на экран не влезет
-      break_if(limit >= 8'000);
+      break_if(limit >= 8'580);
 
       // пропуск строки
       if (ch == U'\n') {

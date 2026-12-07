@@ -206,8 +206,9 @@ File load_res(cr<Str> name) {
 }
 
 nlohmann::json json_from_res(const Str& name) {
-  cauto res = load_res(name);
   try {
+    cauto res = load_res(name);
+    iferror (!res, "bad file");
     cauto ret = nlohmann::json::parse(res.data);
     return ret;
   } catch (cr<nlohmann::json::parse_error> e) {
