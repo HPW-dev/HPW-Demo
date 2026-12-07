@@ -3,6 +3,7 @@
 .git
 HPW.code-workspace
 **/imgui.ini
+*.json
 __pycache__
 build
 thirdparty
