@@ -4,7 +4,7 @@
 #include "game/core/graphic.hpp"
 
 void hpw_blur(Image& dst, cr<Image> src, const int window_sz) {
-  switch (graphic::blur_mode) {
+  switch (graphic::config.blur_mode) {
     default:
     case Blur_mode::autoopt: {
       if (graphic::render_lag)
@@ -19,7 +19,7 @@ void hpw_blur(Image& dst, cr<Image> src, const int window_sz) {
 }
 
 bool check_high_blur() {
-  switch (graphic::blur_mode) {
+  switch (graphic::config.blur_mode) {
     default:
     case Blur_mode::autoopt: return !graphic::render_lag;
     case Blur_mode::low: return false;

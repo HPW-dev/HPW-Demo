@@ -165,7 +165,7 @@ static void init_port(int argc, char** argv) {
   #endif
 
   if (g_ctx.start_fullscreen.has_value())
-    graphic::fullscreen = *g_ctx.start_fullscreen;
+    graphic::config.fullscreen = *g_ctx.start_fullscreen;
 
   init_port_cbs();
 

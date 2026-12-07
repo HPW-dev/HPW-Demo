@@ -1,5 +1,5 @@
 #pragma once
-#include "game/core/core-window.hpp"
+#include "game/core/graphic.hpp"
 #include "util/vector-types.hpp"
 #include "util/str.hpp"
 

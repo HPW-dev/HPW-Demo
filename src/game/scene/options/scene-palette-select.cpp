@@ -9,7 +9,6 @@
 #include "engine/graphic/image/image.hpp"
 #include "game/core/sprites.hpp"
 #include "game/core/graphic.hpp"
-#include "game/core/palette.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"

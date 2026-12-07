@@ -1,7 +1,7 @@
 #pragma once
 #include <functional>
 
-#include "game/core/core-window.hpp"
+#include "game/core/graphic.hpp"
 #include "game/input/keys.hpp"
 #include "port/port-timer.hpp"
 #include "util/str.hpp"

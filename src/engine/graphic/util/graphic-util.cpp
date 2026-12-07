@@ -470,12 +470,12 @@ void insert_blured(Image& dst, cr<Sprite> src, Vec old_pos, Vec cur_pos, blend_p
   cur_pos = floor(cur_pos);
   cauto traveled = distance(old_pos, cur_pos);
   // если мало прошли, то не блюрить
-  const bool small_len = traveled <= graphic::insert_blured_traveled_limit;
+  const bool small_len = traveled <= graphic::config.insert_blured_traveled_limit;
   // условие для выключение блюра
   bool disable_blur = false;
-  if (graphic::motion_blur_mode == Motion_blur_mode::disabled) // выключили в настройках
+  if (graphic::config.motion_blur_mode == Motion_blur_mode::disabled) // выключили в настройках
     disable_blur = true;
-  else if (graphic::motion_blur_mode == Motion_blur_mode::autoopt) // для мигания при автооптимизации
+  else if (graphic::config.motion_blur_mode == Motion_blur_mode::autoopt) // для мигания при автооптимизации
     disable_blur = graphic::render_lag && (uid + graphic::frame_count) & 1;
   
   if (small_len || disable_blur) {
@@ -483,11 +483,13 @@ void insert_blured(Image& dst, cr<Sprite> src, Vec old_pos, Vec cur_pos, blend_p
     return;
   }
 
-  auto motion_blur_quality_mul = graphic::motion_blur_quality_mul;
+  auto motion_blur_quality_mul = graphic::config.motion_blur_quality_mul;
 
   // сменить качество блюра при автооптимизации
-  if (graphic::motion_blur_mode == Motion_blur_mode::autoopt && graphic::render_lag)
-    motion_blur_quality_mul = std::max(graphic::max_motion_blur_quality_reduct, graphic::motion_blur_quality_mul);
+  if (graphic::config.motion_blur_mode == Motion_blur_mode::autoopt && graphic::render_lag)
+    motion_blur_quality_mul = std::max(
+      graphic::config.max_motion_blur_quality_reduct, 
+      graphic::config.motion_blur_quality_mul);
 
   Vec pos = old_pos;
   Vec step = normalize_graphic(cur_pos - old_pos);

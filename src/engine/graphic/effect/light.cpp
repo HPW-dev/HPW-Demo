@@ -79,7 +79,7 @@ void Light::draw(Image& dst, const Vec pos) const {
   cauto tmp_radius = get_new_radius();
   return_if (tmp_radius <= 0);
 
-  if (graphic::light_quality != Light_quality::low) {
+  if (graphic::config.light_quality != Light_quality::low) {
     // когда вспышка слишком больгого размера, сверкает весь экран
     if (tmp_radius >= MAX_LIGHT_RADIUS) {
       draw_fullscreen_blink(dst);
@@ -102,7 +102,7 @@ void Light::draw_light_sphere(Image& dst, const Vec pos, real tmp_radius) const 
   static_assert(LIGHT_AMPLIFY > 0);
   tmp_radius *= LIGHT_AMPLIFY;
 
-  if (graphic::light_quality == Light_quality::high) {
+  if (graphic::config.light_quality == Light_quality::high) {
     // нарисовать сферический градиент на чёрной картинке
     cauto sphere_sz = std::ceil(tmp_radius * 2);
     cauto center = Vec(tmp_radius, tmp_radius);
@@ -130,7 +130,7 @@ void Light::draw_light_sphere(Image& dst, const Vec pos, real tmp_radius) const 
 } // draw_light_sphere
 
 void Light::draw_fullscreen_blink(Image& dst) const {
-  if (graphic::light_quality == Light_quality::medium) {
+  if (graphic::config.light_quality == Light_quality::medium) {
     // мигать при лагах
     return_if (graphic::render_lag && ((graphic::frame_count & 1) == 0) );
     dst.fill(Pal8::white);
@@ -146,7 +146,7 @@ void Light::draw_light_star(Image& dst, const Vec pos, const real tmp_radius) co
   return_if(cur_duration <= 0 && !flags.repeat);
   // на низких настройках можно мигать при тормозах
   return_if (
-    graphic::light_quality == Light_quality::low &&
+    graphic::config.light_quality == Light_quality::low &&
     graphic::render_lag &&
     ((graphic::frame_count & 1) == 0)
   );

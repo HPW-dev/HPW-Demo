@@ -34,8 +34,8 @@ struct Scene_epiwarn::Impl {
   , _delay(6)
   {
     // пока рамку вырубить
-    _border_bkp = graphic::draw_border;
-    graphic::draw_border = false;
+    _border_bkp = graphic::config.draw_border;
+    graphic::config.draw_border = false;
 
     // при первом запуске не пропускать табличку, мало ли
     if (!hpw::first_start)
@@ -84,7 +84,7 @@ struct Scene_epiwarn::Impl {
     return_if (_skip_me);
 
     _skip_me = true;
-    graphic::draw_border = _border_bkp;
+    graphic::config.draw_border = _border_bkp;
     hpw::scene_mgr.add("Scene_main_menu");
 
     // спросить о языке при первом запуске

@@ -1,27 +1,27 @@
 #include "pch.hpp"
 #include "config.hpp"
-#include "game/core/core.hpp"
-#include "game/core/huds.hpp"
-#include "game/core/canvas.hpp"
-#include "game/core/user.hpp"
-#include "game/core/core-window.hpp"
+
+#include "util/file/file-io.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/locales.hpp"
-#include "game/core/common.hpp"
-#include "game/core/debug.hpp"
-#include "game/core/palette.hpp"
 #include "game/core/replays.hpp"
+#include "game/core/common.hpp"
+#include "game/core/canvas.hpp"
+#include "game/core/debug.hpp"
+#include "game/core/core.hpp"
+#include "game/core/huds.hpp"
+#include "game/core/user.hpp"
 #include "game/core/bgps.hpp"
-#include "game/bgp/bgp.hpp"
-#include "game/util/sync.hpp"
 #include "game/input/keys.hpp"
 #include "game/util/locale.hpp"
-#include "util/file/file-io.hpp"
+#include "game/util/sync.hpp"
+#include "game/bgp/bgp.hpp"
 #include "port/port.hpp"
 
 #ifndef NO_EPGE
 #include "engine/graphic/epge/epge-util.hpp"
 #endif
+
 
 namespace hpw {
 nlohmann::json config {};
@@ -59,29 +59,29 @@ int get_scancode(const hpw::keycode keycode) {
   return key_info->scancode;
 }
 
-static inline void load_test_image_path(cr<nlohmann::json> config)
-  { graphic::cur_test_image_path = config.value<Str>("test_image_path", graphic::cur_test_image_path); }
+static inline void load_test_image_path(cr<nlohmann::json> config) {
+  graphic::cur_test_image_path = config.value<Str>(
+    "test_image_path", graphic::cur_test_image_path);
+}
 
 static inline void save_test_image_path(nlohmann::json& config)
   { config["test_image_path"] = graphic::cur_test_image_path; }
   
 static inline void load_light_quality(cr<nlohmann::json> config) {
-  graphic::light_quality = scast<Light_quality>(
-    config.value("light_quality", scast<int>(graphic::light_quality))
-  );
+  graphic::config.light_quality = scast<Light_quality>(
+    config.value("light_quality", scast<int>(graphic::config.light_quality)) );
 }
 
 static inline void save_light_quality(nlohmann::json& config)
-  { config["light_quality"] = scast<int>(graphic::light_quality); }
+  { config["light_quality"] = scast<int>(graphic::config.light_quality); }
 
 static inline void load_heat_distort_mode(cr<nlohmann::json> config) {
-  graphic::heat_distort_mode = scast<Heat_distort_mode>(
-    config.value("heat_distort_mode", scast<int>(graphic::heat_distort_mode))
-  );
+  graphic::config.heat_distort_mode = scast<Heat_distort_mode>(
+    config.value("heat_distort_mode", scast<int>(graphic::config.heat_distort_mode)) );
 }
 
 static inline void save_heat_distort_mode(nlohmann::json& config)
-  { config["heat_distort_mode"] = scast<int>(graphic::heat_distort_mode); }
+  { config["heat_distort_mode"] = scast<int>(graphic::config.heat_distort_mode); }
 
 static inline void save_nickname() {
   static_assert(std::is_same_v<utf32, decltype(hpw::player_name)>);
@@ -177,25 +177,25 @@ void load_config_input(cr<nlohmann::json> config) {
 
 void load_config_graphic(cr<nlohmann::json> config) {
   node_check(config);
-  graphic::enable_motion_interp = config.value<bool>("enable_motion_interp", graphic::enable_motion_interp);
-  graphic::fullscreen = config.value<bool>("fullscren", graphic::fullscreen);
-  graphic::draw_border = config.value<bool>("draw_border", graphic::draw_border);
-  graphic::show_mouse_cursour = config.value<bool>("show_mouse_cursour", graphic::show_mouse_cursour);
-  graphic::resize_mode = scast<decltype(graphic::resize_mode)> (
-    config.value<int>("resize_mode", scast<int>(graphic::default_resize_mode)) );
-  graphic::light_quality = scast<decltype(graphic::light_quality)>(
-    config.value<int>("light_quality", scast<int>(graphic::light_quality)) );
-  graphic::motion_blur_mode = scast<Motion_blur_mode>(
-    config.value<int>("motion_blur_mode", scast<int>(graphic::motion_blur_mode)) );
-  graphic::blur_mode = scast<Blur_mode>(
-    config.value<int>("blur_mode", scast<int>(graphic::blur_mode)) );
-  graphic::motion_blur_quality_mul = config.value<real>("motion_blur_quality_mul", graphic::motion_blur_quality_mul);
-  graphic::blink_particles = config.value<bool>("blink_particles", graphic::blink_particles);
-  graphic::max_motion_blur_quality_reduct =
-    config.value<real>("max_motion_blur_quality_reduct", graphic::max_motion_blur_quality_reduct);
-  graphic::start_focused = config.value<bool>("start_focused", graphic::start_focused);
+  graphic::config.enable_motion_interp = config.value<bool>("enable_motion_interp", graphic::config.enable_motion_interp);
+  graphic::config.fullscreen = config.value<bool>("fullscren", graphic::config.fullscreen);
+  graphic::config.draw_border = config.value<bool>("draw_border", graphic::config.draw_border);
+  graphic::config.show_mouse_cursour = config.value<bool>("show_mouse_cursour", graphic::config.show_mouse_cursour);
+  graphic::config.resize_mode = scast<decltype(graphic::config.resize_mode)> (
+    config.value<int>("resize_mode", scast<int>(graphic::config.default_resize_mode)) );
+  graphic::config.light_quality = scast<decltype(graphic::config.light_quality)>(
+    config.value<int>("light_quality", scast<int>(graphic::config.light_quality)) );
+  graphic::config.motion_blur_mode = scast<Motion_blur_mode>(
+    config.value<int>("motion_blur_mode", scast<int>(graphic::config.motion_blur_mode)) );
+  graphic::config.blur_mode = scast<Blur_mode>(
+    config.value<int>("blur_mode", scast<int>(graphic::config.blur_mode)) );
+  graphic::config.motion_blur_quality_mul = config.value<real>("motion_blur_quality_mul", graphic::config.motion_blur_quality_mul);
+  graphic::config.blink_particles = config.value<bool>("blink_particles", graphic::config.blink_particles);
+  graphic::config.max_motion_blur_quality_reduct =
+    config.value<real>("max_motion_blur_quality_reduct", graphic::config.max_motion_blur_quality_reduct);
+  graphic::config.start_focused = config.value<bool>("start_focused", graphic::config.start_focused);
   if (Port::set_palette) Port::set_palette(config.value<Str>("palette", graphic::current_palette_file));
-  if (Port::set_gamma) Port::set_gamma(config.value<double>("gamma", graphic::gamma));
+  if (Port::set_gamma) Port::set_gamma(config.value<double>("gamma", graphic::config.gamma));
   graphic::show_fps = config.value<bool>("show_fps", graphic::show_fps);
   load_light_quality(config);
   load_heat_distort_mode(config);
@@ -237,20 +237,20 @@ void save_config() {
   debug["start_script"] = hpw::start_script;
 
   rauto graphic_node = make_node(config, "graphic");
-  graphic_node["light_quality"] = scast<int>(graphic::light_quality);
-  graphic_node["enable_motion_interp"] = graphic::enable_motion_interp;
-  graphic_node["fullscren"] = graphic::fullscreen;
-  graphic_node["draw_border"] = graphic::draw_border;
-  graphic_node["show_mouse_cursour"] = graphic::show_mouse_cursour;
-  graphic_node["resize_mode"] = scast<int>(graphic::resize_mode) ;
-  graphic_node["motion_blur_mode"] = scast<int>(graphic::motion_blur_mode) ;
-  graphic_node["blur_mode"] = scast<int>(graphic::blur_mode) ;
-  graphic_node["motion_blur_quality_mul"] = graphic::motion_blur_quality_mul;
-  graphic_node["blink_particles"] = graphic::blink_particles;
-  graphic_node["max_motion_blur_quality_reduct"] = graphic::max_motion_blur_quality_reduct;
-  graphic_node["start_focused"] = graphic::start_focused;
+  graphic_node["light_quality"] = scast<int>(graphic::config.light_quality);
+  graphic_node["enable_motion_interp"] = graphic::config.enable_motion_interp;
+  graphic_node["fullscren"] = graphic::config.fullscreen;
+  graphic_node["draw_border"] = graphic::config.draw_border;
+  graphic_node["show_mouse_cursour"] = graphic::config.show_mouse_cursour;
+  graphic_node["resize_mode"] = scast<int>(graphic::config.resize_mode) ;
+  graphic_node["motion_blur_mode"] = scast<int>(graphic::config.motion_blur_mode) ;
+  graphic_node["blur_mode"] = scast<int>(graphic::config.blur_mode) ;
+  graphic_node["motion_blur_quality_mul"] = graphic::config.motion_blur_quality_mul;
+  graphic_node["blink_particles"] = graphic::config.blink_particles;
+  graphic_node["max_motion_blur_quality_reduct"] = graphic::config.max_motion_blur_quality_reduct;
+  graphic_node["start_focused"] = graphic::config.start_focused;
   graphic_node["palette"] = graphic::current_palette_file;
-  graphic_node["gamma"] = graphic::gamma;
+  graphic_node["gamma"] = graphic::config.gamma;
   graphic_node["show_fps"] = graphic::show_fps;
   save_light_quality(graphic_node);
   save_heat_distort_mode(graphic_node);

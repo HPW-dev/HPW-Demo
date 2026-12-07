@@ -10,9 +10,7 @@
 #include "game/core/common.hpp"
 #include "game/core/debug.hpp"
 #include "game/core/core.hpp"
-#include "game/core/palette.hpp"
 #include "game/core/canvas.hpp"
-#include "game/core/core-window.hpp"
 #include "game/core/fonts.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/scenes.hpp"
@@ -37,16 +35,16 @@
 void set_high_quality() {
   graphic::toggle_vsync(true);
   graphic::set_disable_frame_limit(false);
-  graphic::blink_particles = false;
-  graphic::motion_blur_quality_mul = 0.5;
-  graphic::heat_distort_mode = Heat_distort_mode::enabled;
-  graphic::double_buffering = true;
-  graphic::light_quality = Light_quality::high;
+  graphic::config.blink_particles = false;
+  graphic::config.motion_blur_quality_mul = 0.5;
+  graphic::config.heat_distort_mode = Heat_distort_mode::enabled;
+  graphic::config.double_buffering = true;
+  graphic::config.light_quality = Light_quality::high;
   /* graphic::frame_skip = 0; TODO
   graphic::auto_frame_skip = false; */
-  graphic::enable_motion_interp = true;
-  graphic::motion_blur_mode = Motion_blur_mode::enabled;
-  graphic::blur_mode = Blur_mode::high;
+  graphic::config.enable_motion_interp = true;
+  graphic::config.motion_blur_mode = Motion_blur_mode::enabled;
+  graphic::config.blur_mode = Blur_mode::high;
 }
 
 struct Scene_graphic::Impl {
@@ -81,16 +79,16 @@ struct Scene_graphic::Impl {
     graphic::toggle_vsync(false);
     graphic::set_disable_frame_limit(false);
     graphic::set_target_fps(graphic::get_target_vsync_fps());
-    graphic::motion_blur_mode = Motion_blur_mode::autoopt;
-    graphic::blur_mode = Blur_mode::autoopt;
-    graphic::blink_particles = true;
-    graphic::motion_blur_quality_mul = 1.0;
-    graphic::heat_distort_mode = Heat_distort_mode::autoopt;
-    graphic::double_buffering = true;
-    graphic::light_quality = Light_quality::medium;
+    graphic::config.motion_blur_mode = Motion_blur_mode::autoopt;
+    graphic::config.blur_mode = Blur_mode::autoopt;
+    graphic::config.blink_particles = true;
+    graphic::config.motion_blur_quality_mul = 1.0;
+    graphic::config.heat_distort_mode = Heat_distort_mode::autoopt;
+    graphic::config.double_buffering = true;
+    graphic::config.light_quality = Light_quality::medium;
     /* graphic::frame_skip = 4; TODO
     graphic::auto_frame_skip = true; */
-    graphic::enable_motion_interp = true;
+    graphic::config.enable_motion_interp = true;
   }
 
   inline static void set_default() {
@@ -105,31 +103,31 @@ struct Scene_graphic::Impl {
     graphic::toggle_vsync(false);
     graphic::set_disable_frame_limit(false);
     graphic::set_target_fps(graphic::get_target_vsync_fps() + 15);
-    graphic::blink_particles = false;
-    graphic::motion_blur_quality_mul = 0.5;
-    graphic::heat_distort_mode = Heat_distort_mode::enabled;
-    graphic::double_buffering = true;
-    graphic::motion_blur_mode = Motion_blur_mode::enabled;
-    graphic::blur_mode = Blur_mode::high;
-    graphic::light_quality = Light_quality::high;
+    graphic::config.blink_particles = false;
+    graphic::config.motion_blur_quality_mul = 0.5;
+    graphic::config.heat_distort_mode = Heat_distort_mode::enabled;
+    graphic::config.double_buffering = true;
+    graphic::config.motion_blur_mode = Motion_blur_mode::enabled;
+    graphic::config.blur_mode = Blur_mode::high;
+    graphic::config.light_quality = Light_quality::high;
     /* graphic::frame_skip = 1; TODO
     graphic::auto_frame_skip = true; */
-    graphic::enable_motion_interp = true;
+    graphic::config.enable_motion_interp = true;
   }
 
   inline static void set_low_pc() {
     graphic::toggle_vsync(false);
     graphic::set_disable_frame_limit(false);
     graphic::set_target_fps(std::min(240, graphic::get_target_vsync_fps() * 2));
-    graphic::blink_particles = true;
-    graphic::double_buffering = true;
-    graphic::heat_distort_mode = Heat_distort_mode::disabled;
-    graphic::motion_blur_mode = Motion_blur_mode::disabled;
-    graphic::blur_mode = Blur_mode::low;
-    graphic::light_quality = Light_quality::low;
+    graphic::config.blink_particles = true;
+    graphic::config.double_buffering = true;
+    graphic::config.heat_distort_mode = Heat_distort_mode::disabled;
+    graphic::config.motion_blur_mode = Motion_blur_mode::disabled;
+    graphic::config.blur_mode = Blur_mode::low;
+    graphic::config.light_quality = Light_quality::low;
     /* graphic::frame_skip = 3; TODO
     graphic::auto_frame_skip = true; */
-    graphic::enable_motion_interp = false;
+    graphic::config.enable_motion_interp = false;
   }
 
   inline Shared<Menu_list_item> get_preset_item() {
@@ -163,7 +161,7 @@ struct Scene_graphic::Impl {
   inline Shared<Menu_bool_item> get_fullscreen_item() {
     return new_shared<Menu_bool_item>(
       get_locale_str("graphic_menu.fullscreen"),
-      []{ return graphic::fullscreen; },
+      []{ return graphic::config.fullscreen; },
       [](bool new_val) { safe_call(Port::toggle_fullscreen, new_val); },
       get_locale_str("graphic_menu.description.fullscreen")
     );
@@ -181,8 +179,8 @@ struct Scene_graphic::Impl {
   inline Shared<Menu_bool_item> get_draw_border_item() {
     return new_shared<Menu_bool_item>(
       get_locale_str("graphic_menu.draw_border"),
-      []{ return graphic::draw_border; },
-      [](bool new_val) { graphic::draw_border = new_val; },
+      []{ return graphic::config.draw_border; },
+      [](bool new_val) { graphic::config.draw_border = new_val; },
       get_locale_str("graphic_menu.description.draw_border")
     );
   }
@@ -194,20 +192,20 @@ struct Scene_graphic::Impl {
         Menu_list_item::Item {
           get_locale_str("common.auto"),
           get_locale_str("graphic_menu.motion_blur_mode.autoopt_desc"),
-          []{ graphic::motion_blur_mode = Motion_blur_mode::autoopt; }
+          []{ graphic::config.motion_blur_mode = Motion_blur_mode::autoopt; }
         },
         Menu_list_item::Item {
           get_locale_str("common.off"),
           get_locale_str("graphic_menu.motion_blur_mode.disabled_desc"),
-          []{ graphic::motion_blur_mode = Motion_blur_mode::disabled; }
+          []{ graphic::config.motion_blur_mode = Motion_blur_mode::disabled; }
         },
         Menu_list_item::Item {
           get_locale_str("common.on"),
           get_locale_str("graphic_menu.motion_blur_mode.enabled_desc"),
-          []{ graphic::motion_blur_mode = Motion_blur_mode::enabled; }
+          []{ graphic::config.motion_blur_mode = Motion_blur_mode::enabled; }
         },
       }, // items
-      []{ return scast<std::size_t>(graphic::motion_blur_mode); }
+      []{ return scast<std::size_t>(graphic::config.motion_blur_mode); }
     ); // menu list
   }
 
@@ -218,27 +216,27 @@ struct Scene_graphic::Impl {
         Menu_list_item::Item {
           get_locale_str("common.auto"),
           get_locale_str("graphic_menu.blur_mode.autoopt_desc"),
-          []{ graphic::blur_mode = Blur_mode::autoopt; }
+          []{ graphic::config.blur_mode = Blur_mode::autoopt; }
         },
         Menu_list_item::Item {
           get_locale_str("common.low"),
           get_locale_str("graphic_menu.blur_mode.low_desc"),
-          []{ graphic::blur_mode = Blur_mode::low; }
+          []{ graphic::config.blur_mode = Blur_mode::low; }
         },
         Menu_list_item::Item {
           get_locale_str("common.high"),
           get_locale_str("graphic_menu.blur_mode.high_desc"),
-          []{ graphic::blur_mode = Blur_mode::high; }
+          []{ graphic::config.blur_mode = Blur_mode::high; }
         },
       }, // items
-      []{ return scast<std::size_t>(graphic::blur_mode); }
+      []{ return scast<std::size_t>(graphic::config.blur_mode); }
     ); // menu list
   }
 
   inline Shared<Menu_bool_item> get_mouse_cursour_item() {
     return new_shared<Menu_bool_item>(
       get_locale_str("graphic_menu.show_mouse_cursour"),
-      []{ return graphic::show_mouse_cursour; },
+      []{ return graphic::config.show_mouse_cursour; },
       [](bool new_val) { safe_call(Port::toggle_mouse_visible, new_val); },
       get_locale_str("graphic_menu.description.show_mouse_cursour")
     );
@@ -288,7 +286,7 @@ struct Scene_graphic::Impl {
           .action = []{ safe_call(Port::set_resize_mode, Resize_mode::full); }
         }
       }, // items
-      []{ return scast<std::size_t>(graphic::resize_mode); }
+      []{ return scast<std::size_t>(graphic::config.resize_mode); }
     );
   }
 
@@ -340,7 +338,7 @@ struct Scene_graphic::Impl {
     return new_shared<Menu_text_item>(get_locale_str("common.reset"), [] {
       safe_call(Port::set_palette, Str(graphic::DEFAULT_PALETTE_FILE));
       graphic::cur_test_image_path = graphic::DEFAULT_TEST_IMAGE;
-      safe_call(Port::set_resize_mode, graphic::default_resize_mode);
+      safe_call(Port::set_resize_mode, graphic::config.default_resize_mode);
       safe_call(Port::set_gamma, 1.0);
       graphic::set_disable_frame_limit(false);
       graphic::show_fps = false;
@@ -363,25 +361,25 @@ struct Scene_graphic::Impl {
         Menu_list_item::Item {
           get_locale_str("graphic_menu.light_quality.disabled.title"),
           get_locale_str("graphic_menu.light_quality.disabled.desc"),
-          []{ graphic::light_quality = Light_quality::disabled; }
+          []{ graphic::config.light_quality = Light_quality::disabled; }
         },
         Menu_list_item::Item {
           get_locale_str("graphic_menu.light_quality.low.title"),
           get_locale_str("graphic_menu.light_quality.low.desc"),
-          []{ graphic::light_quality = Light_quality::low; }
+          []{ graphic::config.light_quality = Light_quality::low; }
         },
         Menu_list_item::Item {
           get_locale_str("graphic_menu.light_quality.medium.title"),
           get_locale_str("graphic_menu.light_quality.medium.desc"),
-          []{ graphic::light_quality = Light_quality::medium; }
+          []{ graphic::config.light_quality = Light_quality::medium; }
         },
         Menu_list_item::Item {
           get_locale_str("graphic_menu.light_quality.high.title"),
           get_locale_str("graphic_menu.light_quality.high.desc"),
-          []{ graphic::light_quality = Light_quality::high; }
+          []{ graphic::config.light_quality = Light_quality::high; }
         },
       }, // items
-      []{ return scast<std::size_t>(graphic::light_quality); }
+      []{ return scast<std::size_t>(graphic::config.light_quality); }
     ); // menu list
   }
 
@@ -392,20 +390,20 @@ struct Scene_graphic::Impl {
         Menu_list_item::Item {
           get_locale_str("common.auto"),
           get_locale_str("graphic_menu.heat_distort_mode.autoopts_desc"),
-          []{ graphic::heat_distort_mode = Heat_distort_mode::autoopt; }
+          []{ graphic::config.heat_distort_mode = Heat_distort_mode::autoopt; }
         },
         Menu_list_item::Item {
           get_locale_str("common.off"),
           get_locale_str("graphic_menu.heat_distort_mode.disabled_desc"),
-          []{ graphic::heat_distort_mode = Heat_distort_mode::disabled; }
+          []{ graphic::config.heat_distort_mode = Heat_distort_mode::disabled; }
         },
         Menu_list_item::Item {
           get_locale_str("common.on"),
           get_locale_str("graphic_menu.heat_distort_mode.enabled_desc"),
-          []{ graphic::heat_distort_mode = Heat_distort_mode::enabled; }
+          []{ graphic::config.heat_distort_mode = Heat_distort_mode::enabled; }
         },
       }, // items
-      []{ return scast<std::size_t>(graphic::heat_distort_mode); }
+      []{ return scast<std::size_t>(graphic::config.heat_distort_mode); }
     ); // menu list
   }
 
@@ -461,7 +459,7 @@ struct Scene_graphic::Impl {
         get_disable_frame_limit_item(),
         new_shared<Menu_bool_item>(
           get_locale_str("graphic_menu.double_buffering"),
-          []{ return graphic::double_buffering; },
+          []{ return graphic::config.double_buffering; },
           [](bool new_val) { safe_call(Port::toggle_double_buffering, new_val); },
           get_locale_str("graphic_menu.description.double_buffering")
         ),
@@ -480,16 +478,16 @@ struct Scene_graphic::Impl {
         ), */
         new_shared<Menu_bool_item>(
           get_locale_str("graphic_menu.blink_particles"),
-          []{ return graphic::blink_particles; },
-          [](bool new_val) { graphic::blink_particles = new_val; },
+          []{ return graphic::config.blink_particles; },
+          [](bool new_val) { graphic::config.blink_particles = new_val; },
           get_locale_str("graphic_menu.description.blink_particles")
         ),
         get_blur_item(),
         get_motion_blur_item(),
         new_shared<Menu_double_item>(
           get_locale_str("graphic_menu.motion_blur_quality_mul"),
-          [] { return graphic::motion_blur_quality_mul; },
-          [] (double val) { graphic::motion_blur_quality_mul = std::clamp(val, 0.5, 8.0); },
+          [] { return graphic::config.motion_blur_quality_mul; },
+          [] (double val) { graphic::config.motion_blur_quality_mul = std::clamp(val, 0.5, 8.0); },
           0.25, // step speed
           get_locale_str("graphic_menu.description.motion_blur_quality_mul")
         ),
@@ -497,8 +495,8 @@ struct Scene_graphic::Impl {
         get_heat_distort_mode_item(),
         new_shared<Menu_bool_item>(
           get_locale_str("graphic_menu.enable_motion_interp.title"),
-          [] { return graphic::enable_motion_interp; },
-          [] (bool new_val) { graphic::enable_motion_interp = new_val; },
+          [] { return graphic::config.enable_motion_interp; },
+          [] (bool new_val) { graphic::config.enable_motion_interp = new_val; },
           get_locale_str("graphic_menu.enable_motion_interp.desc")
         ),
         get_epilepsy_item(),

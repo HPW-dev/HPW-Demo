@@ -6,7 +6,6 @@
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/image/image.hpp"
 #include "engine/graphic/font/font.hpp"
-#include "game/core/palette.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/sprites.hpp"
 #include "game/core/common.hpp"
@@ -32,7 +31,7 @@ struct Scene_gamma::Impl {
     test_image = hpw::sprites["graphic/images/misc/gamma test.png"].get();
     assert(test_image);
     // тест надо проводить в масштабе 1:1 
-    fullscreen_bak = graphic::fullscreen;
+    fullscreen_bak = graphic::config.fullscreen;
     safe_call(Port::toggle_fullscreen, false);
     // стандартная палитра для теста
     palette_bak = graphic::current_palette_file;
@@ -59,7 +58,7 @@ struct Scene_gamma::Impl {
     Menu_items menu_items {
       new_shared<Menu_double_item>(
         get_locale_str("graphic_menu.gamma.gamma_value"),
-        []()->double { return graphic::gamma; },
+        []()->double { return graphic::config.gamma; },
         [](const double val) { safe_call(Port::set_gamma, val); },
         0.005,
         get_locale_str("graphic_menu.gamma.description.gamma_value")

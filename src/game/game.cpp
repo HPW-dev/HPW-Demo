@@ -39,7 +39,7 @@ extern uint g_ups;
 // обработка дополнительных кнопок для PC (фулскрин, скриншот)
 static void process_special_keys() {
   if (is_pressed_once(hpw::keycode::fulscrn))
-    safe_call(Port::toggle_fullscreen, !graphic::fullscreen);
+    safe_call(Port::toggle_fullscreen, !graphic::config.fullscreen);
 
   if (is_pressed_once(hpw::keycode::screenshot))
     safe_call(Port::make_screenshot);
@@ -95,7 +95,7 @@ static void post_draw(Image& dst) {
   if (graphic::show_fps) // отобразить фпс
     draw_fps_info(dst);
   
-  if (graphic::draw_border) // рамка по краям
+  if (graphic::config.draw_border) // рамка по краям
     draw_rect(dst, Rect{0,0, dst.X, dst.Y}, Pal8::white);
 
   hpw::task_mgr.draw(dst);
@@ -182,7 +182,7 @@ void init() {
     set_high_quality();
     #endif
 
-    safe_call(Port::set_resize_mode, graphic::default_resize_mode);
+    safe_call(Port::set_resize_mode, graphic::config.default_resize_mode);
 
     // на моём ноуте эта палитра больше всего подходит:
     if (Str(get_game_build_preset()) == "atom-x32")

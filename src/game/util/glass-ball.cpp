@@ -118,7 +118,7 @@ public:
 
     if (rndr_graphic() < _respawn_timer.ratio()) {
       //insert(dst, *_spr, _pos);
-      if (graphic::motion_blur_mode != Motion_blur_mode::disabled) // рендер с блюром
+      if (graphic::config.motion_blur_mode != Motion_blur_mode::disabled) // рендер с блюром
         insert_blured(dst, *_spr, _old_pos, _pos);
       else // рендер без блюра
         insert(dst, *_spr, _pos);

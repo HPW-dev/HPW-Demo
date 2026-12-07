@@ -14,7 +14,6 @@
 #include "game/util/logo.hpp"
 #include "game/util/sync.hpp"
 #include "game/core/graphic.hpp"
-#include "game/core/palette.hpp"
 #include "game/core/user.hpp"
 #include "port/port.hpp"
 
@@ -129,7 +128,7 @@ void draw_game_frame() {
   glBindTexture(GL_TEXTURE_1D, 0);
   glBindTexture(GL_TEXTURE_2D, 0);
 
-  if (!graphic::double_buffering)
+  if (!graphic::config.double_buffering)
     glFlush();
 }
 
@@ -227,7 +226,7 @@ void init_window() {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // старые функции вырубить
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-  if (graphic::start_focused) {
+  if (graphic::config.start_focused) {
     glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
     glfwWindowHint(GLFW_FOCUSED, GLFW_TRUE);
     glfwWindowHint(GLFW_FLOATING, GLFW_TRUE);
@@ -235,7 +234,7 @@ void init_window() {
   // вкл/выкл даблбуфер
   glfwWindowHint (
     GLFW_DOUBLEBUFFER,
-    (graphic::double_buffering || graphic::get_vsync())
+    (graphic::config.double_buffering || graphic::get_vsync())
       ? GL_TRUE
       : GL_FALSE
   ); 
@@ -266,8 +265,8 @@ void init_window() {
   draw_startup_screen();
 
   glfwSetWindowSizeCallback(g_ctx.window, reshape_cb);
-  safe_call(Port::set_resize_mode, graphic::resize_mode);
-  safe_call(Port::toggle_fullscreen, graphic::fullscreen);
+  safe_call(Port::set_resize_mode, graphic::config.resize_mode);
+  safe_call(Port::toggle_fullscreen, graphic::config.fullscreen);
 
   // поставить лимит фпс в 2 раза больше чем на экране
   auto monitor = glfwGetPrimaryMonitor();
@@ -284,11 +283,11 @@ void init_window() {
   // определить растягивание окна по умолчанию
   if (monitor_mode->width > 0 && monitor_mode->height > 0) {
     if (monitor_mode->width == monitor_mode->height)
-      graphic::default_resize_mode = Resize_mode::one_to_one;
+      graphic::config.default_resize_mode = Resize_mode::one_to_one;
     elif (monitor_mode->width > monitor_mode->height)
-      graphic::default_resize_mode = Resize_mode::by_height;
+      graphic::config.default_resize_mode = Resize_mode::by_height;
     else
-      graphic::default_resize_mode = Resize_mode::by_width;
+      graphic::config.default_resize_mode = Resize_mode::by_width;
   }
 
   // ивенты клавы
@@ -296,7 +295,7 @@ void init_window() {
   // для чтения юникод текста при вводе
   glfwSetCharCallback(g_ctx.window, &utf32_text_input_cb);
   // настройка мыши
-  safe_call(Port::toggle_mouse_visible, graphic::show_mouse_cursour);
+  safe_call(Port::toggle_mouse_visible, graphic::config.show_mouse_cursour);
   glfwSetMouseButtonCallback(g_ctx.window, &mouse_button_cb);
 
   init_icon();
@@ -317,7 +316,7 @@ void print_logo() {
 }
 
 void toggle_mouse_visible(bool enable) {
-  graphic::show_mouse_cursour = enable;
+  graphic::config.show_mouse_cursour = enable;
   if (g_ctx.window) {
     glfwSetInputMode(g_ctx.window, GLFW_CURSOR, enable
       ? GLFW_CURSOR_NORMAL
@@ -327,7 +326,7 @@ void toggle_mouse_visible(bool enable) {
 
 void toggle_fullscreen(bool enable) {
   log_debug << "new fullscreen mode: " << yn2s(enable);
-  graphic::fullscreen = enable;
+  graphic::config.fullscreen = enable;
   ret_if (!g_ctx.window);
 
   if (enable) { // весь экран
@@ -337,7 +336,7 @@ void toggle_fullscreen(bool enable) {
       mode->width, mode->height, mode->refreshRate);
     reshape(mode->width, mode->height);
     graphic::toggle_vsync(graphic::get_vsync());
-    set_gamma(graphic::gamma);
+    set_gamma(graphic::config.gamma);
   } else { // окно
     g_ctx.wnd_sz = {graphic::width, graphic::height};
     glfwSetWindowMonitor(g_ctx.window, nullptr,
@@ -350,7 +349,7 @@ void toggle_fullscreen(bool enable) {
 
 void toggle_double_buffering(bool enable) {
   log_debug << "new double-buffering mode: " << yn2s(enable);
-  graphic::double_buffering = enable;
+  graphic::config.double_buffering = enable;
 
   // забываем чё жали, а-то окно будет дёргаться вечно
   release(hpw::keycode::enable);
@@ -359,7 +358,7 @@ void toggle_double_buffering(bool enable) {
     init_window();
 
   // при одиночном буффере VSync уже не поможет
-  if ( !graphic::double_buffering)
+  if ( !graphic::config.double_buffering)
     graphic::toggle_vsync(false);
 }
 
@@ -418,22 +417,22 @@ void init_opengl() {
 
 void set_resize_mode(Resize_mode mode) {
   log_debug << "new resize mode: " << scast<int>(mode);
-  graphic::resize_mode = mode;
+  graphic::config.resize_mode = mode;
   update_viewport();
 }
 
 void set_gamma(double gamma) {
   ret_if(gamma == 1);
 
-  graphic::gamma = std::clamp<double>(gamma, 0.025, 3);
+  graphic::config.gamma = std::clamp<double>(gamma, 0.025, 3);
   auto monitor = glfwGetPrimaryMonitor();
-  glfwSetGamma(monitor, graphic::gamma);
+  glfwSetGamma(monitor, graphic::config.gamma);
 }
 
 void toggle_vsync(bool enable) {
   if (g_ctx.window) {
     // VSync нормально ставится только в фулскрине
-    const bool use_vsync = enable && graphic::fullscreen;
+    const bool use_vsync = enable && graphic::config.fullscreen;
     log_debug << "V-Sync: " << yn2s(use_vsync);
     glfwSwapInterval(use_vsync ? 1 : 0);
   } else {
@@ -679,7 +678,7 @@ void apply_resize_mode() {
 
   Veci new_sz {};
 
-  switch (graphic::resize_mode) {
+  switch (graphic::config.resize_mode) {
     default:
     case Resize_mode::one_to_one: {
       // максимальный множитель, при котором игра целиком влезает в окно
