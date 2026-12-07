@@ -1,30 +1,29 @@
+#include "pch.hpp"
 #include "level-tutorial.hpp"
-#include "util/vec.hpp"
-#include "util/random.hpp"
-#include "util/unicode.hpp"
-#include "util/hpw-util.hpp"
-#include "game/entity/player/player.hpp"
+
 #include "game/entity/util/entity-util.hpp"
+#include "game/entity/player/player.hpp"
 #include "game/core/entities.hpp"
-#include "game/core/canvas.hpp"
-#include "game/core/core.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
 #include "game/core/levels.hpp"
-#include "game/core/fonts.hpp"
+#include "game/core/canvas.hpp"
 #include "game/core/scenes.hpp"
+#include "game/core/fonts.hpp"
+#include "game/core/core.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/level/util/level-tasks.hpp"
 #include "game/level/util/task-timed.hpp"
-#include "game/util/sync.hpp"
-#include "game/util/locale.hpp"
 #include "game/input/keys.hpp"
-#include "game/util/camera.hpp"
 #include "game/util/vec-helper.hpp"
+#include "game/util/locale.hpp"
+#include "game/util/camera.hpp"
+#include "game/util/sync.hpp"
 #include "game/bgp/legacy/bgp-pack-1.hpp"
 #include "engine/graphic/image/image.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
+
 
 struct Level_tutorial::Impl {
   Level_tutorial& master;
@@ -65,7 +64,7 @@ struct Level_tutorial::Impl {
 
   inline void update(const Vec vel, Delta_time dt) {
     bg_offset = vel;
-    bg_state += graphic::render_lag ? dt : hpw::real_dt;
+    bg_state += dt;
     execute_tasks(tasks, _level_complete_cbs, dt);
   }
 
