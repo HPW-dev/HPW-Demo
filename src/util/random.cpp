@@ -192,6 +192,7 @@ public:
   }
 };
 
+// CG-XSL-RR 128
 class Rnd_gen_pcg64 final: public Rnd_gen_base {
   using u128_t = __uint128_t;
   // 128-битное состояние и приращение (stream / sequence)
@@ -326,6 +327,49 @@ public:
     this->index = idx;
     
     return this->state[idx];
+  }
+};
+
+// Small Fast Counting
+class Rnd_gen_sfc64 final: public Rnd_gen_base {
+  u64_t a;
+  u64_t b;
+  u64_t c;
+  u64_t counter;
+
+  static inline u64_t rotl(const u64_t x, int k) {
+    return (x << k) | (x >> (64 - k));
+  }
+
+public:
+  Rnd_gen_sfc64() : Rnd_gen_sfc64(Seed{}) {}
+
+  explicit Rnd_gen_sfc64(cr<Seed> seed) {
+    splitmix64_seed = seed.old_seed;
+    
+    // Инициализируем три 64-битных слова состояния через splitmix64
+    a = next_splitmix64();
+    b = next_splitmix64();
+    c = next_splitmix64();
+    counter = 1;
+
+    // Обязательный "прогрев" (12–18 шагов) по спецификации SFC64,
+    // чтобы перемешать начальное состояние
+    cfor(i, 12)
+      (*this)();
+  }
+
+  result_type operator()() override {
+    // Вычисляем результат и инкрементируем счетчик (гарантирует минимальный период >= 2^64)
+    const u64_t tmp = a + b + counter++;
+
+    // Перемешивание состояния (константы 11, 3, 24 — официальные для 64-битной версии)
+    a = b ^ (b >> 11);
+    b = c + (c << 3);
+    c = rotl(c, 24) + tmp;
+
+    // Возвращаем старшие 32 бита (хотя у SFC64 все 64 бита качественные)
+    return scast<u32_t>(tmp >> 32);
   }
 };
 
@@ -482,6 +526,7 @@ sconst std::unordered_map<Str, Rnd_gen_maker> _table {
   {"WELL512", []{ return new_unique<Rnd_gen_well512>(main_seed); }},
   {"minstd", []{ return new_unique<Rnd_gen_minstd>(main_seed); }},
   {"FNV1-a", []{ return new_unique<Rnd_gen_fnv1a>(main_seed); }},
+  {"SFC64", []{ return new_unique<Rnd_gen_sfc64>(main_seed); }},
   {"PCG64", []{ return new_unique<Rnd_gen_pcg64>(main_seed); }},
   {"table", []{ return new_unique<Rnd_gen_table>(main_seed); }},
   {"RPNG", []{ return new_unique<Rnd_gen_rpng>(main_seed); }},
