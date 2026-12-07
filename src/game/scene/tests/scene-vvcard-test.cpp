@@ -3,6 +3,7 @@
 
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
+#include "engine/physic/phys.hpp"
 #include "game/util/sprite-helper.hpp"
 #include "game/util/vec-helper.hpp"
 #include "game/util/sync.hpp"
@@ -14,7 +15,6 @@
 #include "game/core/core.hpp"
 #include "game/input/keys.hpp"
 #include "game/bgp/bgp.hpp"
-#include "engine/physic/phys.hpp"
 
 
 constexpr auto AREA_X = graphic::width;
