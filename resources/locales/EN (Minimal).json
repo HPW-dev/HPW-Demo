@@ -2,319 +2,389 @@
   "info": {
     "author": "HPW-Dev",
     "name": "English (Minimalism)",
-    "for_game_version": "0.221.0.0",
-    "revision": 1
+    "for_game_version": "0.279.0.0",
+    "revision": 2
   },
   "common": {
     "author": "AUTH",
     "auto": "AUTO",
-    "loading": "LD",
-    "gameover": "GAM OVR",
-    "score": "SCR",
+    "loading": "LD...",
+    "gameover": "GM OVR",
+    "score": "SCOR",
     "continue": "CONT",
     "reset": "RST",
     "back": "BCK",
-    "exit": "EXT",
+    "exit": "EXIT",
     "remove": "REM",
-    "on": "Y",
-    "off": "N",
+    "on": "☑",
+    "off": "☐",
     "money_symbol": "$",
     "unknown": "UNK",
     "game_version": "VER",
-    "error": "ERR MSG",
+    "error": "ERR MSH",
     "empty": "EMPT",
     "warning": "WARN",
     "high": "HI",
-    "low": "LO"
+    "low": "FST",
+    "hide_nemu": "HIDE MNU",
+    "multiapp_warning": "NO USE 2 WNDS"
   },
   "difficulty_select": {
-    "title": "GM STNGS",
-    "start": "STRT",
+    "title": "GAME SETTS",
+    "start": "PLY",
     "start_tutorial": "TUTOR",
-    "write_replay": "REP REC",
+    "write_replay": "WRT RPL",
     "difficulty": {
-      "title": "DIF",
-      "easy": "ESY",
+      "title": "DIFCLT",
+      "easy": "EZY",
       "normal": "NOR",
       "hardcore": "HRD"
     }
   },
   "gameover": {
-    "title": "GAM OVR",
-    "try_again": "TRY AGN",
-    "save_replay_question": "SAV REP"
-  },
-  "replay": {
-    "play": "PLY",
-    "name": "REP",
-    "watch": "WTCH REP",
-    "no_replay": "NO REPS",
-    "table": {
-      "player": "PLR",
-      "date": "DAT",
-      "difficulty": "DIF",
-      "levels": "LVL",
-      "score": "SCR"
-    }
+    "title": "GAMOVR",
+    "try_again": "RST",
+    "save_replay_question": "SAV RPL"
   },
   "main_menu": {
     "start": "STRT",
     "info": "INF",
-    "next_bg": "BG",
-    "rnd_pal": "PAL"
+    "next_bg": "RND BKG",
+    "rnd_pal": "RND PAL"
   },
   "pause": {
     "name": "PAUS",
     "screenshot": "SCRN",
-    "main_menu": "BCK",
-    "game_exit": "EXT"
+    "main_menu": "TO MAIN",
+    "game_exit": "EXIT FRM GAM"
   },
   "options": {
-    "name": "OPTS",
-    "input": "INP",
+    "title": "OPTS",
+    "input": "INPT",
     "graphic": "GRPH"
   },
   "language_menu": {
-    "name": "LNG SEL",
-    "lang": "LANG",
+    "name": "SET LNG",
+    "lang": "LNG",
     "author": "AUTH",
     "ver": "VER"
   },
   "palette_select": {
     "title": "PAL",
-    "cur_file": "PAL"
+    "cur_file": "PAL FILE",
+    "show_gb": "SHW BAL"
   },
   "graphic_menu": {
-    "title": "GRPH STNGS",
-    "cpu_safe": "LO CPU",
-    "motion_blur_quality_mul": "MOT QUAL",
-    "blink_particles": "PRT BLK",
-    "disable_frame_limit": "NO LIM",
-    "vsync": "VSNC",
+    "title": "GRPH SETTS",
+    "motion_blur_quality_mul": "MTN BLR QLTY",
+    "blink_particles": "BLNK PRTCLS",
+    "disable_frame_limit": "NO FPS LIM",
+    "vsync": "V-SYNC",
     "frame_limit": "FPS LIM",
     "wait_frame": "WAIT FRM",
-    "fullscreen": "FULSCRN",
-    "show_mouse_cursour": "MOUS CUR",
-    "draw_border": "BRDR",
-    "double_buffering": "DBUF",
+    "fullscreen": "FULLSCRN",
+    "show_mouse_cursour": "CURSR",
+    "draw_border": "BORDR",
+    "double_buffering": "DBL BUF",
     "test_image_list": {
-      "title": "TST IMG"
+      "title": "BKG IMG"
     },
     "blur_mode": {
-      "title": "IMG BLR",
-      "high_desc": null,
-      "low_desc": null,
-      "autoopt_desc": null
+      "title": "BLR MOD"
     },
     "motion_blur_mode": {
-      "title": "MOT BLR",
-      "autoopt_desc": null,
-      "enabled_desc": null,
-      "disabled_desc": null
+      "title": "MTN BLR"
     },
     "resize_type": {
-      "name": "RESZ",
+      "name": "STRTCH",
       "one_to_one": "1:1",
-      "x_only": "W",
-      "y_only": "H",
-      "full": "FUL"
+      "x_only": "WID",
+      "y_only": "HGT",
+      "full": "FULL"
     },
-    "goto_detailed": "DTL STNGS",
+    "goto_detailed": "ADV SETTS",
     "pressets": {
-      "name": "QUAL",
-      "default": "ADAP",
-      "low_pc": "LO PC",
-      "high_quality": "HI GRPH",
-      "high_quality_plus_stream": "HI GHPH + STRM"
+      "name": "QLTY",
+      "default": "ADPT",
+      "low_pc": "LOW PC",
+      "high_quality": "HI QLTY",
+      "high_quality_plus_stream": "HI + STRM"
     },
-    "frame_skip": "FRMSKIP",
-    "auto_frame_skip": "AUTO FRMSKIP",
-    "epge": {
-      "list_title": "EFC LIST",
-      "title": "GRPH EFCS",
-      "desc": null,
-      "add_new": "ADD",
-      "move": {
-        "up": "MOV UP",
-        "down": "MOV DWN",
-        "desc": null
-      },
-      "preset": {
-        "save": {
-          "title": "SAV PRST",
-          "desc": null
-        },
-        "load": {
-          "title": "LD PRST",
-          "desc": null
-        }
-      }
-    },
+    "frame_skip": "FRM SKP",
+    "auto_frame_skip": "AUTO FRM SKP",
     "gamma": {
-      "title": "GAM STNGS",
-      "gamma_value": "GAM LVL",
-      "description": {
-        "gamma_value": null
-      }
+      "title": "GMA SETTS",
+      "gamma_value": "GMA LVL"
     },
-    "epilepsy": "EPLPS",
+    "epilepsy": "EYES HURT",
     "enable_motion_interp": {
-      "title": "MOT INTRP",
-      "desc": null
+      "title": "MTN INTRP"
     },
     "light_quality": {
-      "title": "BLK QUAL",
+      "title": "FLSH QLTY",
       "disabled": {
-        "title": "NO",
-        "desc": null
+        "title": "OFF"
       },
       "low": {
-        "title": "LO",
-        "desc": null
+        "title": "LOW"
       },
       "medium": {
-        "title": "MID",
-        "desc": null
+        "title": "MED"
       },
       "high": {
-        "title": "HI",
-        "desc": null
+        "title": "HI"
       }
     },
     "heat_distort_mode": {
-      "title": "HEAT DIST",
-      "autoopts_desc": "AUTO",
-      "disabled_desc": "NO",
-      "enabled_desc": "YES"
+      "title": "AIR DIST"
     },
     "show_fps": {
-      "title": "FPS",
-      "desc": null
-    },
-    "description": {
-      "palette_select": null,
-      "epilepsy": null,
-      "cpu_safe": null,
-      "motion_blur_quality_mul": null,
-      "blink_particles": null,
-      "disable_frame_limit": null,
-      "vsync": null,
-      "frame_limit": null,
-      "wait_frame": null,
-      "fullscreen": "Растzгивает окно игры на весь экран",
-      "show_mouse_cursour": null,
-      "draw_border": null,
-      "double_buffering": null,
-      "resize_type": {
-        "y_only": null,
-        "x_only": null,
-        "full": null,
-        "one_to_one": null
-      },
-      "pressets": {
-        "default": null,
-        "low_pc": null,
-        "high_quality": null,
-        "high_quality_plus_stream": null
-      },
-      "frame_skip": null,
-      "auto_frame_skip": null
+      "title": "SHW FPS"
     }
   },
   "input": {
-    "up": "U",
-    "down": "D",
-    "left": "L",
-    "right": "R",
-    "enable": "ENA",
-    "escape": "EXT",
-    "fulscrn": "FULSCRN",
+    "up": "UP",
+    "down": "DWN",
+    "left": "LFT",
+    "right": "RGHT",
+    "enable": "APLY",
+    "escape": "BCK/PAUS",
+    "fulscrn": "FULLSCRN",
     "screenshot": "SCRN",
-    "focus": "SLW",
-    "shoot": "ATK",
-    "mode": "MOD",
-    "bomb": "BMB",
+    "focus": "FCS/SLW",
+    "shoot": "SHT",
+    "mode": "CHG MOD",
+    "bomb": "BMB/SPC",
     "exit_and_save": "SAV & EXT"
   },
   "tutorial": {
     "text": {
-      "move_keys": "MOT BTNS",
-      "wave_warning": "GRAZE",
-      "move_up": "UP-FST DWN-SLW",
-      "end": "CONGRAT",
-      "shoot_key": "ATK BTN",
-      "energy_info": "NO ATK 4 EN RGN",
-      "focus_key": "PRESS 4 SLW MOT"
+      "move_keys": "MOV KEYS",
+      "wave_warning": "DODG",
+      "move_up": "UP IS FSTR THN DWN",
+      "end": "٩(◕‿◕)۶ TUTOR DONE ^_^",
+      "shoot_key": "SHT KEY",
+      "energy_info": "SHT USES ENRG.\nNO SHT = REGEN ENRG",
+      "focus_key": "HLD FOR SLW"
     }
   },
   "sound_settings": {
-    "title": "SND STNGS",
+    "title": "SND SETTS",
     "master_gain": {
-      "title": "GAIN"
+      "title": "MSTR VOL"
     },
     "music_gain": {
-      "title": "MUS GAIN"
+      "title": "MUS VOL"
     },
     "ui_gain": {
-      "title": "UI GAIN",
-      "desc": null
+      "title": "UI VOL"
     },
     "sfx_gain": {
-      "title": "SFX GAIN",
-      "desc": null
+      "title": "SFX VOL"
     },
     "count_buffers": {
-      "title": "SND BUFS",
-      "desc": null
+      "title": "BUF CNT"
     },
     "size_buffers": {
-      "title": "BUF SZ",
-      "desc": null
+      "title": "BUF SZ"
     },
     "count_sounds": {
-      "title": "MX SNDS",
-      "desc": null
+      "title": "MAX SNDS"
     },
-    "device_init_error": "SND DEV INI ERR"
+    "device_init_error": "NO DEF AUD DEV. CHK SND SETTS."
   },
   "game_opts": {
-    "title": "GAM STNGS",
+    "title": "GM SETTS",
+    "priority": {
+      "title": "PROC PRIO",
+      "low": "LOW",
+      "normal": "NOR",
+      "high": "HI",
+      "realtime": "RLTM"
+    },
     "rnd_pal": {
       "title": "RND PAL",
-      "title_after_death": "RND PAL WHL GAM OVR",
-      "desc": null
+      "title_after_death": "RND PAL ON DTH"
     },
     "collider_autoopt": {
-      "title": "AUTO COL SYS SEL",
-      "desc": null
+      "title": "AUTO COL"
     }
   },
+  "version_info": {
+    "title": "BLD INF",
+    "game_ver": "GM VER",
+    "creation_date_time": "UPD DT",
+    "build_preset": "PRST",
+    "for_system": "SYS"
+  },
   "locale_select": {
-    "translation": "TRNSLTN"
+    "translation": "TRNSL"
   },
   "hud_select": {
-    "title": "UI",
-    "default": "RST UI",
-    "no_image": "NO UI IMG"
+    "title": "HUD",
+    "default": "DEF HUD",
+    "no_image": "NO HUD IMG"
+  },
+  "bgp_select": {
+    "title": "SEL BKG",
+    "random_bg": {
+      "title": "RND BKG"
+    }
   },
   "nickname": {
-    "title": "PLR NAM",
-    "enter_name": "ENTR NAM",
-    "press_key": "PRES",
-    "for_exit": "4 SAV & EXT",
-    "copy_paste": "4 CPY TXT PRES Ctrl+V OR RGHT MOUS BTN"
+    "title": "PLYR NM",
+    "enter_name": "ENTR NM",
+    "press_key": "PRSS",
+    "for_exit": "TO CONT.",
+    "copy_paste": "CTRL+V OR RMB TO PST. USE BASE64 FOR FILE."
   },
   "UI": {
     "hp": "HP",
     "en": "EN",
     "hud_type": {
-      "name": "UI TYP",
-      "none": "N",
-      "line_u": "U",
-      "line_d": "D"
+      "name": "HUD TYP",
+      "none": "OFF",
+      "line_u": "TOP",
+      "line_d": "BTM"
     }
   },
   "secret": {
     "score": "&e0"
+  },
+  "plyaer": {
+    "ability": {
+      "power_shoot": {
+        "name": "PWR SHT"
+      },
+      "invise": {
+        "name": "INVIS"
+      },
+      "home": {
+        "name": "UFO ABD"
+      },
+      "fullscreen_shoot": {
+        "name": "FULL SHT"
+      },
+      "speedup": {
+        "name": "SPD UP"
+      }
+    }
+  },
+  "epge": {
+    "list_title": "FX LST",
+    "title": "GRPH FX",
+    "add_new": "ADD",
+    "move": {
+      "up": "MOV UP",
+      "down": "MOV DWN"
+    },
+    "preset": {
+      "save": {
+        "title": "SAV PRST"
+      },
+      "load": {
+        "title": "LD PRST"
+      }
+    },
+    "effect": {
+      "display_3d": {
+        "name": "DP SCRN"
+      },
+      "color_rotation": {
+        "name": "CLR ROT"
+      },
+      "crazy_blur": {
+        "name": "SHRNK"
+      },
+      "epilepsy": {
+        "name": "EPLPSY"
+      },
+      "fading": {
+        "name": "FADE"
+      },
+      "flashes": {
+        "name": "FLSHS"
+      },
+      "glow": {
+        "name": "GLOW"
+      },
+      "interlacer": {
+        "name": "INTRLC"
+      },
+      "inversion": {
+        "name": "INVRT"
+      },
+      "mirror": {
+        "name": "MIRR"
+      },
+      "noise": {
+        "name": "NOIS"
+      },
+      "pixelate": {
+        "name": "PIXLT"
+      },
+      "resize": {
+        "name": "RSZ"
+      },
+      "scanline": {
+        "name": "SCNLN"
+      },
+      "shaker": {
+        "name": "SHK"
+      },
+      "shuffler": {
+        "name": "SHFL"
+      },
+      "pixels_per_frame": {
+        "name": "SLW PIX"
+      },
+      "fast_hblur": {
+        "name": "FST BLR",
+        "param": {
+          "power": {
+            "name": "PWR"
+          },
+          "mode": {
+            "name": "MOD"
+          }
+        }
+      },
+      "stretch": {
+        "name": "LN SHFT",
+        "param": {
+          "shift": {
+            "name": "SHFT"
+          },
+          "mode": {
+            "name": "MOD"
+          },
+          "random": {
+            "name": "RND"
+          }
+        }
+      },
+      "fast_dither": {
+        "name": "FST DTHR",
+        "param": {
+          "mode": {
+            "name": "MOD"
+          }
+        }
+      },
+      "dither_blue_noise": {
+        "name": "BLU DTHR",
+        "param": {
+          "mode": {
+            "name": "MOD"
+          },
+          "use_gamma_corr": {
+            "name": "GMA COR"
+          },
+          "use_jitter": {
+            "name": "JTTR"
+          }
+        }
+      }
+    }
   }
 }
