@@ -441,7 +441,7 @@ public:
       ++_steps;
       walk(rnd_gen);
     
-      for (cauto w: _walkers)
+      for (crauto w: _walkers)
         _path.set<&blend_diff>(w.x, w.y, Pal8::white, {});
     }
   }
@@ -495,6 +495,83 @@ private:
   }
 };
 
+// просто квадраты с шумом
+class Ones_and_zeros final: public Rnd_test_base {
+  Rnd_gen_base* _prev_gen {};
+  std::bernoulli_distribution _dist{0.5};
+  size_t ones {};
+  size_t bits {}; // total bits
+
+public:
+  void reset() {
+    ones = bits = 0;
+  }
+
+  void update(Stl_rnd& rnd_gen, uint steps) override {
+    // чекаем на свич генератора
+    auto gen_ptr = rnd_gen.gen.get();
+    if (_prev_gen != gen_ptr) {
+      _prev_gen = gen_ptr;
+      reset();
+    }
+
+    cfor (_, steps) {
+      cauto bit = _dist(rnd_gen);
+      ++bits;
+      ones += bit ? 1 : 0;
+    }
+  }
+
+  void draw(Image& dst) const override {
+    cauto SCALE = 150;
+    cauto WIDTH = 300;
+    cauto HEIGHT = 40;
+    const int center_x = dst.X / 2;
+    const Recti BORDER(
+      center_x - (WIDTH / 2),
+      (dst.Y / 2) - (HEIGHT / 2),
+      WIDTH, HEIGHT );
+    const i64_t shift = i64_t(bits / 2) - i64_t(ones); // Отклонение в битах
+    const int px_offset = scast<int>(shift / SCALE);
+    const int half_w = WIDTH / 2;
+    const int clamped_offset = std::clamp(px_offset, -half_w, half_w);
+    const int rect_x = (clamped_offset < 0) ? (center_x + clamped_offset) : center_x;
+    const int rect_w = std::abs(clamped_offset);
+    const Recti shift_rect(rect_x, BORDER.pos.y, rect_w, HEIGHT);
+
+    // граница хорошего рандома:
+    const double three_sigma_bits = 1.5 * std::sqrt(scast<double>(bits));
+    const int bound_px = std::min(half_w, scast<int>(three_sigma_bits / SCALE));
+    const auto bar_color = (std::abs(px_offset) > bound_px) ? Pal8::red : Pal8::white;
+
+    if (bound_px > 0) {
+      const int y_top = BORDER.pos.y - 5;
+      const int y_bot = BORDER.pos.y + BORDER.size.y + 5;
+      // Левая граница (-3σ)
+      draw_line(dst,
+        Vec(center_x - bound_px, y_top),
+        Vec(center_x - bound_px, y_bot), Pal8::gray);
+      // Правая граница (+3σ)
+      draw_line(dst,
+        Vec(center_x + bound_px, y_top),
+        Vec(center_x + bound_px, y_bot), Pal8::gray);
+    }
+    draw_rect_filled(dst, shift_rect, bar_color);
+    draw_rect(dst, BORDER, Pal8::white);
+    draw_line( dst,
+      Vec(dst.X / 2, BORDER.pos.y - 10),
+      Vec(dst.X / 2, BORDER.pos.y + BORDER.size.y + 10),
+      Pal8::white );
+
+    graphic::font->draw(dst, {center_x - 100, (dst.Y / 2 + 40)}, U"Единиц "
+      + n2s<utf32>(ones) + U'/' + n2s<utf32>(bits)
+      + U" (" + n2s<utf32>(bits / 2.0 - ones, 1) + U')');
+    graphic::font->draw(dst, {center_x - 100, (dst.Y / 2 + 55)}, U"Генератор " + g_gen_name);
+
+    graphic::font->draw(dst, {17, dst.Y - 24}, U"[ Отклонение нулей и единиц ]");
+  }
+};
+
 struct Scene_random_test::Impl {
   Vector<Unique<Rnd_test_base>> _tests {};
   Rnd_test_base* _cur_test {};
@@ -509,6 +586,7 @@ struct Scene_random_test::Impl {
   inline Impl() {
     _tests.emplace_back(new_unique<Walkers>());
     _tests.emplace_back(new_unique<Motne_pi>());
+    _tests.emplace_back(new_unique<Ones_and_zeros>());
     _tests.emplace_back(new_unique<Noise_squares>());
     _tests.emplace_back(new_unique<Distribution>());
     _tests.emplace_back(new_unique<Poker>());
