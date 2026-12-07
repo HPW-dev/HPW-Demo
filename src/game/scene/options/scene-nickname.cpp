@@ -114,17 +114,49 @@ struct Scene_nickname::Impl {
   inline void corrupt(utf32& nick) {
     sconst Vector<Vector<utf32>> table {
       {
-        U"A76", U"A77", U"A78", U"A79", U"A80", U"A81", U"A82", U"A83", U"A84", U"A85", U"RaRa I",
-        U"SMN76", U"SMN77", U"SMN78", U"SMN79", U"SMN80", U"SMN81", U"SMN82", U"SMN83", U"SMN84", U"SMN85",
-        U"Мрамор", U"Marble", U"Atari", U"Вяленый", U"аутист", U"шизофреник", U"даун конченный", U"Zver",
+        U"A76", U"A77", U"A78", U"A79", U"A80", U"A81", U"A82", U"A83", U"A84",
+        U"A85", U"RaRa I", U"SMN76", U"SMN77", U"SMN78", U"SMN79", U"SMN80",
+        U"SMN81", U"SMN82", U"SMN83", U"SMN84", U"SMN85", U"Мрамор", U"Marble",
+        U"Atari", U"Вяленый", U"аутист", U"шизофреник", U"даун конченный",
+        U"Zver",
       },
-      {U"Alles", U"Ales", U"Аллес", U"Allezur", U"Алес", U"Сокоёф", U"Sokolov", U"ARES", U"Аес", U"Аех"},
+      {
+        U"Finomi", U"Minomi", U"Finomo", U"Minomo", U"Evil RaRa", U"RaRa II",
+        U"Финоми", U"Миномо", U"рыбка Фуми", U"Котён в кедах"
+      },
+      {
+        U"Alles", U"Ales", U"Аллес", U"Allezur", U"Алес", U"Сокоёф", U"Sokolov", 
+        U"ARES", U"Аес", U"Аех"
+      },
       {U"Ammoday", U"Amoday", U"AMD", U"наглая чмоня"},
-      {U"Finomi", U"Minomi", U"Finomo", U"Minomo", U"Evil RaRa", U"RaRa II", U"Финоми", U"Миномо", U"рыбка Фуми"},
-      {U"KAORU", U"KAWORU", U"Коля", U"Колян", U"Белый", U"Beliy", U"Каору", U"Нагиса Каору"},
+      {U"Rory", U"Loli", U"Loli in early 20's", U"Rory in early 20's"},
+      {
+        U"Pussy", U"Константин", U"Костян", U"Kostyan", U"Pussy jade", U"Semen",
+        U"Динозавр", U"Трицератопс", U"Тапир", U"Tapir"
+      },
+      {
+        U"KAORU", U"KAWORU", U"Коля", U"Колян", U"Белый", U"Beliy", U"Каору",
+        U"Нагиса Каору"
+      },
       {U"Anitavia", U"Anitva", U"Ёж", U"Ёжик"},
-      {U"404", U"Daniil404", U"Danil404", U"Daniil", U"Даниил", U"Денчик", U"Тыкворог", U"Чоч"},
+      {U"Utrix", U"uuu3x", U"u3x", U"Утрикс"},
+      {
+        U"404", U"Daniil404", U"Danil404", U"Daniil", U"Даниил", U"Денчик",
+        U"Тыкворог", U"Чоч"
+      },
       {U"Dansai", U"Дансай", U"Dansai the maid", U"Румяна", U"Брябус"},
+      {U"Kalimba", U"Калимба", U"Карамба", U"Ложка спермы в бочке спермы", U"Гриб"},
+      {
+        U"Moetannn", U"NEKOPHILIAC", U"Satellite Fontessa", U"KK", U"Mommy",
+        U"97997", U"97997ALMONDS"
+      },
+      {U"UNK", U"Unknown", U"Un'owen"},
+      {U"KIRIME", U"K.I.R.I.M.E", U"KAGE", U"NSK09", U"Nagi Kirima"},
+      {U"Xa8i8i", U"Habibi", U"Habib", U"Яцык", U"Yacik", U"}{agigi"},
+      {U"NRL", U"Nereal", U"Neireal", U"Nerealka"},
+      {U"Gaddar", U"Gaddafy", U"..", U"o.o"},
+      {U"OMKOL", U"Омкол", U"Омколыч", U"OMK"},
+      {U"SIMON", U"S.I.M.O.N", U"Симон", U"Саймон", U"SIM", U"$i|\\/|0n", U"Баклажан"},
     };
 
     cauto low_nick = to_lower_u32(nick);
