@@ -1,7 +1,7 @@
 #include "pch.hpp"
 #include "cmd.hpp"
 
-#include "game/core/messages.hpp"
+#include "game/util/message.hpp"
 #include "cmd-common.hpp"
 #include "cmd-script.hpp"
 #include "cmd-core.hpp"
@@ -142,11 +142,10 @@ void Cmd::print_to_console(cr<Str> text, bool is_error) const {
 
 void Cmd::print_to_screen(cr<Str> text) const {
   return_if(!m_log_screen);
-  Message msg;
+  message::Msg msg;
   msg.text = utf8_to_32(text);
   msg.lifetime = 3.5;
-  assert(hpw::message_mgr);
-  hpw::message_mgr->move(std::move(msg));
+  message::add(std::move(msg));
 }
 
 void Cmd::print(cr<Str> text, bool is_error) const {

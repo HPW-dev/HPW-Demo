@@ -6,9 +6,9 @@
 #include "engine/physic/phys.hpp"
 #include "game/util/sprite-helper.hpp"
 #include "game/util/vec-helper.hpp"
+#include "game/util/message.hpp"
 #include "game/util/sync.hpp"
 #include "game/vvcard/vvcard.hpp"
-#include "game/core/messages.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
@@ -60,7 +60,7 @@ struct Scene_vvcard_test::Impl {
   }
 
   void print_inputs() {
-    hpw::message_mgr->text(
+    message::add (
       U"Управление:\n"
       U"  " + get_key_name(hpw::keycode::left)  + U"/"
             + get_key_name(hpw::keycode::right) + U" - Режим рендера\n"
@@ -84,8 +84,7 @@ struct Scene_vvcard_test::Impl {
 
   void change_mode() {
     _legacy_render = !_legacy_render;
-    hpw::message_mgr->text(U"Рендерер: " +
-      utf32(_legacy_render ? U"старый" : U"новый"));
+    message::add(U"Рендерер: " + utf32(_legacy_render ? U"старый" : U"новый"));
   }
 
   void reset_objects(uint new_objs) {

@@ -3,7 +3,7 @@
 
 #include "engine/graphic/image/color-table.hpp"
 #include "engine/graphic/util/util-templ.hpp"
-#include "game/core/messages.hpp"
+#include "game/util/message.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
@@ -99,8 +99,7 @@ static void post_draw(Image& dst) {
     draw_rect(dst, Rect{0,0, dst.X, dst.Y}, Pal8::white);
 
   hpw::task_mgr.draw(dst);
-  if (hpw::message_mgr)
-    hpw::message_mgr->draw(dst);
+  message::draw(dst);
 
   // EPGE effects:
   for (crauto epge: graphic::epges) {
@@ -160,8 +159,6 @@ void init() {
   load_config();
   load_sounds();
 
-  init_unique(hpw::message_mgr);
-
   // управление сценами
   log_info << "настройка игровых сцен...";
 #ifndef DEBUG
@@ -218,8 +215,7 @@ void update(Delta_time dt) {
       safe_call(Port::soft_exit);
     }
 
-    if (hpw::message_mgr)
-      hpw::message_mgr->update(dt);
+    message::update(dt);
   }
   
   keys_cur_to_prev();

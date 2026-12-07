@@ -135,7 +135,7 @@ Scene_game::Scene_game(const bool start_tutorial)
   reset_lag_detector();
 
   // на средних настройках закэшировать вспышки перед запуском игры
-  if (graphic::light_quality == Light_quality::medium)
+  if (graphic::config.light_quality == Light_quality::medium)
     cache_light_spheres();
   graphic::hud = make_hud(graphic::cur_hud);
   hpw::save_last_replay = false;

@@ -1,7 +1,7 @@
 #include "pch.hpp"
 #include "scene-interpolation-test.hpp"
 
-#include "game/core/messages.hpp"
+#include "game/util/message.hpp"
 #include "game/core/sprites.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
@@ -33,7 +33,7 @@ struct Scene_interpolation_test::Impl {
   }
 
   inline void print_inputs() {
-    hpw::message_mgr->move(Message{ .text=
+    message::add(message::Msg{ .text=
       U"Управление:\n"
       U"  " + get_key_name(hpw::keycode::left)  + U"/"
             + get_key_name(hpw::keycode::right) + U" - Алгоритм ресайза\n"
@@ -65,12 +65,12 @@ struct Scene_interpolation_test::Impl {
     };
     _resizer_id = (_resizer_id + offset) % table.size();
     _resizer = table[_resizer_id].resizer;
-    hpw::message_mgr->move(Message{ .text=table[_resizer_id].msg });
+    message::add(message::Msg{ .text=table[_resizer_id].msg });
   }
 
   inline void add_speed(real value) {
     _scale_speed = std::max<real>(0, _scale_speed + value);
-    hpw::message_mgr->move(Message{ .text=U"Скорость: " + n2s<utf32>(_scale_speed, 2) });
+    message::add(message::Msg{ .text=U"Скорость: " + n2s<utf32>(_scale_speed, 2) });
   }
 
   inline void update_zoom(const Delta_time dt) {

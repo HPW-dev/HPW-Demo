@@ -1,7 +1,7 @@
 #include "pch.hpp"
 #include "scene-subpixel-test.hpp"
 
-#include "game/core/messages.hpp"
+#include "game/util/message.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
 #include "game/input/keys.hpp"
@@ -23,7 +23,7 @@ struct Scene_subpixel_test::Impl {
 
   inline Impl() {
     // показать управление:
-    hpw::message_mgr->move(Message { .text=
+    message::add(message::Msg { .text=
       U"Управление:\n"
       U"  " + get_key_name(hpw::keycode::mode) + U" - Изменить масштабирование\n"
       U"  " + get_key_name(hpw::keycode::up)   + U"/"
@@ -46,11 +46,11 @@ struct Scene_subpixel_test::Impl {
   
   inline void speed_up() {
     _speed += 0.1;
-    hpw::message_mgr->move(Message{ .text=U"Скорость: " + n2s<utf32>(_speed, 1) });
+    message::add(message::Msg{ .text=U"Скорость: " + n2s<utf32>(_speed, 1) });
   }
   inline void speed_down() {
     _speed = std::max<real>(0, _speed - 0.1);
-    hpw::message_mgr->move(Message{ .text=U"Скорость: " + n2s<utf32>(_speed, 1) });
+    message::add(message::Msg{ .text=U"Скорость: " + n2s<utf32>(_speed, 1) });
   }
 
   inline static utf32 to_name(Scale s) {
@@ -65,7 +65,7 @@ struct Scene_subpixel_test::Impl {
 
   inline void next_scale() {
     _scale = scast<Scale>((scast<int>(_scale) + 1) % scast<int>(Scale::SZ));
-    hpw::message_mgr->move(Message{ .text=U"Масштабирование: " + to_name(_scale) });
+    message::add(message::Msg{ .text=U"Масштабирование: " + to_name(_scale) });
   }
 
   inline static void draw_5way_star(Image& dst, Vec center, real scale, real degree) {

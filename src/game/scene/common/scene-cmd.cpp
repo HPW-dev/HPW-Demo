@@ -4,7 +4,7 @@
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/image/image.hpp"
-#include "game/core/messages.hpp"
+#include "game/util/message.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/scenes.hpp"
@@ -93,8 +93,7 @@ struct Scene_cmd::Impl {
   inline void draw(Image& dst) const {
     insert_fast(dst, bg);
     sub_brightness(dst, 30);
-    assert(hpw::message_mgr);
-    hpw::message_mgr->draw(dst);
+    message::draw(dst);
     sub_brightness(dst, 110);
     print_input(dst);
     print_autocompletion(dst);

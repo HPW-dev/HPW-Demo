@@ -33,9 +33,9 @@ void Particle::set_lifetime(Delta_time new_lifetime, bool enable_flag) {
 
 void Particle::draw(Image& dst, const Vec offset) const {
   // чтобы мигать спрайтами при лагах
-  return_if (
+  ret_if (
     graphic::render_lag &&
-    graphic::blink_particles &&
+    graphic::config.blink_particles &&
     ((graphic::frame_count ^ this->uid) & 1)
   );
 

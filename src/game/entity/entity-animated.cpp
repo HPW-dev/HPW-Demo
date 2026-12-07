@@ -11,11 +11,11 @@ void Entity_animated::draw_haze(Image& dst, const Vec offset) const {
   // не рисовать при лагах
   const bool auto_opt =
     graphic::render_lag &&
-    (graphic::heat_distort_mode == Heat_distort_mode::autoopt);
+    (graphic::config.heat_distort_mode == Heat_distort_mode::autoopt);
   return_if(auto_opt);
 
   // если включено в настройках графики
-  const bool graphic_enable = graphic::heat_distort_mode != Heat_distort_mode::disabled;
+  const bool graphic_enable = graphic::config.heat_distort_mode != Heat_distort_mode::disabled;
   const bool pointer_valid = scast<bool>(heat_distort);
   // если объектом не запрещено
   const bool entity_flag_enabled = !_master.status.disable_heat_distort;
@@ -40,7 +40,7 @@ void Entity_animated::draw(Image& dst, const Vec offset) const {
 
     // вспышка
     const bool VALID_LIGHT_PTR = scast<bool>(light);
-    const bool LIGHT_NOT_DISABLED = graphic::light_quality != Light_quality::disabled;
+    const bool LIGHT_NOT_DISABLED = graphic::config.light_quality != Light_quality::disabled;
     const bool LIGHT_NOT_DISABLED_IN_MASTER = !_master.status.disable_light;
     if (VALID_LIGHT_PTR && LIGHT_NOT_DISABLED && LIGHT_NOT_DISABLED_IN_MASTER)
       light->draw(dst, _master.phys.get_pos() + offset);

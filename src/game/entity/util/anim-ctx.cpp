@@ -129,7 +129,7 @@ void Anim_ctx::draw(Image& dst, cr<Entity> entity, const Vec offset) const {
 
   _drawed_pos = cur_draw_pos;
   const bool use_interp =
-    graphic::enable_motion_interp &&
+    graphic::config.enable_motion_interp &&
     !graphic::render_lag &&
     !entity.status.no_motion_interp;
   if (use_interp) { // применить интерполированные координаты для рисования объекта
@@ -141,7 +141,7 @@ void Anim_ctx::draw(Image& dst, cr<Entity> entity, const Vec offset) const {
     _motion_interp_reset = true;
   }
 
-  if (graphic::motion_blur_mode != Motion_blur_mode::disabled) // рендер с блюром
+  if (graphic::config.motion_blur_mode != Motion_blur_mode::disabled) // рендер с блюром
     insert_blured(dst, *direct->sprite.lock(), _old_drawed_pos, _drawed_pos, blend_f, entity.uid);
   else // рендер без блюра
     insert(dst, *direct->sprite.lock(), _drawed_pos, blend_f, entity.uid);

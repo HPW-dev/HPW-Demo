@@ -1,7 +1,7 @@
 #include "pch.hpp"
 #include "scene-random-test.hpp"
 
-#include "game/core/messages.hpp"
+#include "game/util/message.hpp"
 #include "game/core/sprites.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
@@ -598,7 +598,7 @@ struct Scene_random_test::Impl {
   }
 
   inline void print_inputs() {
-    hpw::message_mgr->move(Message{
+    message::add(message::Msg{
       .text=U"Управление:\n  "
         + get_key_name(hpw::keycode::up) + U"/"
         + get_key_name(hpw::keycode::down) + U" - Сменить генератор рандома.\n  "
@@ -646,7 +646,7 @@ struct Scene_random_test::Impl {
     g_gen_name = utf8_to_32(name);
     _rnd_gen = std::move(make_rnd_gen(name));
 
-    hpw::message_mgr->move(Message{
+    message::add(message::Msg{
       .text=U"Генератор: " + g_gen_name, .bf=&blend_diff });
   }
 
@@ -658,7 +658,7 @@ struct Scene_random_test::Impl {
     _test_idx = idx % _tests.size();
     _cur_test = _tests.at(_test_idx).get();
 
-    hpw::message_mgr->move(Message{
+    message::add(message::Msg{
       .text=U"Тест №: " + n2s<utf32>(_test_idx+1), .bf=&blend_diff });
   }
 
@@ -678,7 +678,7 @@ struct Scene_random_test::Impl {
     _samples_idx = idx % table.size();
     _samples = table.at(_samples_idx);
 
-    hpw::message_mgr->move(Message{
+    message::add(message::Msg{
       .text=U"Выборка: " + n2s<utf32>(_samples), .bf=&blend_diff });
   }
 }; // Impl

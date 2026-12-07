@@ -2,7 +2,7 @@
 #include "cmd.hpp"
 #include "cmd-common.hpp"
 #include "cmd-util.hpp"
-#include "game/core/messages.hpp"
+#include "game/util/message.hpp"
 #include "game/core/tasks.hpp"
 #include "game/util/version.hpp"
 #include "port/port.hpp"
@@ -102,8 +102,7 @@ void Cmd_help::exec(cr<Strs> cmd_and_args) {
 }
 
 void Cmd_cls::exec(cr<Strs> cmd_and_args) {
-  iferror(!hpw::message_mgr, "hpw::message_mgr не инициализирован");
-  hpw::message_mgr->clear();
+  message::clear();
 }
 
 void print_ver(Cmd_maker& command, Cmd& console, cr<Strs> args) {
