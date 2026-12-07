@@ -11,6 +11,7 @@
 #include "game/core/fonts.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/common.hpp"
+#include "game/core/user.hpp"
 #include "game/input/keys.hpp"
 #include "game/util/locale.hpp"
 #include "game/menu/advanced-text-menu.hpp"
@@ -40,7 +41,8 @@ struct Scene_game_options::Impl {
     Menu_items menu_items {
       new_shared<Menu_text_item>(
         get_locale_str("nickname.title"),
-        []{ hpw::scene_mgr.add(new_shared<Scene_nickname>()); }
+        []{ hpw::scene_mgr.add(new_shared<Scene_nickname>()); },
+        []{ return hpw::nickname; }
       ),
       new_shared<Menu_bool_item>(
         get_locale_str("game_opts.rnd_pal.title"),
