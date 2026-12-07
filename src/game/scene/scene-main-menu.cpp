@@ -8,15 +8,15 @@
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/util/resize.hpp"
 #include "engine/graphic/effect/blur.hpp"
+#include "game/menu/item/text-item.hpp"
+#include "game/menu/item/list-item.hpp"
+#include "game/menu/text-menu.hpp"
 #include "game/util/resource-helper.hpp"
 #include "game/util/palette-helper.hpp"
 #include "game/util/palette-helper.hpp"
 #include "game/util/blur-helper.hpp"
 #include "game/util/version.hpp"
 #include "game/util/locale.hpp"
-#include "game/menu/item/text-item.hpp"
-#include "game/menu/item/list-item.hpp"
-#include "game/menu/text-menu.hpp"
 #include "game/core/sprites.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/scenes.hpp"
@@ -58,7 +58,7 @@ void Scene_main_menu::update(const Delta_time dt) {
     hpw::scene_mgr.back();
 #endif
 
-  assert(menu); menu->update(dt);
+  safe_call(menu, update, dt);
 
   // поменять фон возвращаясь из сцены
   if (hpw::scene_mgr.status().came_back) {
@@ -68,7 +68,7 @@ void Scene_main_menu::update(const Delta_time dt) {
   }
 
   update_bg_order(dt);
-  assert(_bgp); _bgp->update(dt);
+  safe_call(_bgp, update, dt);
 
   // чтобы перезагрузить локализацию строк
   if (hpw::scene_mgr.status().came_back)
@@ -123,7 +123,7 @@ void Scene_main_menu::draw_wnd(Image& dst) const noexcept {
 } // draw_wnd
 
 void Scene_main_menu::draw(Image& dst) const noexcept {
-  assert(_bgp); _bgp->draw(dst);
+  safe_call(_bgp, draw, dst);
   draw_wnd(dst);
   draw_logo(dst);
   draw_text(dst);
