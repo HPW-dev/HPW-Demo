@@ -40,7 +40,7 @@ struct Date {
 
 struct Replay::Info {
   Date date {};
-  utf32 player_name {};
+  utf32 nickname {};
   Str path {};
   Str date_str {};
   Str hud_name {};

@@ -71,7 +71,7 @@ struct Scene_replay_select::Impl {
           } ));
         },
         Menu_item_table_row::Content_getters {
-          [replay_info]->utf32 { return replay_info.player_name; },
+          [replay_info]->utf32 { return replay_info.nickname; },
           [replay_info]->utf32 { return sconv<utf32>(replay_info.date_str); },
           [replay_info]->utf32 { return difficulty_to_str(replay_info.difficulty); },
           [replay_info]->utf32 { return n2s<utf32>(replay_info.score); },

@@ -18,7 +18,7 @@ struct Scene_nickname::Impl {
   uint m_text_delete_timer {};
 
   inline Impl() {
-    hpw::text_input = hpw::player_name;
+    hpw::text_input = hpw::nickname;
     hpw::text_input_pos = hpw::text_input.size();
     hpw::text_input_mode = true;
   }
@@ -68,7 +68,8 @@ struct Scene_nickname::Impl {
 
     // подтвердить и выйти
     if (is_pressed_once(hpw::keycode::enable)) {
-      hpw::player_name = hpw::text_input;
+      hpw::nickname = hpw::text_input;
+      corrupt(hpw::nickname);
       exit();
     }
   }
@@ -95,6 +96,51 @@ struct Scene_nickname::Impl {
     hpw::text_input_mode = false;
     hpw::scene_mgr.back();
   }
+
+  static inline utf32 to_lower_u32(utf32 str) {
+    for (auto& ch : str) {
+      if (ch >= U'A' && ch <= U'Z') {
+        ch += (U'a' - U'A');
+      } elif (ch >= U'А' && ch <= U'Я') {
+        ch += (U'а' - U'А');
+      } elif (ch == U'Ё') {
+        ch = U'ё';
+      }
+    }
+    return str;
+  }
+
+  // автозаменаа определённых ников
+  inline void corrupt(utf32& nick) {
+    sconst Vector<Vector<utf32>> table {
+      {
+        U"A76", U"A77", U"A78", U"A79", U"A80", U"A81", U"A82", U"A83", U"A84", U"A85", U"RaRa I",
+        U"SMN76", U"SMN77", U"SMN78", U"SMN79", U"SMN80", U"SMN81", U"SMN82", U"SMN83", U"SMN84", U"SMN85",
+        U"Мрамор", U"Marble", U"Atari", U"Вяленый", U"аутист", U"шизофреник", U"даун конченный", U"Zver",
+      },
+      {U"Alles", U"Ales", U"Аллес", U"Allezur", U"Алес", U"Сокоёф", U"Sokolov", U"ARES", U"Аес", U"Аех"},
+      {U"Ammoday", U"Amoday", U"AMD", U"наглая чмоня"},
+      {U"Finomi", U"Minomi", U"Finomo", U"Minomo", U"Evil RaRa", U"RaRa II", U"Финоми", U"Миномо", U"рыбка Фуми"},
+      {U"KAORU", U"KAWORU", U"Коля", U"Колян", U"Белый", U"Beliy", U"Каору", U"Нагиса Каору"},
+      {U"Anitavia", U"Anitva", U"Ёж", U"Ёжик"},
+      {U"404", U"Daniil404", U"Danil404", U"Daniil", U"Даниил", U"Денчик", U"Тыкворог", U"Чоч"},
+      {U"Dansai", U"Дансай", U"Dansai the maid", U"Румяна", U"Брябус"},
+    };
+
+    cauto low_nick = to_lower_u32(nick);
+
+    // если нашли в таблице похожее имя, то ставим любое из них
+    for (crauto group : table) {
+      for (crauto candidate : group) {
+        if (to_lower_u32(candidate) == low_nick) {
+          // Выбираем случайный индекс из этой группы (подставьте свою функцию рандома)
+          const size_t idx = rndu(group.size() - 1);
+          nick = group[idx];
+          return;
+        }
+      }
+    }
+  } // corrupt
 }; // impl
 
 Scene_nickname::Scene_nickname(): impl {new_unique<Impl>()} {}

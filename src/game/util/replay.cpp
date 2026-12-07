@@ -16,12 +16,12 @@ utf32 Replay::warnings() const {log_warning << "[TODO] need impl"; return {}; }
 Str get_random_replay_name() {
   std::stringstream name;
   
-  auto player_name = utf32_to_8(hpw::player_name);
+  auto nickname = utf32_to_8(hpw::nickname);
   // укоротить имя игрока, если оно большое
-  if (player_name.size() > 50) {
-    player_name = player_name.substr(0, 50) + "...";
+  if (nickname.size() > 50) {
+    nickname = nickname.substr(0, 50) + "...";
   }
-  name << player_name;
+  name << nickname;
 
   auto t = std::time(nullptr);
   #ifdef LINUX
@@ -261,7 +261,7 @@ struct Replay::Impl {
     const uint32_t seed = get_rnd_seed();
     write_data(m_file, seed);
     // имя игрока
-    write_str(m_file, utf32_to_8(hpw::player_name));
+    write_str(m_file, utf32_to_8(hpw::nickname));
     // уровень сложности
     write_data(m_file, hpw::difficulty);
     // рекорд
@@ -328,7 +328,7 @@ struct Replay::Impl {
     cauto seed = read_data<uint32_t>(m_file);
     set_rnd_seed(seed);
     // имя игрока
-    cauto player_name = utf8_to_32(read_str(m_file));
+    cauto nickname = utf8_to_32(read_str(m_file));
     // уровень сложности
     cauto difficulty = read_data<Difficulty>(m_file);
     hpw::difficulty = difficulty;
@@ -353,7 +353,7 @@ struct Replay::Impl {
     m_info.first_level_is_tutorial = hpw::first_level_is_tutorial;
     m_info.difficulty = difficulty;
     m_info.score = score;
-    m_info.player_name = player_name;
+    m_info.nickname = nickname;
     m_info.hud_name = graphic::cur_hud;
   } // read_header
 
@@ -462,12 +462,12 @@ utf32 Replay::warnings() const { return impl->warnings(); }
 Str get_random_replay_name() {
   std::stringstream name;
   
-  auto player_name = utf32_to_8(hpw::player_name);
+  auto nickname = utf32_to_8(hpw::nickname);
   // укоротить имя игрока, если оно большое
-  if (player_name.size() > 50) {
-    player_name = player_name.substr(0, 50) + "...";
+  if (nickname.size() > 50) {
+    nickname = nickname.substr(0, 50) + "...";
   }
-  name << player_name;
+  name << nickname;
 
   auto t = std::time(nullptr);
   #ifdef LINUX
