@@ -190,17 +190,18 @@ struct Level_tutorial::Impl {
   // показать кнопки движения
   inline void draw_motion_keys() {
     bg_text = get_locale_str("tutorial.text.move_keys");
+    bg_text += U'\n';
+
     #define KEY_TEXT(key_name) { \
       const bool pressed = is_pressed(hpw::keycode::key_name); \
       cauto scope_l = pressed ? U'{' : U' '; \
       cauto scope_r = pressed ? U'}' : U' '; \
-      bg_text += U'\n' + get_locale_str("input."#key_name) + U" - "; \
+      bg_text += get_locale_str("input."#key_name) + U" "; \
       bg_text += scope_l + get_key_name(hpw::keycode::key_name) + scope_r; \
     }
-    KEY_TEXT(left)
-    KEY_TEXT(right)
-    KEY_TEXT(up)
-    KEY_TEXT(down)
+    KEY_TEXT(left) bg_text += U"   "; KEY_TEXT(right)
+    bg_text += U'\n';
+    KEY_TEXT(up)   bg_text += U"   "; KEY_TEXT(down)
     #undef KEY_TEXT
   } // draw_motion_keys
 

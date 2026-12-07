@@ -58,7 +58,7 @@ void Scene_main_menu::update(const Delta_time dt) {
     hpw::scene_mgr.back();
 #endif
 
-  safe_call(menu, update, dt);
+  assert(menu); menu->update(dt);
 
   // поменять фон возвращаясь из сцены
   if (hpw::scene_mgr.status().came_back) {
@@ -68,7 +68,7 @@ void Scene_main_menu::update(const Delta_time dt) {
   }
 
   update_bg_order(dt);
-  safe_call(_bgp, update, dt);
+  assert(_bgp); _bgp->update(dt);
 
   // чтобы перезагрузить локализацию строк
   if (hpw::scene_mgr.status().came_back)
@@ -123,7 +123,7 @@ void Scene_main_menu::draw_wnd(Image& dst) const noexcept {
 } // draw_wnd
 
 void Scene_main_menu::draw(Image& dst) const noexcept {
-  safe_call(_bgp, draw, dst);
+  assert(_bgp); _bgp->draw(dst);
   draw_wnd(dst);
   draw_logo(dst);
   draw_text(dst);
