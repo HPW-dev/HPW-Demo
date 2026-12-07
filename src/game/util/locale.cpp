@@ -13,17 +13,21 @@ cr<utf32> get_locale_str(cr<Str> key) {
     if (auto ret = hpw::store_locale->find(key); ret) {
       return ret->str;
     } elif (!hpw::ignore_locale_errors) {
-      log_error << "not found string: \"" + key + "\"";
+      log_debug << "not found string: \"" + key + "\"";
     }
   } elif (!hpw::ignore_locale_errors) {
     log_error << "store_locale is not initialized\n";
   }
 
-  if ((!hpw::ignore_locale_errors))
-    log_error << "not finded string \"" + key + "\"";
+  if (!hpw::ignore_locale_errors)
+    log_debug << "not finded string \"" + key + "\"";
 
   static utf32 last_error;
-  last_error = U"_ERR_(" + sconv<utf32>(key) + U")";
+  #ifdef DEBUG
+    last_error = U"_ERR_(" + sconv<utf32>(key) + U")";
+  #else
+    last_error.clear(); // чтоб не показывать пустые описания как ошибки
+  #endif
   return last_error;
 }
 
