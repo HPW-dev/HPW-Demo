@@ -173,7 +173,7 @@ inline void write_key_packet(Stream& file, cr<Key_packet> key_packet) {
 inline Str read_str(Stream& file) {
   uint32_t sz {0};
   file.read(ptr2ptr<char*>(&sz), sizeof(sz));
-  return_if (sz == 0, {});
+  ret_if (sz == 0, {});
 
   Vector<Str::value_type> data(sz);
   file.read(ptr2ptr<char*>(data.data()), sz * sizeof(Str::value_type));
@@ -184,7 +184,7 @@ inline Key_packet read_key_packet(Stream& file) {
   uint32_t sz {};
   file.read(ptr2ptr<char*>(&sz), sizeof(sz));
   assert(sz < 1'000);
-  return_if (sz == 0, {});
+  ret_if (sz == 0, {});
 
   Key_packet ret(sz);
   file.read(ptr2ptr<char*>(ret.data()), sz * sizeof(Key_packet::value_type));
@@ -379,8 +379,8 @@ struct Replay::Impl {
     #ifdef ECOMEM
       m_file.close();
     #else
-      return_if(m_nosave); // не сейвить в файл
-      return_if(m_file.data.empty());
+      ret_if(m_nosave); // не сейвить в файл
+      ret_if(m_file.data.empty());
 
       // чтоб два раза не вызвать close
       Scope _({}, [this]{

@@ -29,7 +29,7 @@ void Collidable::draw(Image& dst, const Vec offset) const {
 void Collidable::update(const Delta_time dt) {
   process_collision_cbs();
   process_damage();
-  return_if (kill_by_damage());
+  ret_if (kill_by_damage());
   Entity::update(dt);
 
   // когда заканчивается обработка столкновений, флаг выключается
@@ -43,15 +43,15 @@ void Collidable::process_damage() {
 }
 
 bool Collidable::kill_by_damage() {
-  return_if (get_hp() > 0, false);
-  return_if (status.ignore_damage, false);
+  ret_if (get_hp() > 0, false);
+  ret_if (status.ignore_damage, false);
   kill();
   return true;
 }
 
 bool Collidable::hitbox_test(cr<Collidable> other) const {
   // столкновение с собой не проверять
-  return_if (this == std::addressof(other), false);
+  ret_if (this == std::addressof(other), false);
 
   bool ret {};
   Hitbox a, b;
@@ -72,7 +72,7 @@ bool Collidable::hitbox_test(cr<Collidable> other) const {
         b = *other_hitbox;
     }
   }
-  return_if (killme, false);
+  ret_if (killme, false);
 
   cauto this_pos = phys.get_pos();
   cauto other_pos = other.phys.get_pos();
@@ -87,7 +87,7 @@ cp<Hitbox> Collidable::get_hitbox() const {
   // если угол не менялся, то вернуть кешированный результат
   const bool deg_is_equal = m_old_deg == deg;
   const bool anim_is_equal = m_old_anim == anim_ctx.get_anim();
-  return_if (deg_is_equal && anim_is_equal, m_old_hitbox);
+  ret_if (deg_is_equal && anim_is_equal, m_old_hitbox);
   #endif
 
   // кэшировать новый результат
@@ -107,7 +107,7 @@ void Collidable::draw_hitbox(Image& dst, const Vec offset) const {
 }
 
 void Collidable::sub_hp(hp_t incoming_dmg) {
-  return_if (status.ignore_damage);
+  ret_if (status.ignore_damage);
 
   static_assert(std::is_signed<decltype(m_hp)>()); // иначе переделай момент с выходом за 0
   // вычесть дамаг, если кончились жизни - сдохнуть
@@ -116,15 +116,15 @@ void Collidable::sub_hp(hp_t incoming_dmg) {
 
 bool Collidable::collision_possible(Collidable& other) const {
   // если объект далеко за экраном, можно его не обрабатывать
-  return_if (!bound_check_for_collisions(*this), false);
+  ret_if (!bound_check_for_collisions(*this), false);
   // с собой не врезаться
-  return_if (this == std::addressof(other), false);
+  ret_if (this == std::addressof(other), false);
   // надо быть живым
-  return_if (!status.live || !other.status.live, false);
+  ret_if (!status.live || !other.status.live, false);
   // не сталкиваться с объектом, если уже столкнулись
-  return_if (this->is_collided_with(std::addressof(other)), false);
+  ret_if (this->is_collided_with(std::addressof(other)), false);
   // проверить что по флагам можно сталкиваться
-  return_if (!cld_flag_compat(*this, other), false);
+  ret_if (!cld_flag_compat(*this, other), false);
   // всё гуд, можно проверять столкновения детальнее
   return true;
 }
@@ -140,7 +140,7 @@ void Collidable::collide_with(Collidable& other) {
 }
 
 bool Collidable::resolve_collision(Collidable& other) {
-  return_if (!collision_possible(other), false);
+  ret_if (!collision_possible(other), false);
   if (hitbox_test(other))
     collide_with(other);
   return false;
@@ -153,17 +153,17 @@ bool Collidable::is_collided_with(Collidable* other) const {
 }
 
 void Collidable::add_collision_cb(cr<Collidion_cb> cb) {
-  return_if(!cb);
+  ret_if(!cb);
   _collidion_cbs.push_back(cb);
 }
 
 void Collidable::add_collision_cb(Collidion_cb&& cb) {
-  return_if(!cb);
+  ret_if(!cb);
   _collidion_cbs.emplace_back(std::move(cb));
 }
 
 void Collidable::process_collision_cbs() {
-  return_if(_collidion_cbs.empty());
+  ret_if(_collidion_cbs.empty());
   
   for (auto other: m_collided) {
     assert(other);

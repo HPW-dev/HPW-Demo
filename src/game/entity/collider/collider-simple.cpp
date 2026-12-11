@@ -10,8 +10,8 @@ struct Collider_simple::Impl {
   using Collidables = Vector<Collidable*>;
 
   inline static void test_collide(Collidable& a, Collidable& b) {
-    return_if (!a.collision_possible(b));
-    return_if (!a.hitbox_test(b));
+    ret_if (!a.collision_possible(b));
+    ret_if (!a.hitbox_test(b));
     a.collide_with(b);
   }
 
@@ -33,7 +33,7 @@ struct Collider_simple::Impl {
   inline void operator()(cr<Entities> entities, Delta_time dt) {
     auto collidables = collidable_filter(entities);
     cauto entitys_sz = collidables.size();
-    return_if(entitys_sz <= 1); // защита от зацикливания
+    ret_if(entitys_sz <= 1); // защита от зацикливания
 
     // сделать список уникальных пар для проверки столкновений
     #pragma omp parallel for simd schedule(dynamic, 4)

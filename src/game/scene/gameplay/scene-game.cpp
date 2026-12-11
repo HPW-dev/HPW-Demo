@@ -266,7 +266,7 @@ void Scene_game::replay_init() {
 
 void Scene_game::save_named_replay() {
   assert(hpw::enable_replay);
-  return_if(!hpw::replay);
+  ret_if(!hpw::replay);
 
   try {
     // реплей сейвится при закрытии

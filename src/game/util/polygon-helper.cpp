@@ -5,7 +5,7 @@
 #include "util/vec-util.hpp"
 
 Circle cover_polygons(cr<Vector<Polygon>> polygons) {
-  return_if (polygons.empty(), {});
+  ret_if (polygons.empty(), {});
 
   // найти крайние точки
   Vec point_min(99999, 99999);

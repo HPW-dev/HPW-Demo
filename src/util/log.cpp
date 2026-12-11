@@ -46,11 +46,11 @@ void Logger::set_color(Logger_stream stream) {
 }
 
 void Logger::_print(Logger_stream stream, std::stringstream& ss) const {
-  return_if (stream == Logger_stream::null);
-  return_if (stream == Logger_stream::info && !Logger::config.use_stream_info);
-  return_if (stream == Logger_stream::warning && !Logger::config.use_stream_warning);
-  return_if (stream == Logger_stream::debug && !(Logger::config.use_stream_debug || forced_debug_log));
-  return_if (stream == Logger_stream::error && !Logger::config.use_stream_error);
+  ret_if (stream == Logger_stream::null);
+  ret_if (stream == Logger_stream::info && !Logger::config.use_stream_info);
+  ret_if (stream == Logger_stream::warning && !Logger::config.use_stream_warning);
+  ret_if (stream == Logger_stream::debug && !(Logger::config.use_stream_debug || forced_debug_log));
+  ret_if (stream == Logger_stream::error && !Logger::config.use_stream_error);
 
   std::lock_guard lock(Logger::mu);
 
@@ -95,7 +95,7 @@ void reopen_log_file(cr<Str> fname) {
     return;
   }
   
-  return_if(Logger::config.file.bad());
+  ret_if(Logger::config.file.bad());
   Logger::config.file << std::format("\n::::::::: start logging at {0:%H:%M %d.%m.%Y} :::::::::\n",
     std::chrono::system_clock::now());
   log_info << "log file opened at \"" << path << "\"";

@@ -20,7 +20,7 @@ struct Interlacer::Impl {
 
   inline void draw(Image& dst) const {
     // такой варик игнорить
-    return_if (mx == 1 && my == 1);
+    ret_if (mx == 1 && my == 1);
     // созданный буффер должен совпадать с dst
     assert(dst.X == screen.X);
     assert(dst.Y == screen.Y);

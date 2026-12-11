@@ -326,7 +326,7 @@ public:
   }
 
   void draw(Image& dst) const override {
-    return_if (_in_circle == 0);
+    ret_if (_in_circle == 0);
 
     draw_area(dst, {offx, offy});
 

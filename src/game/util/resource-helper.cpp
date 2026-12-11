@@ -169,7 +169,7 @@ void save_all_sprites(cr<Str> save_dir, const int MX, const int MY) {
 }
 
 std::size_t sizeof_all_sprites() {
-  return_if (hpw::sprites.empty(), 0);
+  ret_if (hpw::sprites.empty(), 0);
   std::size_t ret {};
   cauto sprite_list = hpw::sprites.list();
   for (crauto sprite_name: sprite_list) {
@@ -220,7 +220,7 @@ nlohmann::json json_from_res(const Str& name) {
 
 Strs get_all_res_names(const bool with_folders) {
   #ifndef DISABLE_ARCHIVE
-  return_if (hpw::archive, hpw::archive->get_all_names(with_folders));
+  ret_if (hpw::archive, hpw::archive->get_all_names(with_folders));
   #endif
 
   log_warning << "не удалось получить все имена ресурсов из архива.\n"
@@ -232,7 +232,7 @@ Strs get_all_res_names(const bool with_folders) {
   // вырезать имена папок
   if (!with_folders) {
     std::erase_if(ret, [](cr<Str> path) {
-      return_if (path.empty(), true);
+      ret_if (path.empty(), true);
       return path.back() == '/';
     });
   }

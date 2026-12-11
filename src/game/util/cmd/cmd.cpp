@@ -99,7 +99,7 @@ void Cmd::impl_exec(cr<Str> cmd_and_args) {
 }
 
 void Cmd::exec(cr<Str> cmd_and_args) {
-  return_if(cmd_and_args.empty());
+  ret_if(cmd_and_args.empty());
 
   try {
     impl_exec(cmd_and_args);
@@ -114,7 +114,7 @@ void Cmd::exec(cr<Str> cmd_and_args) {
 
 Strs Cmd::command_matches(cr<Str> cmd_and_args) {
   // если нет параметров, показать все команды и выйти
-  return_if (cmd_and_args.empty(), command_names());
+  ret_if (cmd_and_args.empty(), command_names());
 
   cauto args = split(cmd_and_args, ' ');
   cauto cmd_name = str_tolower( args.at(0) );
@@ -124,16 +124,16 @@ Strs Cmd::command_matches(cr<Str> cmd_and_args) {
 
   // если команда введена не до конца, то показать только совпадения
   auto cmd = find_command(cmd_name);
-  return_if(!cmd, ret);
+  ret_if(!cmd, ret);
 
   // узнать, есть ли у команды свои предложения к дополнению команды
   cauto cmd_matches = cmd->command_matches(args);
-  return_if(cmd_matches.empty(), ret);
+  ret_if(cmd_matches.empty(), ret);
   return cmd_matches;
 } // command_matches
 
 void Cmd::print_to_console(cr<Str> text, bool is_error) const {
-  return_if(!m_log_console);
+  ret_if(!m_log_console);
   if (is_error)
     log_error << text;
   else
@@ -141,7 +141,7 @@ void Cmd::print_to_console(cr<Str> text, bool is_error) const {
 }
 
 void Cmd::print_to_screen(cr<Str> text) const {
-  return_if(!m_log_screen);
+  ret_if(!m_log_screen);
   message::Msg msg;
   msg.text = utf8_to_32(text);
   msg.lifetime = 3.5;
@@ -157,7 +157,7 @@ Cmd::Command* Cmd::find_command(cr<Str> name) {
   cauto lower_name = str_tolower(name);
   cauto finded_cmd = std::find_if(m_commands.begin(), m_commands.end(),
     [&](cr<Unique<Command>> cmd) { return cmd->name() == lower_name; });
-  return_if (finded_cmd == m_commands.end(), nullptr);
+  ret_if (finded_cmd == m_commands.end(), nullptr);
   rauto ret = *finded_cmd;
   assert(ret);
   return ret.get();

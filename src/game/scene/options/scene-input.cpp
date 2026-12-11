@@ -34,7 +34,7 @@ void add_menu_item(Menu_items& dst, cr<Keys_info> info,
 cr<Str> locale_name, hpw::keycode keycode) {
   // найти по коду hpw клавиши инфу о реальной клавиши из GLFW
   auto item = info.find(keycode);
-  return_if (!item);
+  ret_if (!item);
   
   rauto hpw_key = item->hpw_key;
   // создать пункт меню с именем клавиши

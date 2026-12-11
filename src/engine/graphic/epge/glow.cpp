@@ -53,7 +53,7 @@ struct Glow::Impl {
   }
 
   inline void regen_glowmap() const {
-    return_if (_glowmap_sz == _size);
+    ret_if (_glowmap_sz == _size);
 
     _glowmap_sz = _size;
     _glowmap_sum = 0;

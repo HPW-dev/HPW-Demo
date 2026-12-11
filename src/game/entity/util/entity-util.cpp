@@ -206,7 +206,7 @@ real deg_to_target(const Vec self, const Vec target)
 
 // простая версия поиска упреждающей точки
 static Vec rough_predict(cr<Phys> self, cr<Phys> target) {
-  return_if (self.get_speed() <= 0, target.get_pos());
+  ret_if (self.get_speed() <= 0, target.get_pos());
   // определить растояние до цели
   cauto dist = distance(target.get_pos(), self.get_pos());
   // узнать за сколько времени мы окажемся у цели
@@ -267,7 +267,7 @@ void Timed_kill_if_master_death::operator()
       entity.kill();
   }
 
-  return_if(entity.get_master() && entity.get_master()->status.live);
+  ret_if(entity.get_master() && entity.get_master()->status.live);
   m_master_death = true;
 }
 
@@ -379,9 +379,9 @@ void Sound_attached::operator()(Entity& ent, const Delta_time dt) {
 }
 
 std::optional<Rect> get_player_rect() {
-  return_if(!hpw::entity_mgr, {});
+  ret_if(!hpw::entity_mgr, {});
   cauto player = hpw::entity_mgr->get_player();
-  return_if(!player, {});
+  ret_if(!player, {});
 
   cauto player_pos = player->phys.get_pos();
   return Rect(player_pos - Vec(15, 2), Vec(31, 17));

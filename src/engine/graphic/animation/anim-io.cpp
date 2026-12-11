@@ -15,8 +15,8 @@
 
 inline void save_hitbox(cp<Anim> anim, nlohmann::json& root) {
   auto hitbox_source = anim->get_hitbox_source();
-  return_if (!hitbox_source);
-  return_if (!scast<bool>(*hitbox_source));
+  ret_if (!hitbox_source);
+  ret_if (!scast<bool>(*hitbox_source));
 
   rauto hitbox_node = make_node(root, "hitbox");
 
@@ -44,7 +44,7 @@ inline void save_hitbox(cp<Anim> anim, nlohmann::json& root) {
 } // save_hitbox
 
 inline void load_hitbox(Anim& anim, cr<nlohmann::json> hitbox_node) {
-  return_if(hitbox_node.empty());
+  ret_if(hitbox_node.empty());
   assert(hpw::entity_mgr);
   auto hitbox_source = hpw::entity_mgr->get_hitbox_pool().new_object<Hitbox>();
 
@@ -152,7 +152,7 @@ void save_anims(nlohmann::json& dst, cr<Str> save_path) {
 
   // нода с анимациями
   auto anims = anim_mgr::get_anims();
-  return_if (anims.empty());
+  ret_if (anims.empty());
   rauto animations_node = make_node(dst, "animations");
   for (crauto anim: anims) {
     cont_if(!anim);

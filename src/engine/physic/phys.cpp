@@ -15,7 +15,7 @@ void Phys::set_invert_rotation( cr<decltype(m_invert_rotation)> val) { m_invert_
 
 Vec Phys::get_direction() const {
   cauto velocity = get_vel();
-  return_if (m_old_vel == velocity, m_cached_dir);
+  ret_if (m_old_vel == velocity, m_cached_dir);
   m_cached_dir = normalize_stable(velocity);
   m_old_vel = velocity;
   return m_cached_dir;

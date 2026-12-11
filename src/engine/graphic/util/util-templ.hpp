@@ -72,8 +72,8 @@ void insert_fast(Image& dst, cr<Image> src, int optional={});
 
 template <blend_pf bf, typename T>
 void draw_rect(Image& dst, cr<Rect_base<T>> rect, const Pal8 col) noexcept {
-  return_if( !dst);
-  return_if(rect.size.x <= 2 || rect.size.y <= 2);
+  ret_if( !dst);
+  ret_if(rect.size.x <= 2 || rect.size.y <= 2);
   const int rect_pos_x = std::round(rect.pos.x);
   const int rect_pos_y = std::round(rect.pos.y);
   const int rect_sz_x = std::round(rect.size.x);
@@ -95,8 +95,8 @@ void draw_rect(Image& dst, cr<Rect_base<T>> rect, const Pal8 col) noexcept {
 template <blend_pf bf, typename T>
 void draw_rect_filled(Image& dst, cr<Rect_base<T>> rect, const Pal8 col, const int optional) {
   // проверить валидность
-  return_if( !dst);
-  return_if (rect.size.x < 1 || rect.size.y < 1);
+  ret_if( !dst);
+  ret_if (rect.size.x < 1 || rect.size.y < 1);
 
   // определить границы прямоугольника
   int rect_sx = std::floor(rect.pos.x);
@@ -113,8 +113,8 @@ void draw_rect_filled(Image& dst, cr<Rect_base<T>> rect, const Pal8 col, const i
   cauto RECT_SZ_Y = rect_ey - rect_sy;
 
   // не рисовать, если есть проблемы с размером
-  return_if(RECT_SZ_X <= 0);
-  return_if(RECT_SZ_Y <= 0);
+  ret_if(RECT_SZ_X <= 0);
+  ret_if(RECT_SZ_Y <= 0);
 
   auto* dst_ptr = &dst[rect_sx, rect_sy];
   const std::size_t DST_PITCH = dst.X - RECT_SZ_X;
@@ -132,7 +132,7 @@ void draw_rect_filled(Image& dst, cr<Rect_base<T>> rect, const Pal8 col, const i
 template <blend_pf bf>
 void draw_circle_filled(Image& dst, const Vec pos,
 int radius, const Pal8 col) {
-  return_if( !dst);
+  ret_if( !dst);
   int x = radius;
   int y = 0;
   int xChange = 1 - (radius << 1);
@@ -160,11 +160,11 @@ int radius, const Pal8 col) {
 
 template <blend_pf bf>
 void insert(Image& dst, cr<Image> src, Vec pos, int optional) noexcept {
-  return_if( !src || !dst);
+  ret_if( !src || !dst);
   
   pos = floor(pos);
   auto bound = get_insertion_bound(dst, pos, src);
-  return_if (bound.size.x == 0 || bound.size.y == 0);
+  ret_if (bound.size.x == 0 || bound.size.y == 0);
 
   auto sy = scast<int>(bound.pos.y);
   auto sx = scast<int>(bound.pos.x);
@@ -205,7 +205,7 @@ void insert(Image& dst, cr<Image> src, Vec pos, int optional) noexcept {
 template<blend_pf bf>
 void insert_blink(Image& dst, cr<Image> src, Vec pos,
 int timer, int optional) {
-  return_if( !src || !dst);
+  ret_if( !src || !dst);
 
   constexpr int dots2x2[2][2] = {
     {0, 1},
@@ -213,7 +213,7 @@ int timer, int optional) {
   
   pos = floor(pos);
   auto bound = get_insertion_bound(dst, pos, src);
-  return_if (bound.size.x == 0 || bound.size.y == 0);
+  ret_if (bound.size.x == 0 || bound.size.y == 0);
 
   auto sy = scast<int>(bound.pos.y);
   auto sx = scast<int>(bound.pos.x);
@@ -257,11 +257,11 @@ int timer, int optional) {
 template<blend_pf bf>
 void insert_interlace(Image& dst, cr<Image> src, Vec pos,
 int timer, int optional) {
-  return_if( !src || !dst);
+  ret_if( !src || !dst);
   
   pos = floor(pos);
   auto bound = get_insertion_bound(dst, pos, src);
-  return_if (bound.size.x == 0 || bound.size.y == 0);
+  ret_if (bound.size.x == 0 || bound.size.y == 0);
 
   auto sy = scast<int>(bound.pos.y);
   auto sx = scast<int>(bound.pos.x);
@@ -307,16 +307,16 @@ int timer, int optional) {
 
 template<blend_pf bf>
 void draw_line(Image& dst, Vec _p1, const Vec _p2, Pal8 color) {
-  return_if( !dst);
+  ret_if( !dst);
 
   Veci p1(round(_p1));
   Veci p2(round(_p2));
   
   // выход, если линия за пределами видимости
-  return_if(p1.x < 0 && p2.x < 0);
-  return_if(p1.x >= dst.X && p2.x >= dst.X);
-  return_if(p1.y < 0 && p2.y < 0);
-  return_if(p1.y >= dst.Y && p2.y >= dst.Y);
+  ret_if(p1.x < 0 && p2.x < 0);
+  ret_if(p1.x >= dst.X && p2.x >= dst.X);
+  ret_if(p1.y < 0 && p2.y < 0);
+  ret_if(p1.y >= dst.Y && p2.y >= dst.Y);
   
   // EFLA Variation E (Addition Fixed Point PreCalc)
   bool yLonger = false;
@@ -366,13 +366,13 @@ void draw_line(Image& dst, Vec _p1, const Vec _p2, Pal8 color) {
 
 template <blend_pf bf>
 void insert(Image& dst, cr<Sprite> src, Vec pos, int optional) noexcept {
-  return_if( !src || !dst);
+  ret_if( !src || !dst);
   rauto src_image {src.image()};
   rauto src_mask {src.mask()};
   
   pos = floor(pos);
   auto bound = get_insertion_bound(dst, pos, src_image);
-  return_if (bound.size.x == 0 || bound.size.y == 0);
+  ret_if (bound.size.x == 0 || bound.size.y == 0);
 
   auto sy = scast<int>(bound.pos.y);
   auto sx = scast<int>(bound.pos.x);
@@ -447,7 +447,7 @@ void draw_circle(Image& dst, const Vec _pos, int radius, const Pal8 col) {
 template <blend_pf bf>
 void draw_cross(Image& dst, const Vec pos, const Pal8 col,
 uint size) {
-  return_if(size == 0);
+  ret_if(size == 0);
   assert(dst);
   for (int x = pos.x - scast<int>(size); x < pos.x; ++x)
     dst.set<bf>(x, pos.y, col);
@@ -463,7 +463,7 @@ uint size) {
 template <blend_pf bf>
 void draw_cross_diagonal(Image& dst, const Vec pos, const Pal8 col,
 uint size) {
-  return_if(size == 0);
+  ret_if(size == 0);
   assert(dst);
   error("draw_cross_diagonal: need impl");
 }

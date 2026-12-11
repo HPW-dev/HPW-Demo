@@ -33,7 +33,7 @@ cr<utf32> get_locale_str(cr<Str> key) {
 }
 
 std::optional<utf32> get_locale_str_with_check(cr<Str> key) {
-  return_if (!hpw::store_locale, {});
+  ret_if (!hpw::store_locale, {});
   
   if (auto ret = hpw::store_locale->find(key); ret)
     return ret->str;

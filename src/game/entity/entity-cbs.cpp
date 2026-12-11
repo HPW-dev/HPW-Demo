@@ -3,12 +3,12 @@
 
 #define MAKE_CB_IMPL(FNAME, TYPE, VAR) \
   void Entity_cbs::FNAME(cr<TYPE> callback) { \
-    return_if(!callback); \
+    ret_if(!callback); \
     VAR.push_back(callback); \
   } \
   \
   void Entity_cbs::FNAME(TYPE&& callback) { \
-    return_if(!callback); \
+    ret_if(!callback); \
     VAR.emplace_back(std::move(callback)); \
   }
 MAKE_CB_IMPL(add_kill_cb, Kill_cb, _kill_cbs)

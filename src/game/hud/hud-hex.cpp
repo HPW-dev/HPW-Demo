@@ -33,7 +33,7 @@ struct Hud_hex::Impl {
 
   inline void draw(Image& dst) const {
     cauto player = hpw::entity_mgr->get_player();
-    return_if (!player);
+    ret_if (!player);
     draw_hex(dst, *player);
 
     if (graphic::draw_hitboxes)
@@ -60,9 +60,9 @@ struct Hud_hex::Impl {
   }
 
   inline void resolve_collisions() {
-    return_if (hpw::difficulty == Difficulty::easy);
+    ret_if (hpw::difficulty == Difficulty::easy);
     cauto player = hpw::entity_mgr->get_player();
-    return_if (!player);
+    ret_if (!player);
     // хитбокс игрока
     auto player_pos = player->phys.get_pos();
     _player_rect = Rect(player_pos - Vec(15, 2), Vec(31, 17));

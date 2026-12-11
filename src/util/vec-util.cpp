@@ -5,7 +5,7 @@ real length(const Vec src) {
 }
 
 Vec normalize_stable(const Vec src) { 
-  return_if (src.is_zero(), {});
+  ret_if (src.is_zero(), {});
 
   cauto len = length(src);
   assert(len != 0);

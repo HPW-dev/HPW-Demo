@@ -20,7 +20,7 @@ struct Sticking {
   const uint updates_for_fast = 60, const uint fast_delay = 17) {
     assert(updates_for_fast > 0);
     assert(fast_delay > 0);
-    return_if (keycode == hpw::keycode::error, false);
+    ret_if (keycode == hpw::keycode::error, false);
 
     // если ничё не жмём, выход
     if (!hpw::any_key_pressed) {
@@ -85,7 +85,7 @@ struct Menu::Impl {
 
   // перейти к следующему элементу
   inline void next_item() {
-    return_if(_items.empty());
+    ret_if(_items.empty());
     if (_items.empty())
       log_warning << "Menu.next_item: _items is empty";
     
@@ -96,7 +96,7 @@ struct Menu::Impl {
 
   // перейти к предыдущему элементу
   inline void prev_item() {
-    return_if(_items.empty());
+    ret_if(_items.empty());
     if (_items.empty())
       log_debug << "Menu.prev_item: _items is empty";
     if (_cur_item == 0) {
@@ -109,7 +109,7 @@ struct Menu::Impl {
   inline bool holded() const { return _key_holded; }
 
   inline void update(const Delta_time dt) {
-    return_if(_items.empty());
+    ret_if(_items.empty());
     _moved = false;
 
     for (crauto item: _items) {

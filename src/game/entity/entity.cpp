@@ -68,7 +68,7 @@ const Vec Entity::cur_pos() const { return phys.get_pos(); }
 
 
 const Vec Entity::old_pos() const {
-  return_if (_old_pos.has_value(), _old_pos.value());
+  ret_if (_old_pos.has_value(), _old_pos.value());
   _old_pos = cur_pos();
   return _old_pos.value();
 }

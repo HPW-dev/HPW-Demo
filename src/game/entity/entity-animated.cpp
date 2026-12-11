@@ -12,7 +12,7 @@ void Entity_animated::draw_haze(Image& dst, const Vec offset) const {
   const bool auto_opt =
     graphic::render_lag &&
     (graphic::config.heat_distort_mode == Heat_distort_mode::autoopt);
-  return_if(auto_opt);
+  ret_if(auto_opt);
 
   // если включено в настройках графики
   const bool graphic_enable = graphic::config.heat_distort_mode != Heat_distort_mode::disabled;

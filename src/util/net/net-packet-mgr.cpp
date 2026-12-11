@@ -204,7 +204,7 @@ struct Packet_mgr::Impl {
   }
 
   inline void _start_waiting_packets(bool udp_mode) {
-    return_if(!udp_mode && !_status.connected);
+    ret_if(!udp_mode && !_status.connected);
     iferror(!_status.active, "not initialized");
 
     // размер пакета изначально больше чем принимаемые данные
@@ -212,7 +212,7 @@ struct Packet_mgr::Impl {
     _input_packet.bytes.resize(udp_mode ? net::MAX_UDP_PACKET : net::MAX_TCP_PACKET);
     
     auto handler = [this, mode=udp_mode](cr<std::error_code> err, std::size_t bytes)->void {
-      return_if(!_status.active);
+      ret_if(!_status.active);
 
       if (err) {
         log_warning << Str("system error: ") + err.message() + " - " + err.category().name();

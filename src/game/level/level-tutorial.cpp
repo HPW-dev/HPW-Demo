@@ -152,7 +152,7 @@ struct Level_tutorial::Impl {
   }
 
   inline void draw_bg_text(Image& dst) const {
-    return_if(bg_text.empty());
+    ret_if(bg_text.empty());
     // текст в центре
     cauto center = get_screen_center();
     cauto text_sz = graphic::font->text_size(bg_text);

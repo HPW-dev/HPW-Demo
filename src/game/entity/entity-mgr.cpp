@@ -63,7 +63,7 @@ struct Entity_mgr::Impl {
     { m_collision_resolver = new_collider; }
 
   inline void draw(Image& dst, const Vec offset) const {
-    return_if(!m_visible);
+    ret_if(!m_visible);
     // нарисовать нижний слой
     for (crauto entity: m_entities)
       if (entity->status.live && !entity->status.layer_up)
@@ -181,7 +181,7 @@ struct Entity_mgr::Impl {
   } // update_kills
 
   inline void debug_draw(Image& dst) const {
-    return_if (!m_collision_resolver);
+    ret_if (!m_collision_resolver);
     m_collision_resolver->debug_draw(dst, graphic::camera->get_offset());
   }
 
@@ -281,8 +281,8 @@ struct Entity_mgr::Impl {
   }
 
   inline void add_scatter(cr<Scatter> scatter) {
-    return_if(scatter.power <= 0);
-    return_if(scatter.range <= 0);
+    ret_if(scatter.power <= 0);
+    ret_if(scatter.range <= 0);
     m_scatters.emplace_back(scatter);
   }
 
@@ -363,8 +363,8 @@ struct Entity_mgr::Impl {
   Entity* get_entity(const Uid uid) const {
     auto it = std::find_if(m_entities.begin(), m_entities.end(),
       [uid](cr<decltype(m_entities)::value_type> ent) {
-        return_if(!ent, false);
-        return_if(!ent->status.live, false);
+        ret_if(!ent, false);
+        ret_if(!ent->status.live, false);
         return ent->uid == uid;
       }
     );

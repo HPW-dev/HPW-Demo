@@ -29,8 +29,8 @@ void Enemy_snake_head::process_kill() {
   Proto_enemy::process_kill();
   /* узнать что начало хвоста ещё живо и вырезать из него
   инфу о мастере, чтобы запустить цепочку смерти */
-  return_if (!m_info.tail_entity);
-  return_if (m_info.tail_entity->uid != m_info.tail_entity_uid);
+  ret_if (!m_info.tail_entity);
+  ret_if (m_info.tail_entity->uid != m_info.tail_entity_uid);
   m_info.tail_entity->set_master({});
 }
 
@@ -39,9 +39,9 @@ void Enemy_snake_tail::update(const Delta_time dt) {
 
   // хвост следует за создателем
   cauto master = get_master();
-  return_if(!master);
-  return_if(!master->status.live);
-  return_if(!status.ignore_scatter);
+  ret_if(!master);
+  ret_if(!master->status.live);
+  ret_if(!status.ignore_scatter);
 
   // стоит ли хвост в пределах головы
   if (distance(this->phys.get_pos(), master->phys.get_pos())
@@ -117,7 +117,7 @@ Entity* Enemy_snake_head::Loader::operator()
     // разлетается ли змейка при смерти
     if (ret->m_info.enable_scatter_if_head_death) {
       last_tail->add_update_cb([ret](Entity& it, const Delta_time dt) {
-        return_if (ret && ret->status.live);
+        ret_if (ret && ret->status.live);
         it.status.ignore_scatter = false;
       }); 
     }

@@ -370,8 +370,8 @@ real to_hue(cr<Rgbr> src) {
   cauto delta = max - min;
 
   // undefined, maybe nan?
-  return_if (delta < 0.00001f, 0);
-  return_if(max == 0, 0);
+  ret_if (delta < 0.00001f, 0);
+  ret_if(max == 0, 0);
 
   real hue {};
   if(r >= max) // > is bogus, just keeps compilor happy

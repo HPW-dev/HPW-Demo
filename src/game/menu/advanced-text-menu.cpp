@@ -103,7 +103,7 @@ struct Advanced_text_menu::Impl {
   }
 
   inline void draw_decription(Image& dst) const {
-    return_if(_config.without_desc);
+    ret_if(_config.without_desc);
     auto item = m_base->get_cur_item();
     assert(item);
     text_bordered(dst, item->get_description(), graphic::font.get(), m_desc_rect, {9, 11});
@@ -114,7 +114,7 @@ struct Advanced_text_menu::Impl {
     cauto item_h = (graphic::font->h() + 2);
     const real items_h = item_h * m_base->get_items().size();
     const real menu_h = m_items_rect.size.y;
-    return_if (items_h <= menu_h, 0);
+    ret_if (items_h <= menu_h, 0);
 
     const real pos_h = item_h * m_base->get_cur_item_id();
     // двигать камеру, когда курсор ниже середины меню

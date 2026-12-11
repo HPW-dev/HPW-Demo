@@ -44,7 +44,7 @@ void Cmd_level::exec(cr<Strs> cmd_and_args) {
 }
 
 Strs Cmd_level::command_matches(cr<Strs> cmd_and_args) {
-  return_if(cmd_and_args.size() > 2, Strs{});
+  ret_if(cmd_and_args.size() > 2, Strs{});
 
   Strs ret;
   cauto cmd_name = cmd_and_args.at(0);

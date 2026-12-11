@@ -44,7 +44,7 @@ Str get_pc_name() {
   constexpr ::DWORD NAME_SZ = MAX_COMPUTERNAME_LENGTH + 1;
   char ret[NAME_SZ];
   ::DWORD sz = NAME_SZ;
-  return_if (::GetComputerNameA(ret, &sz), Str(ret));
+  ret_if (::GetComputerNameA(ret, &sz), Str(ret));
 #else
   char hostname[1024];
   ::gethostname(hostname, 1024);

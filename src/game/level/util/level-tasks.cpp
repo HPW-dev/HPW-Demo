@@ -2,7 +2,7 @@
 #include "level-tasks.hpp"
 
 void execute_tasks(Level_tasks& tasks, cr<Level_task_complete_cbs> complete_cbs, Delta_time dt) {
-  return_if(tasks.empty());
+  ret_if(tasks.empty());
 
   // выполнить задачу, если true, то её можно выкинуть из списка
   if (bool complete = tasks.front()(dt); complete) {

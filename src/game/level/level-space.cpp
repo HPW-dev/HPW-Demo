@@ -343,7 +343,7 @@ struct Level_space::Impl {
   }
 
   inline void draw_bg_layer(Image& dst) const {
-    return_if (!enable_bg_layer);
+    ret_if (!enable_bg_layer);
     // фон постепенно появляется из тени
     if (bg_brightness_sub > 0)
       m_bg.draw(dst, bg_brightness_sub * 255.0);
@@ -352,12 +352,12 @@ struct Level_space::Impl {
   }
 
   inline void draw_galaxy_1_layer(Image& dst) const {
-    return_if (!enable_galaxy_1_layer);
+    ret_if (!enable_galaxy_1_layer);
     m_galaxy_1.draw(dst);
   }
 
   inline void draw_galaxy_2_layer(Image& dst) const {
-    return_if (!enable_galaxy_2_layer);
+    ret_if (!enable_galaxy_2_layer);
     // если фон выходит из тени, то рисовать его на отдельную картинку и её вставлять
     if (galaxy_2_brightness_sub > 0) {
       m_galaxy_2.draw(dst, galaxy_2_brightness_sub * 255.0);
@@ -367,7 +367,7 @@ struct Level_space::Impl {
   } // draw_galaxy_2_layer
 
   inline void draw_galaxy_3_layer(Image& dst) const {
-    return_if (!enable_galaxy_3_layer);
+    ret_if (!enable_galaxy_3_layer);
     m_galaxy_3.draw(dst);
   }
 
@@ -399,7 +399,7 @@ struct Level_space::Impl {
   }
 
   inline void update_galaxy_1_layer(const Vec vel, Delta_time dt) {
-    return_if ( !enable_galaxy_1_layer);
+    ret_if ( !enable_galaxy_1_layer);
     m_galaxy_1.update(Vec(vel.x * layer_speed_scale, layer_h_speed), dt);
   }
 
@@ -414,7 +414,7 @@ struct Level_space::Impl {
   }
 
   inline void update_galaxy_3_layer(const Vec vel, Delta_time dt) {
-    return_if ( !enable_galaxy_3_layer);
+    ret_if ( !enable_galaxy_3_layer);
     m_galaxy_3.update(Vec(vel.x * layer_speed_scale, layer_h_speed), dt);
   }
 }; // Impl

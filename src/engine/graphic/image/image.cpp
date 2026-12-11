@@ -7,7 +7,7 @@ template <class PIX_FMT> IMGTMPL::Image_templ(IMGTMPL&& other) noexcept { *this 
 
 template <class PIX_FMT>
 IMGTMPL& IMGTMPL::operator = (IMGTMPL&& other) noexcept {
-  return_if (this == std::addressof(other), *this);
+  ret_if (this == std::addressof(other), *this);
   pix = std::move(other.pix);
   ccast<int&>(X) = other.X;
   ccast<int&>(Y) = other.Y;
@@ -18,7 +18,7 @@ IMGTMPL& IMGTMPL::operator = (IMGTMPL&& other) noexcept {
 
 template <class PIX_FMT>
 IMGTMPL& IMGTMPL::operator = (cr<IMGTMPL> other) noexcept {
-  return_if (this == std::addressof(other), *this);
+  ret_if (this == std::addressof(other), *this);
   pix = other.pix;
   ccast<int&>(X) = other.X;
   ccast<int&>(Y) = other.Y;
@@ -70,14 +70,14 @@ void IMGTMPL::fill(const PIX_FMT col) noexcept {
 
 template <class PIX_FMT>
 void IMGTMPL::init(cr<IMGTMPL> img) noexcept {
-  return_if (this == std::addressof(img));
+  ret_if (this == std::addressof(img));
   init(img.X, img.Y);
   pix = img.pix;
 }
 
 template <class PIX_FMT>
 void IMGTMPL::init(IMGTMPL&& img) noexcept {
-  return_if (this == std::addressof(img));
+  ret_if (this == std::addressof(img));
   pix = std::move(img.pix);
   ccast<int&>(X) = img.X;
   ccast<int&>(Y) = img.Y;

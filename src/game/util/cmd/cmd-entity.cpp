@@ -13,7 +13,7 @@ Uid g_last_uid {}; // последний соспавненный объект
 }
 
 inline Uid get_uid(cr<Str> str) {
-  return_if (str_tolower(str) == "u", ::g_last_uid);
+  ret_if (str_tolower(str) == "u", ::g_last_uid);
   return s2n<Uid>(str);
 }
 
@@ -47,7 +47,7 @@ Strs get_entity_names() {
 
 // предложить имена всего что можно соспавнить
 Strs spawn_matches(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  return_if(args.size() > 2, Strs{});
+  ret_if(args.size() > 2, Strs{});
   Strs ret;
   cauto cmd_name = ctx.name();
   cauto entity_names = get_entity_names();
@@ -100,7 +100,7 @@ Strs get_lived_str_uid() {
 
 // предложить uid'ы всего того, что можно убить
 Strs kill_matches(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  return_if(args.size() > 2, Strs{});
+  ret_if(args.size() > 2, Strs{});
   Strs ret;
   cauto cmd_name = ctx.name();
   cauto str_uids = get_lived_str_uid();
@@ -361,7 +361,7 @@ void set_flag(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 Strs set_flag_matches(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  return_if(args.size() < 2, Strs{});
+  ret_if(args.size() < 2, Strs{});
   cauto cmd_name = ctx.name();
   cauto uid = args.at(1);
   Strs ret;

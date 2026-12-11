@@ -22,8 +22,8 @@ struct Collider_grid::Impl {
   }
 
   inline static void test_collide(Collidable& a, Collidable& b) {
-    return_if (!a.collision_possible(b));
-    return_if (!a.hitbox_test(b));
+    ret_if (!a.collision_possible(b));
+    ret_if (!a.hitbox_test(b));
     a.collide_with(b);
   }
 
@@ -57,7 +57,7 @@ struct Collider_grid::Impl {
   // подготовить сетку
   inline void config_grid(cr<Collidables> entities) {
     clear_grid();
-    return_if(entities.size() < 2);
+    ret_if(entities.size() < 2);
 
     // найти крайние точки слева сверху и справа снизу
     Vec lu { 1'000'000,  1'000'000};
@@ -101,8 +101,8 @@ struct Collider_grid::Impl {
 
   // найти столкновения в сетке
   inline void process_collisions() {
-    return_if (m_grid_mx == 0);
-    return_if (m_grid_my == 0);
+    ret_if (m_grid_mx == 0);
+    ret_if (m_grid_my == 0);
 
     #pragma omp parallel for schedule(dynamic)
     for (crauto sector: m_grid) {
@@ -122,10 +122,10 @@ struct Collider_grid::Impl {
   }
 
   inline Sector* get_sector_by_idx(int x, int y) {
-    return_if (x < 0, nullptr);
-    return_if (x >= m_grid_mx, nullptr);
-    return_if (y < 0, nullptr);
-    return_if (y >= m_grid_my, nullptr);
+    ret_if (x < 0, nullptr);
+    ret_if (x >= m_grid_mx, nullptr);
+    ret_if (y < 0, nullptr);
+    ret_if (y >= m_grid_my, nullptr);
     return &m_grid[y * m_grid_mx + x];
   }
 
@@ -134,8 +134,8 @@ struct Collider_grid::Impl {
   }
 
   inline void debug_draw(Image& dst, const Vec camera_offset) {
-    return_if (m_grid_mx == 0);
-    return_if (m_grid_my == 0);
+    ret_if (m_grid_mx == 0);
+    ret_if (m_grid_my == 0);
     // нарисовать сетку
     int offset_x = std::floor(m_grid_offset.x + camera_offset.x);
     int offset_y = std::floor(m_grid_offset.y + camera_offset.y);

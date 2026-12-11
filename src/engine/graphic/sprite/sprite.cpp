@@ -22,7 +22,7 @@ Sprite& Sprite::operator = (Sprite&& other) {
 }
 
 void Sprite::init(cr<Sprite> other) {
-  return_if (this == std::addressof(other));
+  ret_if (this == std::addressof(other));
   if(!other) {
     *this = {};
     return;
@@ -37,8 +37,8 @@ void Sprite::init(int new_x, int new_y) {
 }
 
 Sprite::operator bool() const {
-  return_if(!_image, false);
-  return_if(!_mask, false);
+  ret_if(!_image, false);
+  ret_if(!_mask, false);
   return true;
 }
 

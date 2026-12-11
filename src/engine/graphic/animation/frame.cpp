@@ -21,7 +21,7 @@ void Frame::clear_directions() {
 
 void Frame::reinit_directions_by_source() {
   clear_directions();
-  return_if (source_ctx.max_directions == 0);
+  ret_if (source_ctx.max_directions == 0);
   if (source_ctx.direct_0.sprite.expired()) {
     log_warning << "ctx sprite is empty";
     return;
@@ -107,7 +107,7 @@ void Frame::init_quarters() {
 cp<Direct> Frame::get_direct(real degree) const {
   accept_degree_offset(degree);
   iferror (degree < 0 || degree > 360.0, "degree not clamped");
-  return_if (directions.empty(), nullptr);
+  ret_if (directions.empty(), nullptr);
   
   // перекрутка, чтобы было удобно выбирать индекс по углу
   degree += degree_frag * real(0.5); // отсчёт с половинки деления

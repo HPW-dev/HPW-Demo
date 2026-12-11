@@ -11,7 +11,7 @@ bool cache_spheres_once {true};
 
 void cache_light_spheres() {
   // вызывать это только 1 раз
-  return_if (!cache_spheres_once);
+  ret_if (!cache_spheres_once);
   cache_spheres_once = false;
 
   constexpr int count = Light::MAX_LIGHT_RADIUS / cache_spheres_steps;
@@ -43,7 +43,7 @@ void cache_light_spheres() {
 
 void draw_cached_sphere(Image& dst, const real R, const Vec pos, blend_pf bf) {
   assert(dst);
-  return_if(R <= 0);
+  ret_if(R <= 0);
   // TODO оптимизация выхода за dst
 
   // сгенерить пререндеры, если их нету
@@ -60,7 +60,7 @@ void draw_cached_sphere(Image& dst, const real R, const Vec pos, blend_pf bf) {
 void Light::reset() { cur_duration = max_duration; }
 
 bool Light::update(const Delta_time dt) {
-  return_if(dt <= 0, cur_duration > 0);
+  ret_if(dt <= 0, cur_duration > 0);
   cur_duration -= dt;
 
   // перезапуск, если бесконечная вспышка
@@ -74,10 +74,10 @@ void Light::draw(Image& dst, const Vec pos) const {
   assert(dst);
   
   // выйти, если таймер вспышки кончился и она не бесконечная
-  return_if (cur_duration <= 0 && !flags.repeat);
+  ret_if (cur_duration <= 0 && !flags.repeat);
 
   cauto tmp_radius = get_new_radius();
-  return_if (tmp_radius <= 0);
+  ret_if (tmp_radius <= 0);
 
   if (graphic::config.light_quality != Light_quality::low) {
     // когда вспышка слишком больгого размера, сверкает весь экран
@@ -98,7 +98,7 @@ void Light::set_duration(real new_duration) {
 }
 
 void Light::draw_light_sphere(Image& dst, const Vec pos, real tmp_radius) const {
-  return_if(tmp_radius <= 0);
+  ret_if(tmp_radius <= 0);
   static_assert(LIGHT_AMPLIFY > 0);
   tmp_radius *= LIGHT_AMPLIFY;
 
@@ -125,14 +125,14 @@ void Light::draw_light_sphere(Image& dst, const Vec pos, real tmp_radius) const 
   
   // medium:
   // мигать при лагах
-  return_if (graphic::render_lag && ((graphic::frame_count & 1) == 0));
+  ret_if (graphic::render_lag && ((graphic::frame_count & 1) == 0));
   draw_cached_sphere(dst, tmp_radius, pos, bf);
 } // draw_light_sphere
 
 void Light::draw_fullscreen_blink(Image& dst) const {
   if (graphic::config.light_quality == Light_quality::medium) {
     // мигать при лагах
-    return_if (graphic::render_lag && ((graphic::frame_count & 1) == 0) );
+    ret_if (graphic::render_lag && ((graphic::frame_count & 1) == 0) );
     dst.fill(Pal8::white);
     return;
   }
@@ -143,9 +143,9 @@ void Light::draw_fullscreen_blink(Image& dst) const {
 }
 
 void Light::draw_light_star(Image& dst, const Vec pos, const real tmp_radius) const {
-  return_if(cur_duration <= 0 && !flags.repeat);
+  ret_if(cur_duration <= 0 && !flags.repeat);
   // на низких настройках можно мигать при тормозах
-  return_if (
+  ret_if (
     graphic::config.light_quality == Light_quality::low &&
     graphic::render_lag &&
     ((graphic::frame_count & 1) == 0)
@@ -154,7 +154,7 @@ void Light::draw_light_star(Image& dst, const Vec pos, const real tmp_radius) co
   cauto ratio = effect_ratio();
   auto range = tmp_radius * 1.5 * LIGHT_AMPLIFY;
   cauto ceiled_range = std::ceil(range);
-  return_if (ceiled_range < 1);
+  ret_if (ceiled_range < 1);
 
   cauto floor_pos = floor(pos);
   const int ALPHA = ratio * 255.0f; // для пиксель-блендинга
@@ -175,7 +175,7 @@ void Light::draw_light_star(Image& dst, const Vec pos, const real tmp_radius) co
   }
 
   // диагональные лучи звезды
-  return_if( !flags.star_diagonal);
+  ret_if( !flags.star_diagonal);
   cauto ceiled_range_diagonal = std::ceil(ceiled_range * 0.5); // диагональные короче
   cfor (i, ceiled_range_diagonal) {
     auto light = (ceiled_range_diagonal - i) / ceiled_range_diagonal;

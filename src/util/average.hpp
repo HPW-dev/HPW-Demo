@@ -47,7 +47,7 @@ class Average final {
 
  public:
   inline T operator()() const {
-    return_if (core.samples.empty(), {});
+    ret_if (core.samples.empty(), {});
     return std::accumulate(core.samples.begin(), core.samples.end(), T{0}) / core.samples.size();
   }
 
@@ -63,9 +63,9 @@ class Median final {
 
  public:
   inline T operator()() const {
-    return_if (core.samples.empty(), {});
-    return_if (core.samples.size() == 1, core.samples[0]);
-    return_if (core.samples.size() == 2, (core.samples[0] + core.samples[1]) * 0.5);
+    ret_if (core.samples.empty(), {});
+    ret_if (core.samples.size() == 1, core.samples[0]);
+    ret_if (core.samples.size() == 2, (core.samples[0] + core.samples[1]) * 0.5);
     std::sort(core.samples.begin(), core.samples.end());
     if (core.samples.size() % 2 == 0) {
       return 0.5 * (

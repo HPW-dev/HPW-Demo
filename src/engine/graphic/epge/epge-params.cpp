@@ -71,14 +71,14 @@ void Param_double::minus_value_fast() { _value = std::clamp(_value - _fast_step,
 
 inline static bool s2bool(cr<Str> str) { 
   cauto str_lower = str_tolower(str);
-  return_if (str_lower == "true", true);
-  return_if (str_lower == "+", true);
-  return_if (str_lower == "yes", true);
-  return_if (str_lower == "1", true);
-  return_if (str_lower == "on", true);
-  return_if (str_lower == "enable", true);
-  return_if (str_lower == "enabled", true);
-  return_if (str_lower == "ok", true);
+  ret_if (str_lower == "true", true);
+  ret_if (str_lower == "+", true);
+  ret_if (str_lower == "yes", true);
+  ret_if (str_lower == "1", true);
+  ret_if (str_lower == "on", true);
+  ret_if (str_lower == "enable", true);
+  ret_if (str_lower == "enabled", true);
+  ret_if (str_lower == "ok", true);
   return false;
 }
 

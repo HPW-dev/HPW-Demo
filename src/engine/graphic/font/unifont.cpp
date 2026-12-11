@@ -74,7 +74,7 @@ blend_pf bf, const int optional) const {
     }
 
     auto glyph = _get_glyph(ch);
-    continue_if( !glyph);
+    cont_if( !glyph);
     insert(dst, glyph->image, {posx + glyph->xoff, posy + glyph->yoff}, bf, optional);
     posx += glyph->image.X() + space().x;
   } // for text size
@@ -87,7 +87,7 @@ cp<Unifont::Glyph> Unifont::_get_glyph(char32_t ch) const {
   }
   // если нет символа, загрузить или вернуть null
   catch (...) {
-    return_if (!_load_glyph(ch), nullptr);
+    ret_if (!_load_glyph(ch), nullptr);
     return glyph_table_.at(ch).get();
   }
   return {};

@@ -14,7 +14,7 @@ Unifont_mono::Unifont_mono(cr<File> file, int width, int height, bool mono) {
 
 Shared<Unifont::Glyph> Unifont_mono::_load_glyph(char32_t ch) const {
   auto glyph = Unifont::_load_glyph(ch);
-  return_if(!glyph, {});
+  ret_if(!glyph, {});
   
   // сделать ширину глифа такой же как и высота шрифта
   assert(glyph->image);

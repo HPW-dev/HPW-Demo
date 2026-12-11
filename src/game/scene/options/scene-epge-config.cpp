@@ -139,7 +139,7 @@ struct Scene_epge_config::Impl {
   // узнать индекс эффекта в graphic::epges
   inline static std::size_t get_epge_idx(cp<epge::Base> epge_ptr) {
     for (std::size_t idx {}; crauto epge: graphic::epges) {
-      return_if (epge.get() == epge_ptr, idx);
+      ret_if (epge.get() == epge_ptr, idx);
       ++idx;
     }
 

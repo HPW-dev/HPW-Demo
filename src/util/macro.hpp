@@ -43,16 +43,15 @@ for (auto index_name = decltype(sz){}; index_name < sz; ++index_name)
 for (auto& val: container) \
   val->expr;
 
-#define return_if(cond, ...) \
+// return if
+#define ret_if(cond, ...) \
 do { \
   if (static_cast<bool>(cond)) { \
     return __VA_ARGS__; \
   } \
 } while (false);
-#define ret_if return_if
 #define break_if(cond) { if (static_cast<bool>(cond)) break; }
-#define continue_if(cond) { if (static_cast<bool>(cond)) continue; }
-#define cont_if continue_if
+#define cont_if(cond) { if (static_cast<bool>(cond)) continue; }
 #define elif else if
 
 // макрос для классов запрещающий копирование

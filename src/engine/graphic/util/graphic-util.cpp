@@ -9,7 +9,7 @@
 
 
 void insert_fast(Image& dst, cr<Image> src) {
-  return_if(!dst);
+  ret_if(!dst);
   iferror(dst.size < src.size, "size of image \"" + dst.get_path() +
     "\" smaller than \"" + src.get_path() + "\"");
   assert(dst.size >= src.size);
@@ -23,7 +23,7 @@ int optional) {
   
   pos = floor(pos);
   auto bound = get_insertion_bound(dst, pos, src);
-  return_if (bound.size.x == 0 || bound.size.y == 0);
+  ret_if (bound.size.x == 0 || bound.size.y == 0);
 
   auto sy = scast<int>(bound.pos.y);
   auto sx = scast<int>(bound.pos.x);
@@ -136,7 +136,7 @@ const int mx, const int my) noexcept {
 
 Image cut(cr<Image> src, cr<Recti> rect, Image_get mode) {
   assert(src);
-  return_if (rect.size.x <= 0 || rect.size.y <= 0, {});
+  ret_if (rect.size.x <= 0 || rect.size.y <= 0, {});
 
   Image ret(rect.size.x, rect.size.y);
   cauto ex = rect.pos.x + rect.size.x;
@@ -148,7 +148,7 @@ Image cut(cr<Image> src, cr<Recti> rect, Image_get mode) {
 }
 
 Sprite optimize_size(cr<Sprite> src, Vec& offset) {
-  return_if (!src, Sprite{});
+  ret_if (!src, Sprite{});
   
   crauto mask = src.mask();
   int sx {mask.X - 1};
@@ -241,7 +241,7 @@ int optional) {
 
   pos = floor(pos);
   auto bound = get_insertion_bound(dst, pos, src_image);
-  return_if (bound.size.x == 0 || bound.size.y == 0);
+  ret_if (bound.size.x == 0 || bound.size.y == 0);
 
   auto sy = scast<int>(bound.pos.y);
   auto sx = scast<int>(bound.pos.x);
@@ -289,8 +289,8 @@ int optional) {
 void blend(Image& dst, cr<Image> src, const Vec pos, real alpha,
 blend_pf bf, int optional) {
   error("test it");
-  return_if (!dst || !src);
-  return_if (alpha <= 0);
+  ret_if (!dst || !src);
+  ret_if (alpha <= 0);
   if (alpha >= 1) {
     insert(dst, src, pos, bf, optional);
     return;
@@ -310,8 +310,8 @@ blend_pf bf, int optional) {
 
 void blend(Image& dst, cr<Sprite> src, const Vec pos, real alpha,
 blend_pf bf, int optional) {
-  return_if (!src || !dst);
-  return_if (alpha <= 0);
+  ret_if (!src || !dst);
+  ret_if (alpha <= 0);
   if (alpha >= 1) {
     insert(dst, src, pos, bf, optional);
     return;
@@ -321,7 +321,7 @@ blend_pf bf, int optional) {
   cfor (y, src.Y())
   cfor (x, src.X()) {
     Pal8 a = dst.get(x + pos.x, y + pos.y);
-    continue_if ((mask[x, y] == Pal8::mask_invisible));
+    cont_if ((mask[x, y] == Pal8::mask_invisible));
     const Pal8 b = image[x, y];
     auto ar = b.to_real();
     auto br = a.to_real();
@@ -343,7 +343,7 @@ const Pal8 color) {
 }
 
 void add_brightness(Image& dst, const Pal8 brightness) noexcept {
-  return_if (brightness == 0);
+  ret_if (brightness == 0);
 
   #pragma omp parallel for simd if (dst.size >= 64 * 64)
   cfor (i, dst.size)
@@ -351,7 +351,7 @@ void add_brightness(Image& dst, const Pal8 brightness) noexcept {
 }
 
 void sub_brightness(Image& dst, const Pal8 brightness) noexcept {
-  return_if (brightness == 0);
+  ret_if (brightness == 0);
 
   #pragma omp parallel for simd if (dst.size >= 64 * 64)
   cfor (i, dst.size)
@@ -611,7 +611,7 @@ const Pal8 color, const blend_pf bf) {
   Veci p2 {.x = scast<int>(floored_p2.x), .y = scast<int>(floored_p2.y)};
   
   // EFLA Variation E (Addition Fixed Point PreCalc)
-  return_if( !dst);
+  ret_if( !dst);
   // выход, если линия за пределами видимости
   if (p1.x < 0 && p2.x < 0)
     return;
@@ -668,8 +668,8 @@ const Pal8 color, const blend_pf bf) {
 
 void draw_rect_filled(Image& dst, cr<Rect> rect, const Pal8 col, blend_pf bf, const int optional) {
   // проверить валидность
-  return_if( !dst);
-  return_if (rect.size.x < 1 || rect.size.y < 1);
+  ret_if( !dst);
+  ret_if (rect.size.x < 1 || rect.size.y < 1);
 
   // определить границы прямоугольника
   int rect_sx = std::floor(rect.pos.x);
@@ -686,8 +686,8 @@ void draw_rect_filled(Image& dst, cr<Rect> rect, const Pal8 col, blend_pf bf, co
   cauto RECT_SZ_Y = rect_ey - rect_sy;
 
   // не рисовать, если есть проблемы с размером
-  return_if(RECT_SZ_X <= 0);
-  return_if(RECT_SZ_Y <= 0);
+  ret_if(RECT_SZ_X <= 0);
+  ret_if(RECT_SZ_Y <= 0);
 
   auto* dst_ptr = &dst[rect_sx, rect_sy];
   const std::size_t DST_PITCH = dst.X - RECT_SZ_X;
@@ -703,8 +703,8 @@ void draw_rect_filled(Image& dst, cr<Rect> rect, const Pal8 col, blend_pf bf, co
 }
 
 void draw_rect(Image& dst, cr<Rect> rect, const Pal8 col, blend_pf bf, const int optional) noexcept {
-  return_if( !dst);
-  return_if(rect.size.x <= 2 || rect.size.y <= 2);
+  ret_if( !dst);
+  ret_if(rect.size.x <= 2 || rect.size.y <= 2);
   const int rect_pos_x = std::round(rect.pos.x);
   const int rect_pos_y = std::round(rect.pos.y);
   const int rect_sz_x = std::round(rect.size.x);

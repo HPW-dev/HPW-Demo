@@ -9,8 +9,8 @@
 using Collidables = Vector<Collidable*>;
 
 inline void test_collide(Collidable& a, Collidable& b) {
-  return_if (!a.collision_possible(b));
-  return_if (!a.hitbox_test(b));
+  ret_if (!a.collision_possible(b));
+  ret_if (!a.hitbox_test(b));
   a.collide_with(b);
 }
 
@@ -27,18 +27,18 @@ struct Node {
   // рекурсивно делит пространтство
   inline void split(uint depth) {
     // деление останавливается при лимите depth
-    return_if (depth == 0);
+    ret_if (depth == 0);
     --depth;
     assert(depth < 200'000u);
     // если нет объектов, то ничего не делать
-    return_if (list.size() < 2);
+    ret_if (list.size() < 2);
 
     // определить какое место занимают объекты
     Vec lu, rd;
     define_dimension(lu, rd);
 
     Rect area_a, area_b;
-    return_if(!find_axis_and_areas(lu, rd, area_a, area_b));
+    ret_if(!find_axis_and_areas(lu, rd, area_a, area_b));
 
     // сделать две половинки и перенести туда объекты
     if (!a)
@@ -122,10 +122,10 @@ struct Node {
 
     // проверить что половинки не слишком маленькие
     constexpr real AREA_THRESHOLD = 10;
-    return_if(area_a.size.x <= AREA_THRESHOLD, false);
-    return_if(area_a.size.y <= AREA_THRESHOLD, false);
-    return_if(area_b.size.x <= AREA_THRESHOLD, false);
-    return_if(area_b.size.y <= AREA_THRESHOLD, false);
+    ret_if(area_a.size.x <= AREA_THRESHOLD, false);
+    ret_if(area_a.size.y <= AREA_THRESHOLD, false);
+    ret_if(area_b.size.x <= AREA_THRESHOLD, false);
+    ret_if(area_b.size.y <= AREA_THRESHOLD, false);
     return true;
   }
 
@@ -143,7 +143,7 @@ struct Node {
   }
 
   inline void debug_draw(Image& dst, const Vec camera_offset) const {
-    return_if(!is_active);
+    ret_if(!is_active);
     auto rect = area;
     rect.pos += camera_offset;
     draw_rect(dst, rect, Pal8::white);
@@ -152,7 +152,7 @@ struct Node {
   }
 
   inline void process_collisions() {
-    return_if(!is_active);
+    ret_if(!is_active);
 
     #pragma omp task
     impl_process_collisions();
@@ -162,7 +162,7 @@ struct Node {
 
   inline void impl_process_collisions() {
     cauto entitys_sz = list.size();
-    return_if (entitys_sz < 2);
+    ret_if (entitys_sz < 2);
 
     if (entitys_sz == 2)
       test_collide(*list[0], *list[1]);
@@ -208,14 +208,14 @@ struct Collider_2d_tree::Impl {
  
   inline void operator()(cr<Entities> entities, Delta_time dt) {
     auto collidables = collidable_filter(entities);
-    return_if(collidables.size() < 2);
+    ret_if(collidables.size() < 2);
 
     make_tree(collidables);
     process_collisions();
   }
 
   inline void debug_draw(Image& dst, const Vec camera_offset) {
-    return_if (!m_root);
+    ret_if (!m_root);
     m_root->debug_draw(dst, camera_offset);
   }
 

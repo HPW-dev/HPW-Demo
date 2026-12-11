@@ -25,7 +25,7 @@ void Level_mgr::update(const Vec vel, Delta_time dt) {
 }
 
 void Level_mgr::level_update(const Vec vel, Delta_time dt) {
-  return_if (!m_level);
+  ret_if (!m_level);
 
   m_level->update(vel, dt);
   if (m_level->m_complete)
@@ -33,7 +33,7 @@ void Level_mgr::level_update(const Vec vel, Delta_time dt) {
 }
 
 void Level_mgr::level_order_update() {
-  return_if (m_level);
+  ret_if (m_level);
   accept_maker(); 
   
   if (cauto name = level_name(); !name.empty()) {
@@ -52,7 +52,7 @@ void Level_mgr::on_end_level() {
 }
 
 void Level_mgr::draw(Image& dst) const {
-  return_if(!m_visible);
+  ret_if(!m_visible);
 
   if (m_level) {
     // показать уровень, иначе залить фон
@@ -101,7 +101,7 @@ void Level_mgr::set_player_prev_pos(const Vec pos)
   { m_player_pos_from_prev_level = pos; }
 
 Str Level_mgr::level_name() const {
-  return_if (m_level, m_level->level_name());
+  ret_if (m_level, m_level->level_name());
   log_debug << "empty m_level";
   return {};
 }

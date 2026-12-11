@@ -163,7 +163,7 @@ struct Shop_task::Impl {
   // проверить что элемент выбран игроком
   inline void check_selection(const Delta_time dt) {
     cauto PLAYER_RECT = get_player_rect();
-    return_if(!PLAYER_RECT);
+    ret_if(!PLAYER_RECT);
 
     // пока игрок стоит в одном из прямоугольников, можно начать засчитывать покупку
     for (rauto item: _shopping_items) {

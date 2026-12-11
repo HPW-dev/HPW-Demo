@@ -17,8 +17,8 @@ void Anim_ctx::update(const Delta_time dt, Entity& entity) {
   // при проблемах, старый код тут: b90e158115e53482c1fafe95990249a89f796dd7
   assert(m_anim);
   // не крутить анимацию, если не надо
-  return_if (m_speed_scale == 0);
-  return_if (entity.status.stop_anim);
+  ret_if (m_speed_scale == 0);
+  ret_if (entity.status.stop_anim);
   
   m_frame_timer += m_speed_scale * dt; // обновить таймер анимации
 
@@ -55,7 +55,7 @@ void Anim_ctx::next_frame_idx(Entity& entity) {
   ++m_frame_idx;
 
   // если не дошли до конца анимации, то выйти
-  return_if (m_frame_idx < m_anim->frame_count());
+  ret_if (m_frame_idx < m_anim->frame_count());
 
   if (entity.status.return_back) {
     return_back_frame(entity);
@@ -96,15 +96,15 @@ void Anim_ctx::goto_rnd_frame()
   { m_frame_idx = rndu(m_anim->frame_count()-1); }
 
 void Anim_ctx::draw(Image& dst, cr<Entity> entity, const Vec offset) const {
-  return_if(!m_anim);
+  ret_if(!m_anim);
   cauto frame = m_anim->get_frame(m_frame_idx);
-  return_if(!frame);
+  ret_if(!frame);
   cauto degree = entity.status.rnd_deg_evr_frame
     ? rand_degree_graphic()
     : get_degree_with_flags(entity.phys.get_deg(), entity);
   cauto direct = frame->get_direct(degree);
-  return_if(!direct);
-  return_if(direct->sprite.expired());
+  ret_if(!direct);
+  ret_if(direct->sprite.expired());
 
   _old_drawed_pos = _drawed_pos;
   Vec old_draw_pos = entity.old_pos() + direct->offset + offset;
@@ -187,14 +187,14 @@ real Anim_ctx::get_degree_with_flags(real src, cr<Entity> entity) const {
 }
 
 void Anim_ctx::set_cur_frame(std::size_t num) {
-  return_if ( !m_anim);
+  ret_if ( !m_anim);
   cauto frame_count = m_anim->frame_count();
   m_prev_frame_idx = m_frame_idx;
   m_frame_idx = std::clamp<int>(num, 0, scast<int>(frame_count) - 1);
 }
 
 void Anim_ctx::set_last_frame() {
-  return_if ( !m_anim);
+  ret_if ( !m_anim);
   m_frame_idx = std::max<int>(0, scast<int>(m_anim->frame_count()) - 1);
 }
 
@@ -208,8 +208,8 @@ cp<Frame> Anim_ctx::get_cur_frame() const {
 void Anim_ctx::set_default_deg(real deg) { m_fixed_deg = ring_deg(deg); }
 
 cp<Direct> Anim_ctx::_get_contour_direct(real degree) const {
-  return_if (!m_contour, nullptr);
+  ret_if (!m_contour, nullptr);
   cauto contour_frame = m_contour->get_frame(m_frame_idx);
-  return_if (!contour_frame, nullptr);
+  ret_if (!contour_frame, nullptr);
   return contour_frame->get_direct(degree);
 }

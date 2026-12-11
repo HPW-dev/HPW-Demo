@@ -46,7 +46,7 @@ void Player_dark::default_shoot(const Delta_time dt) {
 void Player_dark::energy_regen() { energy = std::min<hp_t>(energy_max, energy + m_energy_regen); }
 
 void Player_dark::draw(Image& dst, const Vec offset) const {
-  return_if(status.disable_render);
+  ret_if(status.disable_render);
   Player::draw(dst, offset);
   blink_contour();
   draw_stars(dst);
@@ -110,7 +110,7 @@ real Player_dark::process_speed() {
 
 void Player_dark::accept_speed_boost(const real speed) {
   // во все стороны двигаться с одинаковой скоростью при зажатой фокусировке
-  return_if (is_pressed(hpw::keycode::focus));
+  ret_if (is_pressed(hpw::keycode::focus));
 
   // буст скорости при нажатии вверх
   if (pressed_up()) {

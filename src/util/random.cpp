@@ -459,7 +459,7 @@ i32_t rnd(i32_t rmin, i32_t rmax) {
 }
 
 u32_t rndu(u32_t rmax) {
-  return_if (rmax == 0, 0);
+  ret_if (rmax == 0, 0);
   u32_t ret;
   #pragma omp critical(rndu_section)
   { 
@@ -470,7 +470,7 @@ u32_t rndu(u32_t rmax) {
 }
 
 real rndr(real rmin, real rmax) {
-  return_if (rmin >= rmax, rmin);
+  ret_if (rmin >= rmax, rmin);
   real ret;
   #pragma omp critical(rndr_section)
   {
@@ -511,7 +511,7 @@ real rndr_fast(real rmin, real rmax) {
 }
 
 real rndr_graphic(real rmin, real rmax) {
-  return_if (rmin >= rmax, rmin);
+  ret_if (rmin >= rmax, rmin);
   std::uniform_real_distribution<real> dist(rmin, rmax);
   return dist(rndr_graphic_gen);
 }

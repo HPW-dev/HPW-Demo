@@ -89,7 +89,7 @@ struct Sound_mgr_oal::Impl {
   inline Audio_id play(cr<Str> sound_name, const Vec3 source_position,
   const Vec3 source_velocity, const real amplify, const bool repeat) {
     // звуки с нулевой громкостью не запускать
-    return_if (amplify <= 0, BAD_AUDIO);
+    ret_if (amplify <= 0, BAD_AUDIO);
 
     if (m_audio_infos.size() >= m_config.sounds) {
       log_debug << "no more OAL buffer/source";
@@ -153,7 +153,7 @@ struct Sound_mgr_oal::Impl {
       log_debug << "Sound_mgr_oal: start update thread";
 
       while (true) {
-        return_if (!m_update_thread_live);
+        ret_if (!m_update_thread_live);
 
         {
           std::lock_guard lock(m_mutex);
@@ -181,7 +181,7 @@ struct Sound_mgr_oal::Impl {
   }
   
   inline bool is_playing(const Audio_id sound_id) const {
-    return_if (sound_id == BAD_AUDIO, false);
+    ret_if (sound_id == BAD_AUDIO, false);
     std::lock_guard lock(m_mutex);
     // узнать что звук есть
     auto finded_audio_info = m_audio_infos.find(sound_id);
@@ -382,7 +382,7 @@ struct Sound_mgr_oal::Impl {
   };
 
   inline static Bytes conv_mono_f32_to_s16(cr<Bytes> src, const std::size_t samples) {
-    return_if (samples == 0, {});
+    ret_if (samples == 0, {});
     using src_t = float;
     using dst_t = std::int16_t;
     Bytes ret(samples * sizeof(dst_t));
@@ -399,7 +399,7 @@ struct Sound_mgr_oal::Impl {
   inline static Bytes conv_mono_u8_to_u8(cr<Bytes> src, const std::size_t samples) { return src; }
 
   inline static Bytes conv_stereo_f32_to_s16(cr<Bytes> src, const std::size_t samples) {
-    return_if (samples == 0, {});
+    ret_if (samples == 0, {});
     using src_t = float;
     using dst_t = std::int16_t;
     Bytes ret(samples * 2 * sizeof(dst_t));

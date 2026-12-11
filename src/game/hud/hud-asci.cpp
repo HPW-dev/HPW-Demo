@@ -38,14 +38,14 @@ struct Hud_asci::Impl {
   }
 
   inline void update(const Delta_time dt) {
-    return_if (hpw::difficulty == Difficulty::easy);
+    ret_if (hpw::difficulty == Difficulty::easy);
     
     auto player = hpw::entity_mgr->get_player();
-    return_if (!player);
+    ret_if (!player);
 
     update_hud_rects(player);
     cauto _player_rect = get_player_rect();
-    return_if (!_player_rect);
+    ret_if (!_player_rect);
     player_rect = _player_rect.value();
 
     push_player(player);
@@ -54,7 +54,7 @@ struct Hud_asci::Impl {
 
   inline void draw(Image& dst) const {
     auto player = hpw::entity_mgr->get_player();
-    return_if (!player);
+    ret_if (!player);
 
     // напечатать полоску hp
     utf32 hp_txt;
@@ -103,7 +103,7 @@ struct Hud_asci::Impl {
 
   inline void push_player_helper(Player* player, const Rect rect,
   const Rect rect_old) const {
-    return_if( !intersect(player_rect, rect));
+    ret_if( !intersect(player_rect, rect));
     cauto pos = player->phys.get_pos();
     // левый нижний угол игрока
     const Vec player_ld_side(

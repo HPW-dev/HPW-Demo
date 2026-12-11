@@ -93,7 +93,7 @@ public:
       } else { // при отстуствии свободного места:
         // если размер вставляемого объекта больше сектора, то не делить пространство
         auto hithox = entity.get_hitbox();
-        return_if( !hithox);
+        ret_if( !hithox);
         if (
           std::abs(hithox->simple.offset.x) + hithox->simple.r > bound.size.x / 2.0 ||
           std::abs(hithox->simple.offset.y) + hithox->simple.r > bound.size.y / 2.0
@@ -135,7 +135,7 @@ public:
   } // split
 
   inline void draw(Image& dst, const Vec camera_offset) const {
-    return_if (!lu); // если нет веток, то не рисовать деления
+    ret_if (!lu); // если нет веток, то не рисовать деления
 
     // нарисовать разделяющую сетку
     Pal8 grid_color = Pal8::white;
@@ -228,7 +228,7 @@ void Collider_qtree::operator()(cr<Entities> entities, Delta_time dt) {
 
 void Collider_qtree::test_collide_pair(Collidable& a, Collidable& b) {
   // объектыs что сюда попадут, точно можно будет сталкивать
-  return_if (a.is_collided_with(&b));
+  ret_if (a.is_collided_with(&b));
   if (a.hitbox_test(b))
     a.collide_with(b);
 }

@@ -52,7 +52,7 @@ struct Scene_replay_select::Impl {
   } // init_menu
 
   inline Menu_items generate_rows() {
-    return_if(m_replay_info_table.empty(), {});
+    ret_if(m_replay_info_table.empty(), {});
     // сортировать реплеи по дате создания
     std::sort(m_replay_info_table.begin(), m_replay_info_table.end(),
       &Impl::date_comparator);
@@ -83,7 +83,7 @@ struct Scene_replay_select::Impl {
 
   inline void load_replays() {
     cauto replay_files = files_in_dir(hpw::cur_dir + hpw::replays_path);
-    return_if(replay_files.empty());
+    ret_if(replay_files.empty());
     for (crauto replay_file: replay_files) {
       try {
         cauto info = Replay::get_info(replay_file);

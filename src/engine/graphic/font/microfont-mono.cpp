@@ -82,7 +82,7 @@ struct Microfont_mono::Impl {
 
   inline void draw(Image& dst, const Veci pos, utf32sv txt, blend_pf bf, const int opt) const {
     assert(dst);
-    return_if(txt.empty());
+    ret_if(txt.empty());
     int posx = pos.x;
     int posy = pos.y;
     

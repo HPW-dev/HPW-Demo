@@ -61,7 +61,7 @@ void Cosmic::update(const Delta_time dt) {
   }
   
   // основной алгоритм:
-  return_if( !m_eyes_open_complete);
+  ret_if( !m_eyes_open_complete);
 
   // стрелять в игрока
   cauto player = hpw::entity_mgr->get_player();

@@ -70,7 +70,7 @@ void Anim::insert(std::size_t pos, cr<Shared<Frame>> frame) {
 }
 
 void Anim::remove_frame(std::size_t frame_num) { 
-  return_if (frames.empty());
+  ret_if (frames.empty());
   frames.erase(frames.begin() + frame_num);
 }
 
@@ -80,9 +80,9 @@ void Anim::set_name(cr<Str> new_name) {
 }
 
 void Anim::swap_frame(std::size_t a, std::size_t b) {
-  return_if (a == b);
-  return_if (a >= frames.size());
-  return_if (b >= frames.size());
+  ret_if (a == b);
+  ret_if (a >= frames.size());
+  ret_if (b >= frames.size());
   std::swap(frames.at(a), frames.at(b));
 }
 
@@ -142,7 +142,7 @@ Anim* Anim::operator =(cr<Anim> other) {
   // скопировать все кадры
   this->frames = {};
   for (crauto other_frame: other.frames) {
-    continue_if( !other_frame);
+    cont_if( !other_frame);
 
     auto this_frame = new_shared<Frame>();
     *this_frame = *other_frame;

@@ -23,7 +23,7 @@ struct Simple::Impl {
   }
 
   inline Base& operator =(cr<Base> other) {
-    return_if(std::addressof(_master) == std::addressof(other), _master);
+    ret_if(std::addressof(_master) == std::addressof(other), _master);
     cauto casted = dcast<cp<Simple>>(&other);
     assert(casted);
     assert(casted->_impl);

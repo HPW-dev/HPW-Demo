@@ -6,12 +6,12 @@
 #include "game/util/camera.hpp"
 
 void Scatter::accept(Entity& dst) const {
-  return_if( !hpw::entity_mgr->get_player());
-  return_if(range == 0);
-  return_if(power == 0);
+  ret_if( !hpw::entity_mgr->get_player());
+  ret_if(range == 0);
+  ret_if(power == 0);
 
   auto len = distance(this->pos, dst.phys.get_pos());
-  return_if (len > this->range); // за пределами действия объекты не трогать
+  ret_if (len > this->range); // за пределами действия объекты не трогать
 
   real intense = 1.0 - (len / range);
 

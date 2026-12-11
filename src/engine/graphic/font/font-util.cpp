@@ -19,16 +19,16 @@ const Rect border, const Veci offset, blend_pf bf, int opt) {
   assert(dst);
   assert(font);
   assert(bf);
-  return_if(txt.empty());
-  return_if(border.size.is_zero());
+  ret_if(txt.empty());
+  ret_if(border.size.is_zero());
   assert(border.size.x >= 0);
   assert(border.size.y >= 0);
 
   cauto separated = split(txt, U' ');
   const int needed_str_width = border.size.x - std::abs(offset.x);
   const int needed_str_height = border.size.y - std::abs(offset.y);
-  return_if(needed_str_width <= 0);
-  return_if(needed_str_height <= 0);
+  ret_if(needed_str_width <= 0);
+  ret_if(needed_str_height <= 0);
   utf32 formated_txt;
   utf32 str;
   bool stop {}; // true - текст по высоте вышел за пределы

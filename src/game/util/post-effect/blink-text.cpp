@@ -24,7 +24,7 @@ struct Blink_text::Impl {
 
   inline void draw(Image& dst) const {
     // текст мигает
-    return_if ((graphic::frame_count % 70) > 35);
+    ret_if ((graphic::frame_count % 70) > 35);
 
     // текст в чёрном прямоугольнике
     const Rect rect(Vec{}, graphic::font->text_size(m_txt) + Vec(6, 6));

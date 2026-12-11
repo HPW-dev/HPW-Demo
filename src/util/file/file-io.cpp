@@ -31,7 +31,7 @@ struct File_writer::Impl {
   inline operator bool() const { return _file && _file.is_open(); }
 
   inline void write(cp<byte> dst, const std::size_t sz) {
-    return_if(sz == 0);
+    ret_if(sz == 0);
     iferror(!operator bool(), "bad file for writing data");
     iferror(!dst, "input data (dst) is null");
     _file.write(cptr2ptr<cp<char>>(dst), sz);

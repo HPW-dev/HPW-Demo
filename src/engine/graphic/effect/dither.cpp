@@ -87,8 +87,8 @@ cr<Table> get_table(Dither type) {
 void dither_blend(Image& dst, cr<Image> src, const Vec pos, real alpha,
 Dither type, blend_pf bf) {
   error("need impl");
-  return_if (!dst || !src);
-  return_if (alpha <= 0);
+  ret_if (!dst || !src);
+  ret_if (alpha <= 0);
   if (alpha >= 1) {
     insert(dst, src, pos, bf);
     return;
@@ -101,8 +101,8 @@ Dither type, blend_pf bf) {
 
 void dither_blend(Image& dst, cr<Sprite> src, const Vec pos, real alpha,
 Dither type, blend_pf bf) {
-  return_if (!src || !dst);
-  return_if (alpha <= 0);
+  ret_if (!src || !dst);
+  ret_if (alpha <= 0);
   if (alpha >= 1) {
     insert(dst, src, pos, bf);
     return;
@@ -112,7 +112,7 @@ Dither type, blend_pf bf) {
   cfor (y, src.Y())
   cfor (x, src.X()) {
     // вырезание по маске
-    continue_if ((mask[x, y] == Pal8::mask_invisible));
+    cont_if ((mask[x, y] == Pal8::mask_invisible));
 
     crauto table = get_table(type);
     auto table_idx = ((y % scast<std::size_t>(table.sz.y)) * scast<std::size_t>(table.sz.x)) + (x % scast<std::size_t>(table.sz.x));
@@ -157,7 +157,7 @@ inline Pal8 get_table_db16b4(const Pal8 src, std::size_t x, std::size_t y) {
 }
 
 void fast_dither_bayer16x16_4bit(Image& dst, bool rotate_pattern) {
-  return_if (!dst);
+  ret_if (!dst);
   const uint state = rotate_pattern ? graphic::frame_count : 0;
   std::call_once(init_table_db16b4_once, &init_table_db16b4);
 
@@ -170,8 +170,8 @@ void fast_dither_bayer16x16_4bit(Image& dst, bool rotate_pattern) {
 }
 
 void dither_bayer16x16_1bit(Image& dst, const real power) {
-  return_if (!dst);
-  return_if (power <= 0);
+  ret_if (!dst);
+  ret_if (power <= 0);
   cauto bayer_x = uint(bayer_16x16_sz.x);
   cauto bayer_y = uint(bayer_16x16_sz.y);
   // bw | is_red

@@ -38,8 +38,8 @@ struct Flashes::Impl {
     cfor (y, dst.Y)
     cfor (x, dst.X) {
       cauto ratio = dst[x, y].to_real();
-      continue_if (ratio < _threshold);
-      continue_if (_dist(_generator) > _chance);
+      cont_if (ratio < _threshold);
+      cont_if (_dist(_generator) > _chance);
       Light lgt;
       lgt.radius = _radius * ratio;
       lgt.flags.random_radius = true;

@@ -51,7 +51,7 @@ Store<T>::Velue Store<T>::find(cr<Str> name) const {
   try {
     return m_table.at(name);
   } catch (...) {
-    return_if (m_find_err_cb, m_find_err_cb(name));
+    ret_if (m_find_err_cb, m_find_err_cb(name));
     if (!name.empty())
       log_debug << "resource \"" + name + "\" not finded";
   }

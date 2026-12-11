@@ -45,7 +45,7 @@ void Cosmic_hunter::update(const Delta_time dt) {
   _info.external_deg = ring_deg(_info.external_deg + _info.initial_rot_spd * dt * (_info.external_rot_dir ? 1 : -1));
 
   cauto player = hpw::entity_mgr->get_player();
-  return_if( !player);
+  ret_if( !player);
   Proto_enemy::update(dt);
   
   // повернуться в игроку

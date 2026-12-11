@@ -81,7 +81,7 @@ struct Scene_epiwarn::Impl {
   }
 
   void next_scene() {
-    return_if (_skip_me);
+    ret_if (_skip_me);
 
     _skip_me = true;
     graphic::config.draw_border = _border_bkp;

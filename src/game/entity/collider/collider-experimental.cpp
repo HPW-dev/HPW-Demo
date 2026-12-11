@@ -19,12 +19,12 @@ struct Collider_experimental::Impl {
 
   inline void test_collide(Entity& a, Entity& b) {
     // столкновение с собой не проверять
-    return_if(std::addressof(a) == std::addressof(b));
+    ret_if(std::addressof(a) == std::addressof(b));
     // проверить что объекты живые
-    return_if(!a.status.live);
-    return_if(!b.status.live);
+    ret_if(!a.status.live);
+    ret_if(!b.status.live);
     // проверить что можно сталкиваться
-    return_if (!a.status.collidable || !b.status.collidable);
+    ret_if (!a.status.collidable || !b.status.collidable);
 
     // сталкиваемые объекты можно смело кастовать
     rauto a_collidable = *( ptr2ptr<Collidable*>(&a) );
@@ -43,8 +43,8 @@ struct Collider_experimental::Impl {
   // добавить объект в области
   inline void insert(Entity* ent) {
     // проверить что объекту можно сталкиваться
-    return_if(!ent->status.live);
-    return_if(!ent->status.collidable);
+    ret_if(!ent->status.live);
+    ret_if(!ent->status.collidable);
 
     cauto rect = make_rect(*ent);
 
@@ -93,7 +93,7 @@ struct Collider_experimental::Impl {
   // проверить столкновения в области
   inline void process_collisions(cr<Area> area) {
     cauto entitys_sz = area.entities.size();
-    return_if(entitys_sz <= 1);
+    ret_if(entitys_sz <= 1);
 
     // проверить столкновения пар объектов (без повторений)
     #pragma omp parallel for simd schedule(dynamic, 4)

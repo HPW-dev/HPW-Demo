@@ -76,6 +76,6 @@ Shared<Menu_list_item> get_test_image_list() {
 
 void draw_test_image(Image& dst) {
   cauto _test_image = hpw::sprites.find(graphic::cur_test_image_path);
-  return_if(!_test_image);
+  ret_if(!_test_image);
   insert_fast(dst, _test_image->image());
 }

@@ -138,13 +138,13 @@ struct Physics_simulation {
   explicit inline Physics_simulation(cr<Config> cfg) { init(cfg); }
 
   inline uint rndd(double a=0, double b=1) {
-    return_if (a == b, a);
+    ret_if (a == b, a);
     assert(a < b);
     return a + (b - a) * (std::fmod<double>(xorshift128(_seed), 100'000.0) / 100'000.0);
   }
 
   inline uint rndu(uint a, uint b) {
-    return_if (a == b, a);
+    ret_if (a == b, a);
     assert(a < b);
     return a + xorshift128(_seed) % (b - a + 1);
   }

@@ -154,7 +154,7 @@ int action, int mods) {
 }
 
 void utf32_text_input_cb(GLFWwindow* __blcic_u32, std::uint32_t codepoint) {
-  return_if (!hpw::text_input_mode);
+  ret_if (!hpw::text_input_mode);
 
   hpw::text_input_pos = std::clamp<int>(hpw::text_input_pos, 0, hpw::text_input.size());
   cauto ch = scast<decltype(hpw::text_input)::value_type>(codepoint);

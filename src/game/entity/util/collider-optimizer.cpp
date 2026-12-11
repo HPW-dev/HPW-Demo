@@ -48,7 +48,7 @@ struct Collider_optimizer::Impl {
   } // Impl
   
   inline void update() {
-    return_if (!hpw::collider_autoopt);
+    ret_if (!hpw::collider_autoopt);
 
     /* При лагах начать перебирать колайдеры и замерять их время работы,
     если оно удовлетворяет, то оставить коллайдер, если нет, то двигаться дальше
@@ -62,7 +62,7 @@ struct Collider_optimizer::Impl {
     }
 
     // если ничего не леагает, то и не надо
-    return_if (m_entity_mgr.collider_time() < hpw::target_tick_time * 1.1);
+    ret_if (m_entity_mgr.collider_time() < hpw::target_tick_time * 1.1);
 
     // если первый раз
     if (m_cur_collider >= 999'999'999) {

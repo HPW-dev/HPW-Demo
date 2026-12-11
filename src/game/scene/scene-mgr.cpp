@@ -30,7 +30,7 @@ struct Scene_mgr::Impl {
   }
 
   inline bool update(Delta_time dt) {
-    return_if (_scenes.empty() && _actions.empty(), false);
+    ret_if (_scenes.empty() && _actions.empty(), false);
 
     _status.next_scene = false;
     _status.came_back = false;
@@ -42,14 +42,14 @@ struct Scene_mgr::Impl {
     _status.empty = _scenes.empty();
 
     cauto cur = current();
-    return_if (!cur, false);
+    ret_if (!cur, false);
       
     cur->update(dt);
     return true;
   }
 
   inline void draw(Image& dst) const {
-    return_if (_scenes.empty());
+    ret_if (_scenes.empty());
     cauto cur = current();
     assert(cur);
     cur->draw(dst);
@@ -68,7 +68,7 @@ struct Scene_mgr::Impl {
   }
 
   inline Shared<Scene> current() const {
-    return_if (!_scenes.empty(), _scenes.back());
+    ret_if (!_scenes.empty(), _scenes.back());
     return {};
   }
 

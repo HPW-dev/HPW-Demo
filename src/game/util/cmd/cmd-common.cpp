@@ -58,7 +58,7 @@ void Cmd_alias::exec(cr<Strs> cmd_and_args) {
 }
 
 Strs Cmd_alias::command_matches(cr<Strs> cmd_and_args) {
-  return_if (cmd_and_args.size() < 2, Strs{});
+  ret_if (cmd_and_args.size() < 2, Strs{});
 
   cauto cmd = cmd_and_args.at(0);
   cauto alias_name = cmd_and_args.at(1);

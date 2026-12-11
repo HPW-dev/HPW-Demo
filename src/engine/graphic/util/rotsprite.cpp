@@ -9,7 +9,7 @@ Sprite rotate_and_optimize(cr<Sprite> src, real degree, Vec& offset,
 const Vec rotation_offset, Color_get_pattern cgp, Color_compute ccf) {
   assert(src);
   // выйти, если ничего не поворачивается
-  return_if (degree == 0, optimize_size(src, offset));
+  ret_if (degree == 0, optimize_size(src, offset));
   // аккуратный поворот пиксель-арта
   cauto scaled = pixel_upscale_x3(src);
   offset *= 3; // и смещение тоже апскейлится

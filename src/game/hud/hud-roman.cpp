@@ -33,7 +33,7 @@ struct Hud_roman::Impl {
 
   inline void draw(Image& dst) const {
     cauto player = hpw::entity_mgr->get_player();
-    return_if (!player);
+    ret_if (!player);
     draw_roman(dst, *player);
 
     if (graphic::draw_hitboxes)
@@ -45,7 +45,7 @@ struct Hud_roman::Impl {
     assert(input <= MAX_ROMAN_NUMBER);
 
     constexpr utf32::value_type ROMAN_ZERO = U'N';
-    return_if (input == 0, utf32{ROMAN_ZERO});
+    ret_if (input == 0, utf32{ROMAN_ZERO});
 
     const utf32 SUB_SYMBOL {input < 0 ? U"-" : U""};
     input = std::abs(input);
@@ -70,11 +70,11 @@ struct Hud_roman::Impl {
   // переводит число в расширенные римские цифры
   static utf32 to_big_roman(std::int64_t input) {
     constexpr char ROMAN_ZERO = U'N';
-    return_if (input == 0, utf32{ROMAN_ZERO});
+    ret_if (input == 0, utf32{ROMAN_ZERO});
 
     const utf32 SUB_SYMBOL {input < 0 ? U"-" : U""};
     input = std::abs(input);
-    return_if (input <= MAX_ROMAN_NUMBER, to_roman(input));
+    ret_if (input <= MAX_ROMAN_NUMBER, to_roman(input));
 
     // TODO
     return SUB_SYMBOL + U"need impl";
@@ -101,9 +101,9 @@ struct Hud_roman::Impl {
 
   inline void resolve_collisions() {
     /*
-    return_if (hpw::difficulty == Difficulty::easy);
+    ret_if (hpw::difficulty == Difficulty::easy);
     cauto player = hpw::entity_mgr->get_player();
-    return_if (!player);
+    ret_if (!player);
     // хитбокс игрока
     auto player_pos = player->phys.get_pos();
     _player_rect = Rect(player_pos - Vec(15, 2), Vec(31, 17));

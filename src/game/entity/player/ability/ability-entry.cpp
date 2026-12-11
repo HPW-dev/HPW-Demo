@@ -52,7 +52,7 @@ struct Ability_entry::Impl {
   inline uint level(Ability_id id) const {
     try {
       rauto ability = _abilities.at(id);
-      return_if (ability, ability->level());
+      ret_if (ability, ability->level());
     } catch (...) {}
 
     return 0;
@@ -63,7 +63,7 @@ struct Ability_entry::Impl {
   inline void downgrade(Ability_id id, uint lvl) {
     try {
       rauto ability = _abilities.at(id);
-      return_if (!ability);
+      ret_if (!ability);
       cfor(i, lvl)
         ability->on_downgrade();
     } catch (...) {}
@@ -72,7 +72,7 @@ struct Ability_entry::Impl {
   inline void upgrade(Ability_id id, uint lvl) {
     try {
       rauto ability = _abilities.at(id);
-      return_if (!ability);
+      ret_if (!ability);
       cfor(i, lvl)
         ability->on_upgrade();
     } catch (...) {}

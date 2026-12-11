@@ -14,9 +14,9 @@ void Heat_distort::restart() {
 }
 
 void Heat_distort::update(const Delta_time dt) {
-  return_if (dt <= 0);
-  return_if (dt >= 10);
-  return_if(flags.infinity_duration);
+  ret_if (dt <= 0);
+  ret_if (dt >= 10);
+  ret_if(flags.infinity_duration);
   
   if (cur_duration <= 0 && flags.repeat)
     restart();
@@ -24,7 +24,7 @@ void Heat_distort::update(const Delta_time dt) {
 }
 
 void Heat_distort::draw(Image& dst, const Veci offset) {
-  return_if(cur_duration <= 0 && !flags.infinity_duration);
+  ret_if(cur_duration <= 0 && !flags.infinity_duration);
   assert(dst);
 
   auto time_scale = safe_div(cur_duration, max_duration);

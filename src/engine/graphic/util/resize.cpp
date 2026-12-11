@@ -91,7 +91,7 @@ void zoom_x8(Sprite& dst) {
 }
 
 Image pixel_downscale_x3(cr<Image> src, Color_get_pattern cgp, Color_compute ccf) {
-  return_if (!src, src);
+  ret_if (!src, src);
 
   sconst std::unordered_map<Color_get_pattern, decltype(color_get_cross)*> cgp_table {
     {Color_get_pattern::cross, &color_get_cross},
@@ -299,8 +299,8 @@ real c11, real tx, real ty) {
 
 Image resize_bilinear(cr<Image> src, const uint NEW_SIZE_X, const uint NEW_SIZE_Y) {
   assert(src);
-  return_if(NEW_SIZE_X == scast<uint>(src.X) && NEW_SIZE_Y == scast<uint>(src.Y), src);
-  return_if(NEW_SIZE_X == 0 || NEW_SIZE_Y == 0, {});
+  ret_if(NEW_SIZE_X == scast<uint>(src.X) && NEW_SIZE_Y == scast<uint>(src.Y), src);
+  ret_if(NEW_SIZE_X == 0 || NEW_SIZE_Y == 0, {});
 
   Image ret(NEW_SIZE_X, NEW_SIZE_Y);
   const real scale_x = 1.0 / (scast<real>(NEW_SIZE_X) / src.X);
@@ -331,8 +331,8 @@ Image resize_bilinear(cr<Image> src, const uint NEW_SIZE_X, const uint NEW_SIZE_
 Image resize_area(cr<Image> src, const uint NEW_SIZE_X, const uint NEW_SIZE_Y) {
   // (c) Gemini
   assert(src);
-  return_if(NEW_SIZE_X == scast<uint>(src.X) && NEW_SIZE_Y == scast<uint>(src.Y), src);
-  return_if(NEW_SIZE_X == 0 || NEW_SIZE_Y == 0, {});
+  ret_if(NEW_SIZE_X == scast<uint>(src.X) && NEW_SIZE_Y == scast<uint>(src.Y), src);
+  ret_if(NEW_SIZE_X == 0 || NEW_SIZE_Y == 0, {});
 
   // при увеличении, area не подходит
   if (NEW_SIZE_X > scast<uint>(src.X) || NEW_SIZE_Y > scast<uint>(src.Y))
@@ -397,8 +397,8 @@ Image resize_area(cr<Image> src, const uint NEW_SIZE_X, const uint NEW_SIZE_Y) {
 
 Image resize_neighbor(cr<Image> src, const uint NEW_SIZE_X, const uint NEW_SIZE_Y) {
   assert(src);
-  return_if(NEW_SIZE_X == scast<uint>(src.X) && NEW_SIZE_Y == scast<uint>(src.Y), src);
-  return_if(NEW_SIZE_X == 0 || NEW_SIZE_Y == 0, {});
+  ret_if(NEW_SIZE_X == scast<uint>(src.X) && NEW_SIZE_Y == scast<uint>(src.Y), src);
+  ret_if(NEW_SIZE_X == 0 || NEW_SIZE_Y == 0, {});
 
   Image ret(NEW_SIZE_X, NEW_SIZE_Y);
   const real scale_x = 1.0 / (scast<real>(NEW_SIZE_X) / src.X);

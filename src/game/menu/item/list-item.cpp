@@ -12,14 +12,14 @@ cr<Default_select_getter> default_select_getter)
 void Menu_list_item::enable() { plus(); }
 
 void Menu_list_item::plus() {
-  return_if(m_items.empty());
+  ret_if(m_items.empty());
 
   m_selected = (m_selected + 1) % m_items.size();
   m_items.at(m_selected).action();
 }
 
 void Menu_list_item::minus() {
-  return_if(m_items.empty());
+  ret_if(m_items.empty());
 
   if (m_selected == 0)
     m_selected = m_items.size()-1;
@@ -37,7 +37,7 @@ utf32 Menu_list_item::to_text() const {
 utf32 Menu_list_item::get_description() const { return m_items.at(m_selected).desc; }
 
 void Menu_list_item::update(const Delta_time dt) {
-  return_if(m_items.empty());
+  ret_if(m_items.empty());
 
   if (_default_select_getter) {
     cauto overrided_idx = _default_select_getter();

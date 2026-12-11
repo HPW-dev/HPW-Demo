@@ -109,8 +109,8 @@ Str g_timer_name {"lin_bussy_loop_92"};
 
 void delay_sec(const Seconds seconds) {
   cauto local_delay = seconds - g_delay_error;
-  return_if(local_delay <= 0);
-  return_if(local_delay >= 3 * 60);
+  ret_if(local_delay <= 0);
+  ret_if(local_delay >= 3 * 60);
   assert(g_delay_pf);
   g_delay_pf(local_delay);
 }
