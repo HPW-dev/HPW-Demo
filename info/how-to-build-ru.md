@@ -29,3 +29,5 @@ python builder --no_lan
 Для дополнительных настроек: ```python builder -h```
 
 Чтобы собрать под x32 Windows с x64 хоста, юзать это: ```python builder -pre stable-x32 --no_lan -cxx "_путь_до_x32_gcc_" --windres "_путь_до_x32_windres_"```
+
+Чтобы потестить свежие билды, переключитесь на ветку ```git checkout testing``` и пересоберите.
