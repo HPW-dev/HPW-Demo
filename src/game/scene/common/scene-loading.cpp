@@ -43,14 +43,18 @@ static Image make_loading_screen(cr<Image> bg_image) {
   return dst;
 }
 
-Scene_loading::Scene_loading(std::function<void ()>&& _scene_maker)
+Scene_loading::Scene_loading(std::function<void ()>&& _scene_maker, bool cursed_bg)
 : scene_maker {_scene_maker}
 {
-  // найти в ресурсах загруженные картинки с фонами
+  const Str loading_dir = cursed_bg
+    ? "graphic/images/loading screens/cursed"
+    : "graphic/images/loading screens/normal";
+
+  // найти в ресурсах загруженные картинки с фонами 
   auto bg_names = get_all_res_names(false);
   // удалить всё что не содержит в названии logo
-  std::erase_if(bg_names, [](cr<Str> src) {
-    return src.find("graphic/images/loading screens/") == Str::npos;
+  std::erase_if(bg_names, [loading_dir](cr<Str> src) {
+    return src.find(loading_dir) == Str::npos;
   });
   assert(!bg_names.empty());
 

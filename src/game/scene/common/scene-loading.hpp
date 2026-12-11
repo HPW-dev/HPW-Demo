@@ -20,7 +20,10 @@ class Scene_loading final: public Scene {
 public:
   staticx Cstr NAME = "loading";
 
-  Scene_loading(std::function<void ()>&& _scene_maker);
+  /** @brief
+  * @param _scene_maker какую сцену запускать после загрузки.
+  * @param cursed_bg юзать ли фоны глич-уровней */
+  explicit Scene_loading(std::function<void ()>&& _scene_maker, bool cursed_bg=false);
   void update(const Delta_time dt) override;
   void draw(Image& dst) const override;
   inline Str name() const override { return NAME; }
