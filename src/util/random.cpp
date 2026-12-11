@@ -207,7 +207,7 @@ class Rnd_gen_pcg64 final: public Rnd_gen_base {
   }
 
 public:
-  explicit Rnd_gen_pcg64(cr<Seed> seed) {
+  explicit Rnd_gen_pcg64(cr<Seed> seed = {}) {
     splitmix64_seed = seed.old_seed;
 
     // Генерируем 128 бит начального состояния и 128 бит для потока (stream)
