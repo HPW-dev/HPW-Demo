@@ -1,13 +1,15 @@
 #include "pch.hpp"
 #include "cosmic-hunter.hpp"
+
 #include "engine/graphic/image/image.hpp"
 #include "game/core/entities.hpp"
 #include "game/core/common.hpp"
-#include "game/core/anims.hpp"
+#include "game/util/anim-mgr.hpp"
 #include "game/entity/player/player.hpp"
 #include "game/entity/util/anim-ctx-util.hpp"
 #include "game/entity/util/entity-util.hpp"
 #include "engine/physic/phys.hpp"
+
 
 // замедление вращения, когда мало хп
 struct Slowdown_while_damage {
@@ -109,7 +111,7 @@ struct Cosmic_hunter::Loader::Impl {
     cauto anim_node = config["animation"];
     assert(!anim_node.empty());
     cauto external_part_name = anim_node.value("foreground_name", Str{});
-    cauto external_anim = hpw::anim_mgr->find_anim(external_part_name).get();
+    cauto external_anim = anim_mgr::find_anim(external_part_name).get();
     _info.external_part.set_anim(external_anim);
     _info.initial_rot_spd = pps(anim_node.value("initial_rot_spd", real{8.0}));
     

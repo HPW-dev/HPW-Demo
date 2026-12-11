@@ -11,8 +11,8 @@
 namespace message {
 
 constx uint LINE_LIMIT = 22;
-static Messages m_messages {};
-static bool m_visible {true};
+static Messages g_messages {};
+static bool g_visible {true};
 
 
 // проверяет сообщение на валидность
@@ -26,12 +26,10 @@ static void test_message(cr<Msg> msg) {
     log_error << "Message_mgr: need impl for other colors";
 }
 
-void add(utf32 txt) {
-  add( Msg {
-    .text = txt,
-    .bf = &blend_diff
-  } );
-}
+void add(utf32 txt) { add( Msg {.text = txt, .bf = &blend_diff} ); }
+cr<Messages> get_all() { return g_messages; }
+void clear() { g_messages.clear(); }
+void set_visible(const bool enable) { g_visible = enable; }
 
 void add(Msg&& msg) {
   test_message(msg);
@@ -41,29 +39,17 @@ void add(Msg&& msg) {
     U" " + (msg.text_gen ? msg.text_gen() : U""));
 
   // показывать только определённое число сообщений на экране и не показывать старые
-  if (m_messages.size() >= LINE_LIMIT)
-    m_messages.pop_front();
+  if (g_messages.size() >= LINE_LIMIT)
+    g_messages.pop_front();
 
-  m_messages.emplace_back( std::move(msg) );
-}
-
-cr<Messages> get_all() {
-  return m_messages;
-}
-
-void clear() {
-  m_messages.clear();
-}
-
-void set_visible(const bool enable) {
-  m_visible = enable;
+  g_messages.emplace_back( std::move(msg) );
 }
 
 void update(const Delta_time dt) {
   assert(dt == hpw::target_tick_time);
 
   // обновить таймер жизни сообщений и удалить истёкшие
-  std::erase_if(m_messages, [dt](rauto msg) {
+  std::erase_if(g_messages, [dt](rauto msg) {
     bool ret = msg.lifetime <= 0;
     msg.lifetime -= dt;
     
@@ -75,11 +61,11 @@ void update(const Delta_time dt) {
 }
 
 void draw(Image& dst) {
-  ret_if( !m_visible );
+  ret_if( !g_visible );
 
   // определить какую область занимают все сообщения
   utf32 concated;
-  for (crauto msg: m_messages) {
+  for (crauto msg: g_messages) {
     concated += msg.text;
 
     if (msg.text_gen)
@@ -91,7 +77,7 @@ void draw(Image& dst) {
   Vec pos = center_point({dst.X, dst.Y}, graphic::font->text_size(concated));
 
   // нарисовать каждую строку со своими настройками
-  for (crauto msg: m_messages) {
+  for (crauto msg: g_messages) {
     auto text = msg.text;
     if (msg.text_gen)
       text += msg.text_gen();

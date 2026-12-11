@@ -1,15 +1,17 @@
 #include "pch.hpp"
 #include "anim-io.hpp"
+
 #include "anim.hpp"
 #include "frame.hpp"
-#include "game/util/store.hpp"
+#include "engine/graphic/sprite/sprite.hpp"
+#include "game/entity/util/hitbox.hpp"
 #include "game/util/resource-helper.hpp"
+#include "game/util/anim-mgr.hpp"
+#include "game/util/store.hpp"
 #include "game/core/entities.hpp"
 #include "game/core/sprites.hpp"
-#include "game/core/anims.hpp"
 #include "game/core/common.hpp"
-#include "game/entity/util/hitbox.hpp"
-#include "engine/graphic/sprite/sprite.hpp"
+
 
 inline void save_hitbox(cp<Anim> anim, nlohmann::json& root) {
   auto hitbox_source = anim->get_hitbox_source();
@@ -85,7 +87,7 @@ void read_anims(cr<nlohmann::json> src) {
     crauto anim_name {anim_names[i]};
     cauto anim_node = animations_node[anim_name];
     cauto anim = read_anim(anim_node);
-    hpw::anim_mgr->add_anim(anim_name, anim);
+    anim_mgr::add_anim(anim_name, anim);
   } // root tags
 } // read_anims
 
@@ -145,12 +147,11 @@ Shared<Anim> read_anim(cr<nlohmann::json> anim_node) {
 } // read_anim
 
 void save_anims(nlohmann::json& dst, cr<Str> save_path) {
-  assert (hpw::anim_mgr);
   log_info << "save all anims...";
   dst.clear();
 
   // нода с анимациями
-  auto anims = hpw::anim_mgr->get_anims();
+  auto anims = anim_mgr::get_anims();
   return_if (anims.empty());
   rauto animations_node = make_node(dst, "animations");
   for (crauto anim: anims) {

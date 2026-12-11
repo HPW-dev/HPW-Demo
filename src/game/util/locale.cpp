@@ -1,12 +1,13 @@
 #include "pch.hpp"
 #include "locale.hpp"
-#include "store.hpp"
-#include "util/file/file.hpp"
-#include "game/core/locales.hpp"
-#include "game/core/locales.hpp"
+
+#include "game/util/resource-helper.hpp"
 #include "game/util/locale.hpp"
 #include "game/util/config.hpp"
-#include "game/util/resource-helper.hpp"
+#include "game/core/locales.hpp"
+#include "util/file/file.hpp"
+#include "store.hpp"
+
 
 cr<utf32> get_locale_str(cr<Str> key) {
   if (hpw::store_locale) {

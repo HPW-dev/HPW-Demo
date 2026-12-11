@@ -1,8 +1,10 @@
 #pragma once
 #include <thirdparty/include/nlohmann/json_fwd.hpp>
 #include <optional>
-#include "util/unicode.hpp"
+
 #include "game/util/resource.hpp"
+#include "util/unicode.hpp"
+
 
 // менеджер локализованных строк
 class Locale final: public Resource {

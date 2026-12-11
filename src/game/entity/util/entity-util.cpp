@@ -1,32 +1,31 @@
 #include "pch.hpp"
 #include "entity-util.hpp"
 
-#include "anim-ctx.hpp"
-#include "game/core/common.hpp"
-#include "game/core/anims.hpp"
-#include "game/core/entities.hpp"
-#include "game/core/canvas.hpp"
-#include "game/core/core.hpp"
-#include "game/core/sounds.hpp"
-#include "game/util/sound-helper.hpp"
-#include "game/entity/entity.hpp"
+#include "game/entity/collider/collider-2d-tree.hpp"
 #include "game/entity/player/player.hpp"
 #include "game/entity/collidable.hpp"
 #include "game/entity/particle.hpp"
-#include "game/entity/collider/collider-2d-tree.hpp"
+#include "game/entity/entity.hpp"
 #include "engine/graphic/animation/frame.hpp"
 #include "engine/graphic/animation/anim.hpp"
 #include "engine/graphic/sprite/sprite.hpp"
 #include "engine/graphic/image/image.hpp"
 #include "engine/physic/phys.hpp"
+#include "game/util/sound-helper.hpp"
+#include "game/util/anim-mgr.hpp"
+#include "game/core/entities.hpp"
+#include "game/core/common.hpp"
+#include "game/core/canvas.hpp"
+#include "game/core/sounds.hpp"
+#include "game/core/core.hpp"
+#include "anim-ctx.hpp"
 
 
 static Uid m_entity_uid = 0;
 
 void add_anim(Entity& dst, cr<Str> anim_name) {
-  assert(hpw::anim_mgr);
   dst.anim_ctx = {};
-  auto anim = hpw::anim_mgr->find_anim(anim_name);
+  auto anim = anim_mgr::find_anim(anim_name);
   assert(anim);
   dst.anim_ctx.set_anim(anim.get());
 }

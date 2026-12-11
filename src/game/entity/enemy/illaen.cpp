@@ -1,18 +1,20 @@
 #include "pch.hpp"
 #include "illaen.hpp"
-#include "engine/graphic/image/image.hpp"
-#include "engine/graphic/animation/anim.hpp"
-#include "engine/graphic/effect/heat-distort.hpp"
+
 #include "engine/graphic/effect/heat-distort-util.hpp"
-#include "game/core/common.hpp"
-#include "game/core/entities.hpp"
-#include "game/core/anims.hpp"
-#include "game/core/canvas.hpp"
+#include "engine/graphic/effect/heat-distort.hpp"
+#include "engine/graphic/animation/anim.hpp"
+#include "engine/graphic/image/image.hpp"
+#include "game/entity/util/entity-util.hpp"
 #include "game/entity/player/player.hpp"
-#include "engine/physic/phys.hpp"
 #include "game/entity/util/anim-ctx.hpp"
 #include "game/entity/util/scatter.hpp"
-#include "game/entity/util/entity-util.hpp"
+#include "engine/physic/phys.hpp"
+#include "game/util/anim-mgr.hpp"
+#include "game/core/entities.hpp"
+#include "game/core/common.hpp"
+#include "game/core/canvas.hpp"
+
 
 Illaen::Illaen(): Proto_enemy(GET_SELF_TYPE) {}
 
@@ -62,8 +64,8 @@ struct Illaen::Loader::Impl {
 
   inline explicit Impl(cr<nlohmann::json> config) {
     /*cauto animations = config.get_v_str("animations");
-    m_info.state_1 = hpw::anim_mgr->find_anim(animations.at(0)).get();
-    m_info.state_2 = hpw::anim_mgr->find_anim(animations.at(1)).get();
+    m_info.state_1 = anim_mgr::find_anim(animations.at(0)).get();
+    m_info.state_2 = anim_mgr::find_anim(animations.at(1)).get();
     m_info.contour = make_light_mask(m_info.state_1->get_name(),
       m_info.state_1->get_name() + ".light_mask").get();
     m_info.eyes_open_timeout = Timer( config.get_real("eyes_open_timeout") );

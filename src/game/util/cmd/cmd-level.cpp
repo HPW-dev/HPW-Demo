@@ -1,13 +1,15 @@
 #include "pch.hpp"
 #include "cmd-level.hpp"
-#include "game/core/levels.hpp"
-#include "game/core/entities.hpp"
-#include "game/core/sounds.hpp"
-#include "game/util/game-archive.hpp"
-#include "game/util/animation-helper.hpp"
+
+#include "game/level/level-tutorial.hpp"
 #include "game/level/level-empty.hpp"
 #include "game/level/level-space.hpp"
-#include "game/level/level-tutorial.hpp"
+#include "game/util/game-archive.hpp"
+#include "game/util/anim-mgr.hpp"
+#include "game/core/entities.hpp"
+#include "game/core/levels.hpp"
+#include "game/core/sounds.hpp"
+
 
 // привязка имён уровней к их конструкторам
 static std::unordered_map<Str, Level_mgr::Maker> g_game_levels {
@@ -28,7 +30,7 @@ static inline void reload_resources() {
   hpw::sound_mgr->shutup();
   init_archive();
   hpw::entity_mgr->clear();
-  load_animations();
+  anim_mgr::load_animations();
   hpw::entity_mgr->register_types();
 }
 

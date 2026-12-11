@@ -1,10 +1,11 @@
 #include "pch.hpp"
 #include "anim-info.hpp"
-#include "game/core/anims.hpp"
-#include "game/util/anim-helper.hpp"
-#include "game/entity/entity.hpp"
-#include "game/entity/util/anim-ctx.hpp"
+
 #include "engine/graphic/util/graphic-util.hpp"
+#include "game/entity/util/anim-ctx.hpp"
+#include "game/entity/entity.hpp"
+#include "game/util/anim-mgr.hpp"
+
 
 void Anim_info::load(cr<nlohmann::json> node) {
   if (node.empty()) {
@@ -14,7 +15,7 @@ void Anim_info::load(cr<nlohmann::json> node) {
   
   auto anim_name = node.value("name", Str{});
   try {
-    anim = hpw::anim_mgr->find_anim(anim_name).get();
+    anim = anim_mgr::find_anim(anim_name).get();
   } catch (...) {
     log_debug << "нет анимации с именем\"" << anim_name << "\"";
   }
@@ -35,7 +36,7 @@ void Anim_info::load(cr<nlohmann::json> node) {
   // заюзать контур, если есть
   if (auto contour_bf_name = node.value("contour_bf", Str{});
   !contour_bf_name.empty() && !anim_name.empty()) {
-    light_mask_anim = make_light_mask(anim_name, anim_name + ".light_mask").get();
+    light_mask_anim = anim_mgr::make_light_mask(anim_name, anim_name + ".light_mask").get();
     contour_bf = find_blend_f(contour_bf_name);
   }
 } // load

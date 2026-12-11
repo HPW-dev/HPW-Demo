@@ -24,11 +24,11 @@
 #include "game/hud/hud-util.hpp"
 #include "game/util/post-effect/game-post-effects.hpp"
 #include "game/util/post-effect/post-effects.hpp"
-#include "game/util/animation-helper.hpp"
 #include "game/util/virt-joystick.hpp"
 #include "game/util/lag-detector.hpp"
 #include "game/util/replay-check.hpp"
 #include "game/util/score-table.hpp"
+#include "game/util/anim-mgr.hpp"
 #include "game/util/camera.hpp"
 #include "game/util/sync.hpp"
 #include "game/util/cmd/cmd.hpp"
@@ -124,7 +124,7 @@ Scene_game::Scene_game(const bool start_tutorial)
 
   init_shared<Effect_mgr>(graphic::post_effects);
   init_entitys();
-  load_animations();
+  anim_mgr::load_animations();
 
   hpw::entity_mgr->register_types();
   init_levels();
@@ -153,6 +153,7 @@ Scene_game::~Scene_game() {
   hpw::level_mgr = {};
   if (hpw::enable_replay)
     save_named_replay();
+  anim_mgr::clear();
 } // d-tor
 
 void Scene_game::update(const Delta_time dt) {

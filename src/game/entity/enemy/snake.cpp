@@ -1,18 +1,20 @@
 #include "pch.hpp"
 #include "snake.hpp"
-#include "engine/graphic/image/image.hpp"
-#include "engine/graphic/animation/anim.hpp"
-#include "engine/graphic/effect/heat-distort.hpp"
+
 #include "engine/graphic/effect/heat-distort-util.hpp"
-#include "game/core/common.hpp"
-#include "game/core/entities.hpp"
-#include "game/core/anims.hpp"
-#include "game/core/canvas.hpp"
-#include "game/entity/player/player.hpp"
-#include "engine/physic/phys.hpp"
-#include "game/entity/util/anim-ctx.hpp"
-#include "game/entity/util/scatter.hpp"
+#include "engine/graphic/effect/heat-distort.hpp"
+#include "engine/graphic/animation/anim.hpp"
+#include "engine/graphic/image/image.hpp"
 #include "game/entity/util/entity-util.hpp"
+#include "game/entity/util/anim-ctx.hpp"
+#include "game/entity/player/player.hpp"
+#include "game/entity/util/scatter.hpp"
+#include "game/util/anim-mgr.hpp"
+#include "engine/physic/phys.hpp"
+#include "game/core/entities.hpp"
+#include "game/core/common.hpp"
+#include "game/core/canvas.hpp"
+
 
 Enemy_snake_head::Enemy_snake_head(): Proto_enemy(GET_SELF_TYPE) {}
 Enemy_snake_tail::Enemy_snake_tail(): Proto_enemy(GET_SELF_TYPE) {}

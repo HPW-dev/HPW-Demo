@@ -19,8 +19,8 @@ struct Enemy_tutorial::Loader::Impl {
 
   inline explicit Impl(cr<nlohmann::json> config) {
     /*cauto animations = config.get_v_str("animations");
-    m_info.state_1 = hpw::anim_mgr->find_anim(animations.at(0)).get();
-    m_info.state_2 = hpw::anim_mgr->find_anim(animations.at(1)).get();
+    m_info.state_1 = anim_mgr::find_anim(animations.at(0)).get();
+    m_info.state_2 = anim_mgr::find_anim(animations.at(1)).get();
     m_info.contour = make_light_mask(m_info.state_1->get_name(),
       m_info.state_1->get_name() + ".light_mask").get();
     m_info.eyes_open_timeout = Timer( config.get_real("eyes_open_timeout") );
