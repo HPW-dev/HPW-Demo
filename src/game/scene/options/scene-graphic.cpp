@@ -46,6 +46,42 @@ void set_high_quality() {
   graphic::config.blur_mode = Blur_mode::high;
 }
 
+static void set_adaptive() {
+  graphic::toggle_vsync(false);
+  graphic::set_disable_frame_limit(false);
+  graphic::set_target_fps(graphic::get_target_vsync_fps());
+  graphic::config.motion_blur_mode = Motion_blur_mode::autoopt;
+  graphic::config.blur_mode = Blur_mode::autoopt;
+  graphic::config.blink_particles = true;
+  graphic::config.motion_blur_quality_mul = 1.0;
+  graphic::config.heat_distort_mode = Heat_distort_mode::autoopt;
+  graphic::config.double_buffering = true;
+  graphic::config.light_quality = Light_quality::medium;
+  /* graphic::frame_skip = 4; TODO
+  graphic::auto_frame_skip = true; */
+  graphic::config.enable_motion_interp = true;
+}
+
+static void set_default() {
+#ifdef DEBUG
+  set_adaptive();
+#else
+  set_high_quality();
+#endif
+}
+
+void reset_graphic() {
+  safe_call(Port::set_palette, Str(graphic::DEFAULT_PALETTE_FILE));
+  graphic::cur_test_image_path = graphic::DEFAULT_TEST_IMAGE;
+  safe_call(Port::set_resize_mode, graphic::config.default_resize_mode);
+  safe_call(Port::set_gamma, 1.0);
+  graphic::set_disable_frame_limit(false);
+  graphic::show_fps = false;
+  graphic::epges.clear();
+  set_default();
+  save_config();
+}
+
 struct Scene_graphic::Impl {
   Shared<Menu> _simple_menu {};
   Shared<Menu> _detailed_menu {};
@@ -72,30 +108,6 @@ struct Scene_graphic::Impl {
   inline void draw(Image& dst) const {
     iferror (_cur_menu.expired(), "menu ptr error");
     _cur_menu.lock()->draw(dst);
-  }
-
-  inline static void set_adaptive() {
-    graphic::toggle_vsync(false);
-    graphic::set_disable_frame_limit(false);
-    graphic::set_target_fps(graphic::get_target_vsync_fps());
-    graphic::config.motion_blur_mode = Motion_blur_mode::autoopt;
-    graphic::config.blur_mode = Blur_mode::autoopt;
-    graphic::config.blink_particles = true;
-    graphic::config.motion_blur_quality_mul = 1.0;
-    graphic::config.heat_distort_mode = Heat_distort_mode::autoopt;
-    graphic::config.double_buffering = true;
-    graphic::config.light_quality = Light_quality::medium;
-    /* graphic::frame_skip = 4; TODO
-    graphic::auto_frame_skip = true; */
-    graphic::config.enable_motion_interp = true;
-  }
-
-  inline static void set_default() {
-    #ifdef DEBUG
-      set_adaptive();
-    #else
-      set_high_quality();
-    #endif
   }
 
   inline static void set_high_plus_stream() {
@@ -334,17 +346,9 @@ struct Scene_graphic::Impl {
   }
 
   inline Shared<Menu_text_item> get_reset_item() {
-    return new_shared<Menu_text_item>(get_locale_str("common.reset"), [] {
-      safe_call(Port::set_palette, Str(graphic::DEFAULT_PALETTE_FILE));
-      graphic::cur_test_image_path = graphic::DEFAULT_TEST_IMAGE;
-      safe_call(Port::set_resize_mode, graphic::config.default_resize_mode);
-      safe_call(Port::set_gamma, 1.0);
-      graphic::set_disable_frame_limit(false);
-      graphic::show_fps = false;
-      graphic::epges.clear();
-      set_default();
+    return new_shared<Menu_text_item>( get_locale_str("common.reset"), [] {
+      reset_graphic();
       scene_mgr::back();
-      save_config();
     } );
   }
 

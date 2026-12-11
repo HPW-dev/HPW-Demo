@@ -22,5 +22,7 @@ public:
 
 // устанавлиевает выскоие настройки графики
 void set_high_quality();
+// сброс всех настроек графики (+ сохранение в конфиг)
+void reset_graphic();
 // пункт меню для выбора .dll/.so плагинов графики
 Shared<Menu_text_item> get_shared_plugin_item();

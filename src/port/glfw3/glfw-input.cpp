@@ -1,11 +1,13 @@
 #include "pch.hpp"
 #include "glfw-input.hpp"
 
-#include "glfw-context.hpp"
-#include "glfw-include.hpp"
+#include "game/scene/options/scene-graphic.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "port/port-keycodes.hpp"
 #include "game/core/common.hpp"
 #include "game/core/user.hpp"
+#include "glfw-context.hpp"
+#include "glfw-include.hpp"
 
 
 void Key_mapper::bind(hpw::keycode dst_hpw_key, int scancode) {
@@ -109,6 +111,14 @@ int key, int scancode, int action, int mods) {
       hpw::text_input_pos = 0;
     }
   }
+
+  // быстрый вызов настроек графики (Ctrl + g)
+  if (action == GLFW_PRESS && key == GLFW_KEY_G && mods == GLFW_MOD_CONTROL)
+    scene_mgr::add("graphic");
+  
+  // сброс настроек графики (Ctrl + r)
+  if (action == GLFW_PRESS && key == GLFW_KEY_R && mods == GLFW_MOD_CONTROL)
+    reset_graphic();
 }
 
 void mouse_button_cb(GLFWwindow* window,

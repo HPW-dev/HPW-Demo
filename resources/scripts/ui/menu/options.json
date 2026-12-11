@@ -2,7 +2,7 @@
   "title": "options.title",
   "items": [
     {
-      "title": "options.graphic",
+      "locale_prefix": "graphic_menu",
       "action": "graphic_opts"
     },
     {

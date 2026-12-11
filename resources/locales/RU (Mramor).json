@@ -102,8 +102,7 @@
   },
   "options": {
     "title": "опции",
-    "input": "управление",
-    "graphic": "графика"
+    "input": "управление"
   },
   "language_menu": {
     "name": "выбор zзыка",
@@ -118,6 +117,7 @@
   },
   "graphic_menu": {
     "title": "Настройки графики",
+    "desc": "Ctrl+G - быстрый вход\nCtrl+R - быстрый сброс настроек",
     "motion_blur_quality_mul": "качество размытиz движениz",
     "blink_particles": "мигание частиц",
     "disable_frame_limit": "без лимита",
