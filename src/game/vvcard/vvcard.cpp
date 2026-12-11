@@ -87,10 +87,6 @@ void operator()(cr<cmd::rect> cmd, Image& dst) {
 struct Sort_key {
   Layer layer;
   u32_t index;
-
-  bool operator<(cr<Sort_key> other) const noexcept {
-    return layer < other.layer;
-  }
 };
 
 static Vector<cmd::render_cmd> g_commands {}; // команды на рендер
@@ -108,7 +104,7 @@ void flush(Image& dst) {
   assert(dst);
 
   // одинаковые по уровню команды stable_sort не тронет
-  std::stable_sort(g_keys.begin(), g_keys.end());
+  std::ranges::stable_sort(g_keys, {}, &Sort_key::layer);
 
   // подать отрисовщику все команды:
   auto renderer = [&dst](crauto cmd) { g_executor(cmd, dst); };
