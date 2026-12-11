@@ -1,7 +1,6 @@
 #include "pch.hpp"
 #include "scene-game-options.hpp"
 
-#include "scene-nickname.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/image/image.hpp"
@@ -9,7 +8,6 @@
 #include "game/scene/scene-mgr.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/common.hpp"
 #include "game/core/user.hpp"
 #include "game/input/keys.hpp"
@@ -18,6 +16,7 @@
 #include "game/menu/item/text-item.hpp"
 #include "game/menu/item/bool-item.hpp"
 #include "game/menu/item/list-item.hpp"
+#include "scene-nickname.hpp"
 #include "port/port.hpp"
 
 
@@ -41,7 +40,7 @@ struct Scene_game_options::Impl {
     Menu_items menu_items {
       new_shared<Menu_text_item>(
         get_locale_str("nickname.title"),
-        []{ hpw::scene_mgr.add(new_shared<Scene_nickname>()); },
+        []{ scene_mgr::add(new_shared<Scene_nickname>()); },
         []{ return hpw::nickname; }
       ),
       new_shared<Menu_bool_item>(
@@ -73,7 +72,7 @@ struct Scene_game_options::Impl {
 
   // выходит из этого меню
   inline void goto_back() {
-    hpw::scene_mgr.back();
+    scene_mgr::back();
   }
 
   // пункт меню с настройкой приоритета процесса

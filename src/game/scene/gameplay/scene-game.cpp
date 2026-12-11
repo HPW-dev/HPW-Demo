@@ -16,7 +16,6 @@
 #include "game/core/entities.hpp"
 #include "game/core/replays.hpp"
 #include "game/core/levels.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/huds.hpp"
 #include "game/core/tasks.hpp"
 #include "game/core/debug.hpp"
@@ -162,17 +161,17 @@ void Scene_game::update(const Delta_time dt) {
 
   // input:
   if (is_pressed_once(hpw::keycode::escape))
-    hpw::scene_mgr.add(new_shared<Scene_game_pause>());
+    scene_mgr::add(new_shared<Scene_game_pause>());
   #ifdef DEBUG
     if (is_pressed_once(hpw::keycode::debug))
-      hpw::scene_mgr.add(new_shared<Scene_debug>());
+      scene_mgr::add(new_shared<Scene_debug>());
     if (is_pressed_once(hpw::keycode::fast_forward))
       graphic::set_fast_forward( !graphic::get_fast_forward() );
   #endif
 
   hpw::level_mgr->update(get_level_vel(), dt);
   if (hpw::level_mgr->end_of_levels) {
-    hpw::scene_mgr.back(3); // cur->loading screen->diffuculty->main menu
+    scene_mgr::back(3); // cur->loading screen->diffuculty->main menu
     log_debug << "уровни кончились, выход из сцены игры";
   }
 

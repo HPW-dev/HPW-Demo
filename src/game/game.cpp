@@ -7,7 +7,6 @@
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/tasks.hpp"
 #include "game/core/debug.hpp"
 #include "game/core/epges.hpp"
@@ -50,7 +49,7 @@ static void process_special_keys() {
 #ifdef DEBUG
   // консоль команд
   if (is_pressed_once(hpw::keycode::console)) {
-    hpw::scene_mgr.add(new_shared<Scene_cmd>());
+    scene_mgr::add(new_shared<Scene_cmd>());
     release(hpw::keycode::console); // клавиша должна отлипнуть, иначе будет вход и выход сразу
   }
 #endif
@@ -112,7 +111,7 @@ static void check_errors() {
   // ошибка при загрузке звуковой системы
   if (hpw::sound_mgr_init_error) {
     hpw::sound_mgr_init_error = false;
-    hpw::scene_mgr.add(new_shared<Scene_msgbox_enter>(
+    scene_mgr::add(new_shared<Scene_msgbox_enter>(
       get_locale_str("sound_settings.device_init_error"),
       get_locale_str("common.error"),
       []{}, 15. // автоскип предупреждения через несколько сек
@@ -123,7 +122,7 @@ static void check_errors() {
   if (hpw::multiple_apps) {
     log_warning << "multiwindow start";
     hpw::multiple_apps = false;
-    hpw::scene_mgr.add(new_shared<Scene_msgbox_enter>(
+    scene_mgr::add(new_shared<Scene_msgbox_enter>(
       get_locale_str("common.multiapp_warning"),
       get_locale_str("common.warning"),
       []{}, 15. // автоскип предупреждения через несколько сек
@@ -132,7 +131,7 @@ static void check_errors() {
 
   // пользовательские сообщения
   if (!hpw::user_warnings.empty()) {
-    hpw::scene_mgr.add( new_shared<Scene_msgbox_enter>(hpw::user_warnings, get_locale_str("common.warning")) );
+    scene_mgr::add( new_shared<Scene_msgbox_enter>(hpw::user_warnings, get_locale_str("common.warning")) );
     hpw::user_warnings.clear();
   }
 }
@@ -166,9 +165,9 @@ void init() {
 #endif
   if (hpw::empty_level_first) {
     log_info << "start debug level...";
-    hpw::scene_mgr.add("Scene_game");
+    scene_mgr::add("Scene_game");
   } else {
-    hpw::scene_mgr.add("Scene_epiwarn"); // отсюда в глав. меню попадаем
+    scene_mgr::add("Scene_epiwarn"); // отсюда в глав. меню попадаем
   }
 
   startup_script();
@@ -210,7 +209,7 @@ void update(Delta_time dt) {
     elif (hpw::enable_replay)
       replay_save_keys(); */
 
-    if ( !hpw::scene_mgr.update(dt) ) {
+    if ( !scene_mgr::update(dt) ) {
       log_debug << "scenes are over, call soft_exit";
       safe_call(Port::soft_exit);
     }
@@ -229,7 +228,7 @@ void render_canvas() {
 
   check_frame_skip();
   if (!graphic::skip_cur_frame) {
-    hpw::scene_mgr.draw(graphic::canvas);
+    scene_mgr::draw(graphic::canvas);
     post_draw(graphic::canvas);
   }
 
@@ -243,7 +242,7 @@ void finalize() {
   save_config();
 #endif
 
-  hpw::scene_mgr.clear();
+  scene_mgr::clear();
 }
 
 } // Game ns

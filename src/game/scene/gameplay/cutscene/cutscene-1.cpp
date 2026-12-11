@@ -4,7 +4,6 @@
 #include "engine/graphic/image/image.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/input/keys.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/fonts.hpp"
 
 
@@ -15,7 +14,7 @@ struct Cutscene_1::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
   }
 
   inline void draw(Image& dst) const {  

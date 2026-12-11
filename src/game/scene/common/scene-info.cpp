@@ -2,7 +2,6 @@
 
 #include "engine/graphic/image/image.hpp"
 #include "game/scene/scene-mgr.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
 
@@ -11,7 +10,7 @@ Scene_info::Scene_info() {}
 
 void Scene_info::update(const Delta_time dt) {
   if (is_pressed_once(hpw::keycode::escape))
-    hpw::scene_mgr.back();
+    scene_mgr::back();
 }
 
 void Scene_info::draw(Image& dst) const {

@@ -7,7 +7,6 @@
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/locale.hpp"
 #include "game/util/config.hpp"
-#include "game/core/scenes.hpp"
 #include "game/input/keys.hpp"
 #include "game/core/fonts.hpp"
 #include "port/port.hpp"
@@ -19,7 +18,7 @@ Scene_input::Scene_input() {
 
 void Scene_input::update(const Delta_time dt) {
   if (is_pressed_once(hpw::keycode::escape))
-    hpw::scene_mgr.back();
+    scene_mgr::back();
   menu->update(dt);
 }
 
@@ -66,14 +65,14 @@ void Scene_input::init_menu() {
   menu_items.emplace_back( new_shared<Menu_text_item> (
     get_locale_str("common.reset"), []{
       safe_call(Port::reset_keymap);
-      hpw::scene_mgr.back();
+      scene_mgr::back();
       save_config();
     }
   ) );
 
   menu_items.emplace_back (
     new_shared<Menu_text_item>(get_locale_str("input.exit_and_save"), []{
-      hpw::scene_mgr.back();
+      scene_mgr::back();
       save_config();
     } )
   );

@@ -8,7 +8,6 @@
 #include "game/scene/scene-mgr.hpp"
 #include "game/core/replays.hpp"
 #include "game/core/graphic.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
@@ -56,7 +55,7 @@ struct Scene_msgbox_enter::Impl {
       if (_action)
         _action();
         
-      hpw::scene_mgr.back();
+      scene_mgr::back();
     }
   }
 

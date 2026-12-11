@@ -1,16 +1,15 @@
 #include "pch.hpp"
 #include "scene-gamma.hpp"
 
-#include "game/scene/scene-mgr.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/image/image.hpp"
 #include "engine/graphic/font/font.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/sprites.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
 #include "game/util/locale.hpp"
@@ -45,7 +44,7 @@ struct Scene_gamma::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
     m_menu->update(dt);
   }
 
@@ -65,9 +64,9 @@ struct Scene_gamma::Impl {
       ),
       new_shared<Menu_text_item>( get_locale_str("common.reset"), []{
         safe_call(Port::set_gamma, 1.0);
-        hpw::scene_mgr.back();
+        scene_mgr::back();
       } ),
-      new_shared<Menu_text_item>( get_locale_str("common.exit"), []{ hpw::scene_mgr.back(); } ),
+      new_shared<Menu_text_item>( get_locale_str("common.exit"), []{ scene_mgr::back(); } ),
     }; // menu_items
 
     init_unique( m_menu,

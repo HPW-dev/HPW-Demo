@@ -10,7 +10,6 @@
 #include "game/util/resource-helper.hpp"
 #include "game/util/locale.hpp"
 #include "game/core/sprites.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/fonts.hpp"
 
 
@@ -65,7 +64,7 @@ void Scene_loading::update(const Delta_time dt) {
   // если сцена отработала, можно вернутся обратно
   if (used) {
     if (time_out-- <= 0) // защита от зацикливания
-      hpw::scene_mgr.back();
+      scene_mgr::back();
   }
 
   if (drawed && !used) {

@@ -1,13 +1,15 @@
 #include "pch.hpp"
 #include "scene-create-server.hpp"
+
+#include "engine/graphic/image/image.hpp"
 #include "game/menu/menu-from-json.hpp"
 #include "game/menu/item/item.hpp"
 #include "game/menu/menu.hpp"
-#include "game/core/scenes.hpp"
 #include "game/util/resource-helper.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/input/keys.hpp"
 #include "util/file/file.hpp"
-#include "engine/graphic/image/image.hpp"
+
 
 struct Scene_create_server::Impl {
   Unique<Menu> _menu {};
@@ -17,7 +19,7 @@ struct Scene_create_server::Impl {
       json_from_res("scripts/ui/menu/create server.json"),
       Action_table {
         /*{"goto_find_server_scene", Action_container( Action([]{
-          hpw::scene_mgr.add(new_shared<Scene_create_server>());
+          scene_mgr::add(new_shared<Scene_create_server>());
         }) )},*/
       }
     );
@@ -25,7 +27,7 @@ struct Scene_create_server::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     assert(_menu);
     _menu->update(dt);

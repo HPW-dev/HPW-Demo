@@ -3,7 +3,6 @@
 
 #include "game/scene/scene-mgr.hpp"
 #include "engine/graphic/image/image.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
 #include "game/util/score-table.hpp"
@@ -24,7 +23,7 @@ void Scene_record_table::init_menu() {
     ),
     new_shared<Menu_text_item>(
       get_locale_str("input.exit_and_save"),
-      [] { hpw::scene_mgr.back(); }
+      [] { scene_mgr::back(); }
     )
   };
 

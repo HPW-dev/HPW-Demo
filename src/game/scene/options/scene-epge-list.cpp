@@ -1,19 +1,19 @@
 #include "pch.hpp"
 #include "scene-epge-list.hpp"
 
-#include "scene-epge-config.hpp"
-#include "scene-test-image.hpp"
-#include "game/core/scenes.hpp"
-#include "game/core/epges.hpp"
-#include "game/input/keys.hpp"
-#include "game/util/locale.hpp"
-#include "game/util/glass-ball.hpp"
-#include "game/util/palette-helper.hpp"
+#include "engine/graphic/epge/epge-util.hpp"
 #include "game/menu/advanced-text-menu.hpp"
 #include "game/menu/item/text-item.hpp"
 #include "game/menu/item/list-item.hpp"
 #include "game/menu/menu-util.hpp"
-#include "engine/graphic/epge/epge-util.hpp"
+#include "game/util/palette-helper.hpp"
+#include "game/util/glass-ball.hpp"
+#include "game/util/locale.hpp"
+#include "game/scene/scene-mgr.hpp"
+#include "scene-epge-config.hpp"
+#include "scene-test-image.hpp"
+#include "game/core/epges.hpp"
+#include "game/input/keys.hpp"
 
 
 struct Scene_epge_list::Impl {
@@ -50,7 +50,7 @@ struct Scene_epge_list::Impl {
   }
 
   inline static void exit_from_scene() {
-    hpw::scene_mgr.back();
+    scene_mgr::back();
   }
 
   inline void init_menu() {
@@ -66,10 +66,10 @@ struct Scene_epge_list::Impl {
       menu_items.push_back( new_shared<Menu_text_item>(
         epge->localized_name(),
         [_name=name]{
-          hpw::scene_mgr.back();
+          scene_mgr::back();
           auto epge = make_epge(_name);
           assert(epge);
-          hpw::scene_mgr.add( new_shared<Scene_epge_config>(epge.get()) );
+          scene_mgr::add( new_shared<Scene_epge_config>(epge.get()) );
           graphic::epges.emplace_back(std::move(epge));
         },
         []{ return utf32{}; },

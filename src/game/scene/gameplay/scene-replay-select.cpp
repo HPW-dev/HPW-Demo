@@ -6,7 +6,6 @@
 #include "game/scene/scene-mgr.hpp"
 #include "game/core/replays.hpp"
 #include "game/core/common.hpp"
-#include "game/core/scenes.hpp"
 #include "game/menu/item/table-row-item.hpp"
 #include "game/menu/table-menu.hpp"
 #include "game/util/difficulty-helper.hpp"
@@ -26,7 +25,7 @@ struct Scene_replay_select::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
     menu->update(dt);
   }
 
@@ -62,10 +61,10 @@ struct Scene_replay_select::Impl {
       ret.emplace_back( new_shared<Menu_item_table_row>(
         [replay_info] { // запуск файла реплея
           iferror(replay_info.path.empty(), "отсутствует строка пути к файлу реплея");
-          hpw::scene_mgr.add(new_shared<Scene_loading>( [replay_info]{
+          scene_mgr::add(new_shared<Scene_loading>( [replay_info]{
             hpw::replay_read_mode = true;
             hpw::cur_replay_file_name = replay_info.path;
-            hpw::scene_mgr.add (
+            scene_mgr::add (
               new_shared<Scene_game>(replay_info.first_level_is_tutorial)
             );
           } ));

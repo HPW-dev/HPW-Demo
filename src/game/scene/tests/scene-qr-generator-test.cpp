@@ -1,18 +1,18 @@
 #include "pch.hpp"
 #include "scene-qr-generator-test.hpp"
 
-#include "game/core/scenes.hpp"
+#include "engine/graphic/util/util-templ.hpp"
+#include "engine/graphic/util/qr-gen.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
-#include "engine/graphic/util/util-templ.hpp"
-#include "engine/graphic/util/qr-gen.hpp"
 
 
 struct Scene_qr_generator_test::Impl {
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
   }
 
   inline void draw(Image& dst) const {

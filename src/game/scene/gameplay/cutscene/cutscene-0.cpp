@@ -3,7 +3,6 @@
 
 #include "game/scene/scene-mgr.hpp"
 #include "game/input/keys.hpp"
-#include "game/core/scenes.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/image/image.hpp"
@@ -108,7 +107,7 @@ struct Cutscene_0::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     space.update(dt);
   }

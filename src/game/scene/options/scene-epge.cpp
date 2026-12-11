@@ -1,24 +1,24 @@
 #include "pch.hpp"
 #include "scene-epge.hpp"
 
-#include "scene-epge-config.hpp"
-#include "scene-test-image.hpp"
-#include "scene-epge-list.hpp"
-#include "scene-graphic.hpp"
 #include "engine/graphic/epge/epge-util.hpp"
-#include "game/core/scenes.hpp"
-#include "game/core/canvas.hpp"
-#include "game/core/epges.hpp"
-#include "game/core/graphic.hpp"
-#include "game/input/keys.hpp"
-#include "game/util/locale.hpp"
-#include "game/util/config.hpp"
-#include "game/util/palette-helper.hpp"
-#include "game/util/glass-ball.hpp"
 #include "game/menu/advanced-text-menu.hpp"
 #include "game/menu/item/text-item.hpp"
 #include "game/menu/item/list-item.hpp"
 #include "game/menu/menu-util.hpp"
+#include "game/util/palette-helper.hpp"
+#include "game/util/glass-ball.hpp"
+#include "game/util/locale.hpp"
+#include "game/util/config.hpp"
+#include "game/scene/scene-mgr.hpp"
+#include "game/core/canvas.hpp"
+#include "game/core/epges.hpp"
+#include "game/core/graphic.hpp"
+#include "scene-epge-config.hpp"
+#include "scene-test-image.hpp"
+#include "scene-epge-list.hpp"
+#include "scene-graphic.hpp"
+#include "game/input/keys.hpp"
 
 
 struct Scene_epge::Impl {
@@ -38,7 +38,7 @@ struct Scene_epge::Impl {
       exit_from_scene();
 
     // при выборе эффекта менюшку надо дополнить
-    if (hpw::scene_mgr.status().came_back || _need_reinit_menu) {
+    if (scene_mgr::status().came_back || _need_reinit_menu) {
       init_menu();
       _need_reinit_menu = false;
     }
@@ -62,7 +62,7 @@ struct Scene_epge::Impl {
   }
 
   inline static void exit_from_scene() {
-    hpw::scene_mgr.back();
+    scene_mgr::back();
     save_config();
   }
 
@@ -70,7 +70,7 @@ struct Scene_epge::Impl {
     // кнопка добавить новый эффект
     Menu_items menu_items {
       new_shared<Menu_text_item>( get_locale_str("epge.add_new"),
-        []{ hpw::scene_mgr.add(new_shared<Scene_epge_list>()); } ),
+        []{ scene_mgr::add(new_shared<Scene_epge_list>()); } ),
     };
 
     if (!graphic::epges.empty())
@@ -85,7 +85,7 @@ struct Scene_epge::Impl {
 
       menu_items.emplace_back( new_shared<Menu_text_item>(
         epge_name,
-        [ptr=epge_ptr]{ hpw::scene_mgr.add(new_shared<Scene_epge_config>(ptr)); },
+        [ptr=epge_ptr]{ scene_mgr::add(new_shared<Scene_epge_config>(ptr)); },
         []{ return utf32{}; },
         epge_desc
       ) );

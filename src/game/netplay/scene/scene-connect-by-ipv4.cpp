@@ -1,13 +1,14 @@
 #include "pch.hpp"
 #include "scene-connect-by-ipv4.hpp"
+
+#include "engine/graphic/image/image.hpp"
+#include "game/util/resource-helper.hpp"
 #include "game/menu/menu-from-json.hpp"
 #include "game/menu/item/item.hpp"
 #include "game/menu/menu.hpp"
-#include "game/core/scenes.hpp"
-#include "game/util/resource-helper.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/input/keys.hpp"
 #include "util/file/file.hpp"
-#include "engine/graphic/image/image.hpp"
 
 struct Scene_connect_by_ipv4::Impl {
   Unique<Menu> _menu {};
@@ -17,7 +18,7 @@ struct Scene_connect_by_ipv4::Impl {
       json_from_res("scripts/ui/menu/connect by ipv4.json"),
       Action_table {
         /*{"goto_find_server_scene", Action_container( Action([]{
-          hpw::scene_mgr.add(new_shared<Scene_connect_by_ipv4>());
+          scene_mgr::add(new_shared<Scene_connect_by_ipv4>());
         }) )},*/
       }
     );
@@ -25,7 +26,7 @@ struct Scene_connect_by_ipv4::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     assert(_menu);
     _menu->update(dt);

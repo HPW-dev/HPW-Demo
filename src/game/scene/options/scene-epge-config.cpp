@@ -3,8 +3,8 @@
 
 #include "scene-test-image.hpp"
 #include "game/core/canvas.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/epges.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/input/keys.hpp"
 #include "game/util/locale.hpp"
 #include "game/util/palette-helper.hpp"
@@ -71,7 +71,7 @@ struct Scene_epge_config::Impl {
   }
 
   inline static void exit_from_scene() {
-    hpw::scene_mgr.back();
+    scene_mgr::back();
   }
 
   inline void init_menu() {

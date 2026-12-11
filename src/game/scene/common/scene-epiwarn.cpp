@@ -4,12 +4,13 @@
 #include "engine/graphic/util/graphic-util.hpp"
 #include "game/util/sprite-helper.hpp"
 #include "game/util/version.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/core/graphic.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
+
 
 // интерполятор для плавного нарастания яркости
 staticx inline real ease_in_out_cubic(real t) {
@@ -56,7 +57,7 @@ struct Scene_epiwarn::Impl {
 
   void update(const Delta_time dt) {
     if (_skip_me)
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     check_input();
 
@@ -74,7 +75,7 @@ struct Scene_epiwarn::Impl {
 
   void check_input() {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     if (is_pressed_once(hpw::keycode::enable))
       next_scene();
@@ -85,14 +86,14 @@ struct Scene_epiwarn::Impl {
 
     _skip_me = true;
     graphic::config.draw_border = _border_bkp;
-    hpw::scene_mgr.add("Scene_main_menu");
+    scene_mgr::add("Scene_main_menu");
 
     // спросить о языке при первом запуске
     if (hpw::first_start) {
       // набрать никнейм
-      hpw::scene_mgr.add("Scene_nickname");
+      scene_mgr::add("Scene_nickname");
       // выбрать язык
-      hpw::scene_mgr.add("Scene_locale_select");
+      scene_mgr::add("Scene_locale_select");
     }
   }
 

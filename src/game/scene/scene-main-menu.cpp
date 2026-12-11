@@ -4,6 +4,7 @@
 #include "game/scene/options/scene-options.hpp"
 #include "game/scene/options/scene-locale.hpp"
 #include "game/scene/common/scene-loading.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/util/resize.hpp"
@@ -19,7 +20,6 @@
 #include "game/util/locale.hpp"
 #include "game/core/sprites.hpp"
 #include "game/core/graphic.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/sounds.hpp"
 #include "game/core/fonts.hpp"
@@ -55,13 +55,13 @@ Scene_main_menu::~Scene_main_menu() {}
 void Scene_main_menu::update(const Delta_time dt) {
 #ifdef DEBUG
   if (is_pressed_once(hpw::keycode::escape))
-    hpw::scene_mgr.back();
+    scene_mgr::back();
 #endif
 
   assert(menu); menu->update(dt);
 
   // поменять фон возвращаясь из сцены
-  if (hpw::scene_mgr.status().came_back) {
+  if (scene_mgr::status().came_back) {
     if (hpw::bgp_for_menu.empty())
       hpw::bgp_for_menu = bgp::random_name();
     _bgp = bgp::make(hpw::bgp_for_menu);
@@ -71,7 +71,7 @@ void Scene_main_menu::update(const Delta_time dt) {
   assert(_bgp); _bgp->update(dt);
 
   // чтобы перезагрузить локализацию строк
-  if (hpw::scene_mgr.status().came_back)
+  if (scene_mgr::status().came_back)
     init_menu();
 }
 
@@ -135,25 +135,25 @@ void Scene_main_menu::init_menu() {
       #ifndef NO_GAMEPLAY
       // старт
       new_shared<Menu_text_item>(get_locale_str("main_menu.start"),
-        []{ hpw::scene_mgr.add(new_shared<Scene_difficulty>()); }),
+        []{ scene_mgr::add(new_shared<Scene_difficulty>()); }),
       #endif
         
       #ifdef USE_TESTS
       // меню тестов и отладки
       new_shared<Menu_text_item>(get_locale_str("tests.title"), []{
-        hpw::scene_mgr.add(new_shared<Scene_tests>());
+        scene_mgr::add(new_shared<Scene_tests>());
       }),
       #endif
 
       #ifdef USE_LAN
       // LAN
       new_shared<Menu_text_item>(get_locale_str("netplay.title"),
-        []{ hpw::scene_mgr.add(new_shared<Scene_netplay_menu>()); }),
+        []{ scene_mgr::add(new_shared<Scene_netplay_menu>()); }),
       #endif
 
       // смена языка
       new_shared<Menu_text_item>(hpw::locale_select_title,
-        []{ hpw::scene_mgr.add(new_shared<Scene_locale_select>()); }),
+        []{ scene_mgr::add(new_shared<Scene_locale_select>()); }),
 
       // сменить фон
       new_shared<Menu_text_item>(get_locale_str("main_menu.next_bg"), [this]{
@@ -165,15 +165,15 @@ void Scene_main_menu::init_menu() {
 
       // инфа о разрабах TODO
       /*new_shared<Menu_text_item>(get_locale_str("main_menu.info"), []{
-        hpw::scene_mgr.add(new_shared<Scene_info>());
+        scene_mgr::add(new_shared<Scene_info>());
       }),*/
 
       // опции
       new_shared<Menu_text_item>(get_locale_str("options.title"),
-        []{ hpw::scene_mgr.add(new_shared<Scene_options>()); }),
+        []{ scene_mgr::add(new_shared<Scene_options>()); }),
 
       // выйти из игры
-      new_shared<Menu_text_item>(get_locale_str("common.exit"), []{ hpw::scene_mgr.back(); }),
+      new_shared<Menu_text_item>(get_locale_str("common.exit"), []{ scene_mgr::back(); }),
     }
   ); // init menu
 

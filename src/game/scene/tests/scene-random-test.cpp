@@ -1,16 +1,16 @@
 #include "pch.hpp"
 #include "scene-random-test.hpp"
 
-#include "game/util/message.hpp"
-#include "game/core/sprites.hpp"
-#include "game/core/scenes.hpp"
-#include "game/core/canvas.hpp"
-#include "game/core/fonts.hpp"
-#include "game/util/plotter.hpp"
-#include "game/input/keys.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/util/resize.hpp"
+#include "game/scene/scene-mgr.hpp"
+#include "game/util/message.hpp"
+#include "game/util/plotter.hpp"
+#include "game/core/sprites.hpp"
+#include "game/core/canvas.hpp"
+#include "game/core/fonts.hpp"
+#include "game/input/keys.hpp"
 
 
 static utf32 g_gen_name {};
@@ -612,7 +612,7 @@ struct Scene_random_test::Impl {
   }
 
   inline void update(const Delta_time dt) {
-    if (is_pressed_once(hpw::keycode::escape)) hpw::scene_mgr.back();
+    if (is_pressed_once(hpw::keycode::escape)) scene_mgr::back();
     if (is_pressed_once(hpw::keycode::left))  set_test(-1);
     if (is_pressed_once(hpw::keycode::right)) set_test(+1);
 

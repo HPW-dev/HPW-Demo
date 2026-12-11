@@ -1,14 +1,14 @@
 #include "pch.hpp"
 #include "scene-interpolation-test.hpp"
 
-#include "game/util/message.hpp"
-#include "game/core/sprites.hpp"
-#include "game/core/scenes.hpp"
-#include "game/core/canvas.hpp"
-#include "game/input/keys.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/util/resize.hpp"
+#include "game/scene/scene-mgr.hpp"
+#include "game/util/message.hpp"
+#include "game/core/sprites.hpp"
+#include "game/core/canvas.hpp"
+#include "game/input/keys.hpp"
 
 
 struct Scene_interpolation_test::Impl {
@@ -48,7 +48,7 @@ struct Scene_interpolation_test::Impl {
     if (is_pressed_once(hpw::keycode::right)) next_resizer(+1);
     if (is_pressed_once(hpw::keycode::up)) add_speed(+0.01);
     if (is_pressed_once(hpw::keycode::down)) add_speed(-0.01);
-    if (is_pressed_once(hpw::keycode::escape)) hpw::scene_mgr.back();
+    if (is_pressed_once(hpw::keycode::escape)) scene_mgr::back();
     
     update_zoom(dt);
   }

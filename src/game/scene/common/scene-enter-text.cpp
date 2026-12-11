@@ -2,7 +2,7 @@
 #include "scene-enter-text.hpp"
 
 #include "engine/graphic/image/image.hpp"
-#include "game/core/scenes.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/core/fonts.hpp"
 #include "game/core/user.hpp"
 #include "game/util/locale.hpp"
@@ -87,7 +87,7 @@ struct Scene_enter_text::Impl {
   }
 
   inline static void exit_from_scene() {
-    hpw::scene_mgr.back();
+    scene_mgr::back();
   }
 }; // Impl
 

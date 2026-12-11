@@ -14,9 +14,9 @@
 #endif
 
 #include "game/scene/scene-util.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/canvas.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/tasks.hpp"
 #include "game/core/debug.hpp"
 #include "game/core/core.hpp"
@@ -353,22 +353,22 @@ void scene_select(Cmd_maker& command, Cmd& console, cr<Strs> args) {
   for (uint i = 1; i < args.size(); ++i)
     name += args[i] + " ";
   name.resize(name.size()-1);
-  hpw::scene_mgr.add(name);
+  scene_mgr::add(name);
 }
 
 void scene_back(Cmd_maker& command, Cmd& console, cr<Strs> args) {
   if (args.size() < 2) {
-    hpw::scene_mgr.back();
+    scene_mgr::back();
   } else {
     auto num = std::stoi(args.at(1));
-    hpw::scene_mgr.back(num);
+    scene_mgr::back(num);
   }
 }
 
 void scene_order(Cmd_maker& command, Cmd& console, cr<Strs> args) {
   std::stringstream txt;
   txt << "\nScenes:\n";
-  cauto scenes = hpw::scene_mgr.names();
+  cauto scenes = scene_mgr::names();
   for (uint i = 0; crauto scene: scenes)
     txt << ++i << ". " << scene << "\n";
   console.print(txt.str());

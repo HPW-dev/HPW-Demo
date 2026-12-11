@@ -118,7 +118,7 @@ public:
       + " \"" + (_path) + "\"";
     log_info << ("Error: " + msg + '\n', Log_stream::warning);
     cauto title = get_locale_str("common.error");
-    hpw::scene_mgr.add(new_shared<Scene_msgbox_enter>(utf8_to_32(msg), title));
+    scene_mgr::add(new_shared<Scene_msgbox_enter>(utf8_to_32(msg), title));
     this->kill();
   }
 };

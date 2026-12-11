@@ -1,10 +1,11 @@
 #include "pch.hpp"
 #include "scene-find-server.hpp"
+
 #include "game/menu/menu-from-json.hpp"
 #include "game/menu/item/item.hpp"
 #include "game/menu/menu.hpp"
-#include "game/core/scenes.hpp"
 #include "game/util/resource-helper.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/input/keys.hpp"
 #include "util/file/file.hpp"
 //#include "util/net/tcp-mgr.hpp"
@@ -16,14 +17,14 @@ struct Scene_find_server::Impl {
   inline Impl() {
     _menu = menu_from_json(json_from_res("scripts/ui/menu/find server.json"), Action_table {
         /*{"goto_find_server_scene", Action_container( Action([]{
-          hpw::scene_mgr.add(new_shared<Scene_find_server>());
+          scene_mgr::add(new_shared<Scene_find_server>());
         }) )},*/
     } );
   }
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     assert(_menu);
     _menu->update(dt);

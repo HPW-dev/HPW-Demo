@@ -1,7 +1,7 @@
 #include "pch.hpp"
 #include "scene-empty.hpp"
 
-#include "game/core/scenes.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/core/canvas.hpp"
 #include "game/input/keys.hpp"
 
@@ -11,7 +11,7 @@ struct Scene_empty::Impl {
 
   inline void update(const Delta_time dt) {
     // можно только выйти
-    if (is_pressed_once(hpw::keycode::escape)) hpw::scene_mgr.back();
+    if (is_pressed_once(hpw::keycode::escape)) scene_mgr::back();
   }
 
   inline void draw(Image& _) const {

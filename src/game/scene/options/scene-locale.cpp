@@ -1,12 +1,12 @@
 #include "pch.hpp"
 #include "scene-locale.hpp"
 
-#include "game/core/scenes.hpp"
-#include "game/core/common.hpp"
-#include "game/util/resource-helper.hpp"
-#include "game/util/locale.hpp"
 #include "game/menu/item/table-row-item.hpp"
 #include "game/menu/table-menu.hpp"
+#include "game/scene/scene-mgr.hpp"
+#include "game/util/resource-helper.hpp"
+#include "game/util/locale.hpp"
+#include "game/core/common.hpp"
 #include "game/input/keys.hpp"
 #include "util/file/file.hpp"
 
@@ -72,7 +72,7 @@ struct Scene_locale_select::Impl {
       auto item = new_shared<Menu_item_table_row>(
         [info]{
           load_locale(to_res_path(info.path));
-          hpw::scene_mgr.back();
+          scene_mgr::back();
         },
         Menu_item_table_row::Content_getters {
           [info]{ return info.name; },
@@ -87,7 +87,7 @@ struct Scene_locale_select::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     _menu->update(dt);
   }

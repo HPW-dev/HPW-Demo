@@ -6,7 +6,6 @@
 #include "game/scene/gameplay/scene-game.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/core/replays.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/sounds.hpp"
@@ -35,7 +34,7 @@ struct Scene_gameover::Impl {
 
   inline void update(const Delta_time dt) {
     if (hpw::replay_read_mode)
-      hpw::scene_mgr.back(2); // cur->gameover->replay-select
+      scene_mgr::back(2); // cur->gameover->replay-select
 
     menu->update(dt);
   }
@@ -49,11 +48,11 @@ struct Scene_gameover::Impl {
     Menu_items items;
     items.push_back (
       new_shared<Menu_text_item>( get_locale_str("gameover.try_again"), []{
-        hpw::scene_mgr.back(3); // cur->game->load screen->difficulty menu
+        scene_mgr::back(3); // cur->game->load screen->difficulty menu
         // перезапуск игры
-        hpw::scene_mgr.add(new_shared<Scene_loading>( []{
+        scene_mgr::add(new_shared<Scene_loading>( []{
           hpw::replay_read_mode = false;
-          hpw::scene_mgr.add(new_shared<Scene_game>());
+          scene_mgr::add(new_shared<Scene_game>());
         } ));
       } )
     );
@@ -102,7 +101,7 @@ struct Scene_gameover::Impl {
       }
     }
 
-    hpw::scene_mgr.back(4); // cur -> game -> load screen -> difficulty menu -> main menu
+    scene_mgr::back(4); // cur -> game -> load screen -> difficulty menu -> main menu
   }
 }; // impl
 

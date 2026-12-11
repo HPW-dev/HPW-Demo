@@ -8,8 +8,8 @@
 #include "game/util/locale.hpp"
 #include "game/bgp/bgp-util.hpp"
 #include "game/bgp/bgp.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/input/keys.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/bgps.hpp"
 
 
@@ -79,18 +79,18 @@ struct Scene_bgp_select::Impl {
     }
 
     // выйти
-    items.push_back(new_shared<Menu_text_item>(get_locale_str("common.back"), []{ hpw::scene_mgr.back(); }));
+    items.push_back(new_shared<Menu_text_item>(get_locale_str("common.back"), []{ scene_mgr::back(); }));
     
     return items;
   }
 
   inline void _update_input(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
     
     // при выборе тоже выходить
     if (is_pressed_once(hpw::keycode::enable))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     // если долго не нежимать, то меню скроется с экрана
     if (is_any_key_pressed()) {

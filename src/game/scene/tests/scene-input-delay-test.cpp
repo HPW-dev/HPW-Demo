@@ -1,17 +1,17 @@
 #include "pch.hpp"
 #include "scene-input-delay-test.hpp"
 
-#include "game/core/scenes.hpp"
-#include "game/core/canvas.hpp"
-#include "game/core/fonts.hpp"
-#include "game/util/vec-helper.hpp"
-#include "game/util/locale.hpp"
-#include "game/input/keys.hpp"
-#include "util/full-stats.hpp"
-#include "util/min-max.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/font/font-util.hpp"
+#include "game/scene/scene-mgr.hpp"
+#include "game/util/vec-helper.hpp"
+#include "game/util/locale.hpp"
+#include "game/core/canvas.hpp"
+#include "game/core/fonts.hpp"
+#include "game/input/keys.hpp"
+#include "util/full-stats.hpp"
+#include "util/min-max.hpp"
 #include "port/port.hpp"
 
 
@@ -52,7 +52,7 @@ struct Scene_input_delay_test::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     if (is_pressed_once(hpw::keycode::bomb)) {
       _reset_point();

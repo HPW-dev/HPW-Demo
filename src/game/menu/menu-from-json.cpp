@@ -2,11 +2,12 @@
 #include "menu-from-json.hpp"
 
 #include "game/scene/options/scene-locale.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/menu/item/text-item.hpp"
 #include "game/util/locale.hpp"
-#include "game/core/scenes.hpp"
 #include "advanced-text-menu.hpp"
 #include "menu.hpp"
+
 
 inline static Shared<Menu_item> make_text_item(
 cr<nlohmann::json> item_node, cr<Action_table> actions) {
@@ -44,13 +45,13 @@ cr<nlohmann::json> item_node, cr<Action_table> actions) {
 }
 
 inline static Shared<Menu_item> make_back_item(cr<nlohmann::json> item_node, cr<Action_table> actions)
-  { return new_shared<Menu_text_item>(get_locale_str("common.back"), []{ hpw::scene_mgr.back(); }); }
+  { return new_shared<Menu_text_item>(get_locale_str("common.back"), []{ scene_mgr::back(); }); }
 
 inline static Shared<Menu_item> make_locale_select_item(cr<nlohmann::json> item_node, cr<Action_table> actions)
-  { return new_shared<Menu_text_item>(hpw::locale_select_title, []{ hpw::scene_mgr.add(new_shared<Scene_locale_select>()); }); }
+  { return new_shared<Menu_text_item>(hpw::locale_select_title, []{ scene_mgr::add(new_shared<Scene_locale_select>()); }); }
 
 inline static Shared<Menu_item> make_exit_item(cr<nlohmann::json> item_node, cr<Action_table> actions)
-  { return new_shared<Menu_text_item>(get_locale_str("common.exit"), []{ hpw::scene_mgr.back(); }); }
+  { return new_shared<Menu_text_item>(get_locale_str("common.exit"), []{ scene_mgr::back(); }); }
 
 inline static Shared<Menu_item> make_menu_item(cr<nlohmann::json> item_node, cr<Action_table> actions) {
   assert(!item_node.empty());

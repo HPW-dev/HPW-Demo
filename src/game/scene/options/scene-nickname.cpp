@@ -1,16 +1,16 @@
 #include "pch.hpp"
 #include "scene-nickname.hpp"
 
-#include "game/core/scenes.hpp"
-#include "game/core/common.hpp"
-#include "game/core/fonts.hpp"
-#include "game/core/user.hpp"
+#include "engine/graphic/font/font-util.hpp"
+#include "engine/graphic/image/image.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/util/vec-helper.hpp"
 #include "game/util/locale.hpp"
 #include "game/util/sync.hpp"
 #include "game/input/keys.hpp"
-#include "engine/graphic/font/font-util.hpp"
-#include "engine/graphic/image/image.hpp"
+#include "game/core/common.hpp"
+#include "game/core/fonts.hpp"
+#include "game/core/user.hpp"
 
 
 struct Scene_nickname::Impl {
@@ -94,7 +94,7 @@ struct Scene_nickname::Impl {
 
   inline static void exit() {
     hpw::text_input_mode = false;
-    hpw::scene_mgr.back();
+    scene_mgr::back();
   }
 
   static inline utf32 to_lower_u32(utf32 str) {

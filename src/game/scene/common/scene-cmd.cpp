@@ -4,10 +4,10 @@
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/image/image.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/util/message.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/fonts.hpp"
 #include "game/core/user.hpp"
 #include "game/input/keys.hpp"
@@ -33,9 +33,9 @@ struct Scene_cmd::Impl {
   inline void update(const Delta_time dt) {
     // выход
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
     if (is_pressed_once(hpw::keycode::console)) {
-      hpw::scene_mgr.back();
+      scene_mgr::back();
       release(hpw::keycode::console); // иначе отсюда не выйти
     }
     // стирание текста

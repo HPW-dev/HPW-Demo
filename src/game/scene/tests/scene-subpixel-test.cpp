@@ -1,12 +1,12 @@
 #include "pch.hpp"
 #include "scene-subpixel-test.hpp"
 
-#include "game/util/message.hpp"
-#include "game/core/scenes.hpp"
-#include "game/core/canvas.hpp"
-#include "game/input/keys.hpp"
 #include "engine/graphic/util/util-templ.hpp"
 #include "engine/graphic/util/resize.hpp"
+#include "game/scene/scene-mgr.hpp"
+#include "game/util/message.hpp"
+#include "game/core/canvas.hpp"
+#include "game/input/keys.hpp"
 
 
 struct Scene_subpixel_test::Impl {
@@ -32,7 +32,7 @@ struct Scene_subpixel_test::Impl {
   }
 
   inline void update(const Delta_time dt) {
-    if (is_pressed_once(hpw::keycode::escape)) hpw::scene_mgr.back();
+    if (is_pressed_once(hpw::keycode::escape)) scene_mgr::back();
     if (is_pressed_once(hpw::keycode::mode))   next_scale();
     if (is_pressed_once(hpw::keycode::up))     speed_up();
     if (is_pressed_once(hpw::keycode::down))   speed_down();

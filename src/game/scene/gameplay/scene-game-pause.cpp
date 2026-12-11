@@ -4,7 +4,6 @@
 #include "game/scene/options/scene-options.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/core/replays.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/sounds.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
@@ -23,7 +22,7 @@ Scene_game_pause::Scene_game_pause() {
 
 void Scene_game_pause::update(const Delta_time dt) {
   if (is_pressed_once(hpw::keycode::escape)) {
-    hpw::scene_mgr.back(); // возврат в игру
+    scene_mgr::back(); // возврат в игру
     hpw::sound_mgr->continue_all();
   }
   menu->update(dt);
@@ -39,17 +38,17 @@ void Scene_game_pause::init_menu() {
   init_shared<Text_menu>( menu,
     Menu_items {
       new_shared<Menu_text_item>(get_locale_str("common.continue"),
-        []{ hpw::scene_mgr.back(); }),
+        []{ scene_mgr::back(); }),
       new_shared<Menu_text_item>(get_locale_str("options.title"),
-        []{ hpw::scene_mgr.add(new_shared<Scene_options>()); }),
+        []{ scene_mgr::add(new_shared<Scene_options>()); }),
       new_shared<Menu_text_item>(get_locale_str("pause.screenshot"),
         []{ safe_call(Port::make_screenshot); }),
       palette_list_item(),
       new_shared<Menu_text_item>(get_locale_str("pause.main_menu"), []{
-        hpw::scene_mgr.back(3); // cur->пауза->игровой процесс->окно загрузки
+        scene_mgr::back(3); // cur->пауза->игровой процесс->окно загрузки
         // в реплее в выбор сложности не заходим (TODO может поменяться)
         if (!hpw::replay_read_mode) {
-          hpw::scene_mgr.back(); // выйти из меню выбора сложности
+          scene_mgr::back(); // выйти из меню выбора сложности
           hpw::replay = {};
         }
       }),

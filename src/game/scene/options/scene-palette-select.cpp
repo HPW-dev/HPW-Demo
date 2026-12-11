@@ -9,7 +9,6 @@
 #include "engine/graphic/image/image.hpp"
 #include "game/core/sprites.hpp"
 #include "game/core/graphic.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
 #include "game/util/locale.hpp"
@@ -43,7 +42,7 @@ struct Scene_palette_select::Impl {
 
   inline void update(const Delta_time dt) {
     if (is_pressed_once(hpw::keycode::escape))
-      hpw::scene_mgr.back();
+      scene_mgr::back();
 
     _menu->update(dt);
     if (_show_gb)
@@ -88,7 +87,7 @@ struct Scene_palette_select::Impl {
           init_menu();
         }),
         new_shared<Menu_text_item>(get_locale_str("common.back"),
-          []{ hpw::scene_mgr.back(); }),
+          []{ scene_mgr::back(); }),
       },
 
       Vec{30, 25}, menu_config

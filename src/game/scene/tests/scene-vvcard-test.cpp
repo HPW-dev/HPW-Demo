@@ -3,13 +3,13 @@
 
 #include "engine/graphic/util/graphic-util.hpp"
 #include "engine/graphic/util/util-templ.hpp"
-#include "engine/physic/phys.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/util/sprite-helper.hpp"
 #include "game/util/vec-helper.hpp"
 #include "game/util/message.hpp"
 #include "game/util/sync.hpp"
+#include "engine/physic/phys.hpp"
 #include "game/vvcard/vvcard.hpp"
-#include "game/core/scenes.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
 #include "game/core/core.hpp"
@@ -74,7 +74,7 @@ struct Scene_vvcard_test::Impl {
     if (is_pressed_once(hpw::keycode::right))  change_mode();
     if (is_pressed_once(hpw::keycode::up))     reset_objects(_objects_count + 250);
     if (is_pressed_once(hpw::keycode::down))   reset_objects(_objects_count - 250);
-    if (is_pressed_once(hpw::keycode::escape)) hpw::scene_mgr.back();
+    if (is_pressed_once(hpw::keycode::escape)) scene_mgr::back();
   
     for (rauto o: _objects)
       o.update(dt);

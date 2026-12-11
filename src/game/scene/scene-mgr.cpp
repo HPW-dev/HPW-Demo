@@ -1,105 +1,96 @@
 #include "pch.hpp"
 #include "scene-mgr.hpp"
 
-#include "scene.hpp"
-#include "scene-util.hpp"
 #include "util/action.hpp"
+#include "scene-util.hpp"
+#include "scene.hpp"
 
-struct Scene_mgr::Impl {
-  using Scenes = Vector<Shared<Scene>>;
-  Status _status {};
-  Scenes _scenes {};
-  std::queue<Action> _actions {};
 
-  inline void add(cr<Shared<Scene>> scene) {
-    assert(scene);
+namespace scene_mgr {
 
-    _actions.emplace([this, scene]{
-      _scenes.emplace_back(std::move(scene));
-      _status.next_scene = true;
-      _status.empty = false;
-    });
+using Scenes = Vector<Shared<Scene>>;
+static Status g_status {};
+static Scenes g_scenes {};
+static std::queue<Action> g_actions {};
+
+
+void add(cr<Shared<Scene>> scene) {
+  assert(scene);
+
+  g_actions.emplace([&, scene]{
+    g_scenes.emplace_back(std::move(scene));
+    g_status.next_scene = true;
+    g_status.empty = false;
+  });
+}
+
+void add(cr<Str> name) {
+  try {
+    add(find_scene(name));
+  } catch (...) {
+    error("error while going to scene \"" + name + "\"");
   }
+}
 
-  inline void add(cr<Str> name) {
-    try {
-      add(find_scene(name));
-    } catch (...) {
-      error("error while going to scene \"" + name + "\"");
-    }
+bool update(Delta_time dt) {
+  ret_if (g_scenes.empty() && g_actions.empty(), false);
+
+  g_status.next_scene = false;
+  g_status.came_back = false;
+
+  while (!g_actions.empty()) {
+    g_actions.front()();
+    g_actions.pop();
   }
+  g_status.empty = g_scenes.empty();
 
-  inline bool update(Delta_time dt) {
-    ret_if (_scenes.empty() && _actions.empty(), false);
-
-    _status.next_scene = false;
-    _status.came_back = false;
-
-    while (!_actions.empty()) {
-      _actions.front()();
-      _actions.pop();
-    }
-    _status.empty = _scenes.empty();
-
-    cauto cur = current();
-    ret_if (!cur, false);
+  cauto cur = current();
+  ret_if (!cur, false);
       
-    cur->update(dt);
-    return true;
+  cur->update(dt);
+  return true;
+}
+
+void draw(Image& dst) {
+  ret_if (g_scenes.empty());
+  cauto cur = current();
+  assert(cur);
+  cur->draw(dst);
+}
+
+void back(uint count) {
+  cfor (i, count) {
+    g_actions.emplace ( [&] {
+      if (!g_scenes.empty()) {
+        g_scenes.pop_back();
+        g_status.came_back = true;
+      } else {
+        g_status.empty = true;
+      }
+    } );
   }
+}
 
-  inline void draw(Image& dst) const {
-    ret_if (_scenes.empty());
-    cauto cur = current();
-    assert(cur);
-    cur->draw(dst);
-  }
+Shared<Scene> current() {
+  ret_if (!g_scenes.empty(), g_scenes.back());
+  return {};
+}
 
-  inline void back(uint count) {
-    cfor (i, count)
-      _actions.emplace ( [this] {
-        if (!_scenes.empty()) {
-          _scenes.pop_back();
-          _status.came_back = true;
-        } else {
-          _status.empty = true;
-        }
-      } );
-  }
+Strs names() {
+  Strs ret;
+  for (crauto scene: g_scenes)
+    ret.emplace_back(scene->name());
+  return ret;
+}
 
-  inline Shared<Scene> current() const {
-    ret_if (!_scenes.empty(), _scenes.back());
-    return {};
-  }
+cr<Status> status() { return g_status; }
 
-  inline Strs names() const {
-    Strs ret;
+void clear() {
+  g_status.came_back = false;
+  g_status.next_scene = false;
+  g_status.empty = true;
+  g_actions = {};
+  g_scenes.clear();
+}
 
-    for (crauto scene: _scenes)
-      ret.emplace_back(scene->name());
-
-    return ret;
-  }
-
-  inline cr<Status> status() const { return _status; }
-
-  inline void clear() {
-    _status.came_back = false;
-    _status.next_scene = false;
-    _status.empty = true;
-    _actions = {};
-    _scenes.clear();
-  }
-}; // Impl
-
-Scene_mgr::Scene_mgr(): _impl {new_unique<Impl>()} {}
-Scene_mgr::~Scene_mgr() {}
-void Scene_mgr::add(cr<Shared<Scene>> scene) { _impl->add(scene); }
-void Scene_mgr::add(cr<Str> name) { _impl->add(name); }
-bool Scene_mgr::update(Delta_time dt) { return _impl->update(dt); }
-void Scene_mgr::draw(Image& dst) const { _impl->draw(dst); }
-void Scene_mgr::back(uint count) { _impl->back(count); }
-Shared<Scene> Scene_mgr::current() const { return _impl->current(); }
-Strs Scene_mgr::names() const { return _impl->names(); }
-cr<Scene_mgr::Status> Scene_mgr::status() const { return _impl->status(); }
-void Scene_mgr::clear() { _impl->clear(); }
+} // scene_mgr ns

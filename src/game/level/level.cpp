@@ -5,7 +5,6 @@
 #include "game/scene/scene-mgr.hpp"
 #include "game/entity/player/player.hpp"
 #include "game/core/entities.hpp"
-#include "game/core/scenes.hpp"
 #ifdef CLD_DEBUG
 #include "game/core/debug.hpp"
 #include "util/unicode.hpp"
@@ -23,7 +22,7 @@ struct Level::Impl {
   : _master {master}
   {
     _master.on_player_death_action = [] {
-      hpw::scene_mgr.add( new_shared<Scene_gameover>() );
+      scene_mgr::add( new_shared<Scene_gameover>() );
     };
   }
 

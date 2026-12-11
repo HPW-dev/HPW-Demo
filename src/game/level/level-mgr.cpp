@@ -1,17 +1,19 @@
 #include "pch.hpp"
-#include "level.hpp"
 #include "level-mgr.hpp"
-#include "game/core/fonts.hpp"
-#include "game/core/core.hpp"
-#include "game/core/levels.hpp"
-#include "game/core/debug.hpp"
-#include "game/core/tasks.hpp"
-#include "game/core/scenes.hpp"
-#include "game/core/entities.hpp"
+
+#include "engine/graphic/image/image.hpp"
 #include "engine/physic/phys.hpp"
 #include "game/entity/player/player.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "game/util/vec-helper.hpp"
-#include "engine/graphic/image/image.hpp"
+#include "game/core/entities.hpp"
+#include "game/core/levels.hpp"
+#include "game/core/fonts.hpp"
+#include "game/core/debug.hpp"
+#include "game/core/tasks.hpp"
+#include "game/core/core.hpp"
+#include "level.hpp"
+
 
 Level_mgr::Level_mgr(cr<Makers> _makers)
 : m_makers(_makers) {
