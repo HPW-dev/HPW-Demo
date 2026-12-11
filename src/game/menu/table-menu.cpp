@@ -87,10 +87,16 @@ struct Table_menu::Impl {
         // если размер 0, то значит размер элемента до конца строки
         auto row_sz = (row.sz > 0) ? row.sz : (dst.X - pos.x);
         const Rect rect(pos, Vec(row_sz, m_row_height));
-        cauto rect_color = selected
-          ? Pal8::white
-          : Pal8::gray;
+        cauto rect_color = selected ? Pal8::white : Pal8::gray;
         draw_rect<&blend_max>(dst, rect, rect_color);
+
+        // выделить рамкой элемент, который выбирается
+        if (selected) {
+          Rect rect2 = rect;
+          rect2.pos.y += 1;
+          rect2.size.y -= 2;
+          draw_rect<&blend_max>(dst, rect2, rect_color);
+        }
 
         // не рисовать контент, если его нет
         if (i < content_getters.size()) {
