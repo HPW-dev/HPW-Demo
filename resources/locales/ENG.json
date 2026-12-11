@@ -1,0 +1,593 @@
+{
+  "info": {
+    "author": "Gemini 4 Hydrogen",
+    "name": "English",
+    "for_game_version": "0.279.2.0",
+    "revision": 1
+  },
+  "common": {
+    "author": "author",
+    "auto": "auto",
+    "loading": "LOADING...",
+    "gameover": "game over",
+    "score": "high score",
+    "continue": "continue",
+    "reset": "reset",
+    "back": "back",
+    "exit": "exit",
+    "remove": "remove",
+    "on": "on",
+    "off": "off",
+    "money_symbol": "$",
+    "unknown": "unknown",
+    "game_version": "version",
+    "error": "error message",
+    "empty": "empty",
+    "warning": "warning",
+    "high": "high",
+    "low": "low",
+    "hide_nemu": "hide menu",
+    "multiapp_warning": "running multiple instances of the game may cause save stability issues"
+  },
+  "netplay": {
+    "title": "multiplayer",
+    "connect_by_ipv4": {
+      "title": "connect by IP",
+      "desc": "connect to a server using an IPv4 address and port number"
+    },
+    "find_server": {
+      "title": "find server",
+      "desc": "search for an active multiplayer game server"
+    },
+    "start_server": {
+      "title": "create server",
+      "desc": "host a game so other players can connect to you"
+    }
+  },
+  "difficulty_select": {
+    "title": "game setup",
+    "start": "play",
+    "start_tutorial": "tutorial",
+    "write_replay": "record replay (experimental)",
+    "difficulty": {
+      "title": "difficulty",
+      "easy": "easy",
+      "normal": "normal",
+      "hardcore": "hardcore"
+    },
+    "description": {
+      "write_replay": "You can record your gameplay to a file and watch it via \"main menu\" -> \"replays\". Only a replay can verify a player's score. The global leaderboard is available in the game files and on the project website.\n",
+      "difficulty": {
+        "easy": "Easy difficulty: easier to dodge enemies, you have more health, and enemies are weaker and less aggressive. You cannot complete the full game or get an ending on this difficulty.\n",
+        "normal": "Balanced difficulty where the game is fully completable and requires moderate skill.",
+        "hardcore": "Hardcore difficulty: you have less health and weaker defense, while enemies are tougher, more aggressive, and deal more damage, but you earn more points.\n"
+      }
+    }
+  },
+  "gameover": {
+    "title": "GAME OVER",
+    "try_again": "try again",
+    "save_replay_question": "save replay",
+    "description": {
+      "save_replay_question": "Your replay will be saved to the replays folder upon exit. By default, every run is recorded to \"replays/last_replay.hpw_replay\", even if replay saving is disabled\n"
+    }
+  },
+  "replay": {
+    "play": "play",
+    "name": "replay (experimental)",
+    "watch": "watch replays (experimental)",
+    "no_replay": "no replay files found",
+    "table": {
+      "player": "player",
+      "date": "date",
+      "difficulty": "difficulty",
+      "levels": "level",
+      "score": "score"
+    },
+    "error": {
+      "while_save_to": "failed to save replay to"
+    }
+  },
+  "main_menu": {
+    "start": "start",
+    "info": "info",
+    "next_bg": "random background",
+    "rnd_pal": "change palette"
+  },
+  "pause": {
+    "name": "paused",
+    "screenshot": "screenshot",
+    "main_menu": "main menu",
+    "game_exit": "quit game"
+  },
+  "options": {
+    "title": "options",
+    "input": "controls"
+  },
+  "language_menu": {
+    "name": "language select",
+    "lang": "language",
+    "author": "author",
+    "ver": "version"
+  },
+  "palette_select": {
+    "title": "palette",
+    "cur_file": "palette",
+    "show_gb": "show indicator"
+  },
+  "graphic_menu": {
+    "title": "Graphics Settings",
+    "desc": "Ctrl+G — quick open\nCtrl+R — quick reset settings",
+    "motion_blur_quality_mul": "motion blur quality",
+    "blink_particles": "flickering particles",
+    "disable_frame_limit": "uncapped framerate",
+    "vsync": "vertical sync",
+    "frame_limit": "framerate limit",
+    "wait_frame": "wait for frame completion",
+    "fullscreen": "fullscreen mode",
+    "show_mouse_cursour": "mouse cursor",
+    "draw_border": "window border",
+    "double_buffering": "double buffering",
+    "test_image_list": {
+      "title": "background image"
+    },
+    "blur_mode": {
+      "title": "image blur",
+      "high_desc": "high-quality image blur may reduce performance on low-end PCs",
+      "low_desc": "use simplified image blur to improve performance",
+      "autoopt_desc": "automatically adjust image blur quality based on PC performance"
+    },
+    "motion_blur_mode": {
+      "title": "motion blur",
+      "autoopt_desc": "automatically adjust motion blur quality based on PC performance",
+      "enabled_desc": "enables motion blur for fast-moving objects; may reduce performance on low-end PCs",
+      "disabled_desc": "disable motion blur to improve performance"
+    },
+    "resize_type": {
+      "name": "scaling",
+      "one_to_one": "1:1",
+      "x_only": "fit width",
+      "y_only": "fit height",
+      "full": "stretch to fill"
+    },
+    "goto_detailed": "ADVANCED SETTINGS",
+    "pressets": {
+      "name": "quality",
+      "default": "adaptive",
+      "low_pc": "low",
+      "high_quality": "high",
+      "high_quality_plus_stream": "high (streaming)"
+    },
+    "frame_skip": "frame skip",
+    "auto_frame_skip": "automatic frame skip",
+    "gamma": {
+      "title": "gamma settings",
+      "gamma_value": "gamma level",
+      "description": {
+        "gamma_value": "adjust the gamma level so the dots in the center of the gradient are neither too bright nor too dark"
+      }
+    },
+    "epilepsy": "extreme visual effects",
+    "motion_blur": {
+      "enable": {
+        "desc": "enabled"
+      },
+      "disabled": {
+        "desc": "disabled"
+      }
+    },
+    "enable_motion_interp": {
+      "title": "motion interpolation",
+      "desc": "Interpolation makes object movement smooth. Disabling this shows objects at their exact physical coordinates, though movement may look choppy\n"
+    },
+    "light_quality": {
+      "title": "flash quality",
+      "disabled": {
+        "title": "no flashes",
+        "desc": "completely disables light flashes"
+      },
+      "low": {
+        "title": "low",
+        "desc": "renders only flash outlines without glow effects"
+      },
+      "medium": {
+        "title": "medium",
+        "desc": "uses pre-rendered flash textures for optimization"
+      },
+      "high": {
+        "title": "high",
+        "desc": "maximum quality light flashes (may reduce performance)"
+      }
+    },
+    "heat_distort_mode": {
+      "title": "heat distortion",
+      "autoopts_desc": "automatically disable heat distortion effects when performance drops",
+      "disabled_desc": "disable heat distortion effects",
+      "enabled_desc": "heat distortion effects appear during shockwaves; may significantly reduce performance\n"
+    },
+    "show_fps": {
+      "title": "show framerate and frame time",
+      "desc": "displays an overlay with frames per second (FPS), frame time (Δt), and game logic updates per second (UPS)\n"
+    },
+    "description": {
+      "palette_select": "Changes the color palette of every game frame. Palette files are located in resources.zip/graphic/images/palettes/\n",
+      "epilepsy": "Enables intense graphical effects that heavily obscure visibility. Remember the graphics reset shortcut before enabling\n",
+      "motion_blur_quality_mul": "Lower values result in smoother motion blur for moving objects but increase CPU load",
+      "blink_particles": "Renders smoke and debris particles every other frame to improve performance during framerate drops",
+      "disable_frame_limit": "Disables the framerate limiter. Improves input responsiveness but increases CPU usage",
+      "vsync": "Eliminates screen tearing, though it may cause latency during screen capture. Only works in fullscreen mode with double buffering enabled",
+      "frame_limit": "Sets the maximum number of frames per second",
+      "wait_frame": "Updates game logic only after frame rendering finishes; improves motion smoothness\n",
+      "fullscreen": "Expands the game window to fullscreen",
+      "show_mouse_cursour": "Hides the system mouse cursor while inside the game window",
+      "draw_border": "Displays a window border around the game",
+      "double_buffering": "Makes frame transitions smoother but adds one frame of input lag. Disabling this also disables vertical sync",
+      "resize_type": {
+        "y_only": "Scales the image to fit the window height",
+        "x_only": "Scales the image to fit the window width",
+        "full": "Stretches the image to fill the entire window",
+        "one_to_one": "Preserves integer pixel scaling"
+      },
+      "pressets": {
+        "default": "Adaptive mode: automatically simplifies graphics when performance drops",
+        "low_pc": "For low-end PCs: disables resource-heavy effects for maximum performance",
+        "high_quality": "Maximum graphics quality; may reduce performance on low-end systems",
+        "high_quality_plus_stream": "Same as high quality, with settings optimized for screen recording and streaming"
+      },
+      "frame_skip": "number of frames skipped during rendering to save system resources; helps maintain stability during performance drops\n",
+      "auto_frame_skip": "automatically enable frame skipping when performance drops"
+    }
+  },
+  "input": {
+    "up": "up",
+    "down": "down",
+    "left": "left",
+    "right": "right",
+    "enable": "apply",
+    "escape": "back / pause",
+    "fulscrn": "fullscreen",
+    "screenshot": "screenshot",
+    "focus": "focus and slow down (hold)",
+    "shoot": "attack",
+    "mode": "switch mode",
+    "bomb": "special attack",
+    "exit_and_save": "save and quit"
+  },
+  "tutorial": {
+    "text": {
+      "move_keys": "MOVEMENT KEYS",
+      "wave_warning": "DODGE",
+      "move_up": "Moving upward is faster than moving downward",
+      "end": "Tutorial completed successfully",
+      "shoot_key": "Fire key",
+      "energy_info": "Firing consumes energy.\nEnergy regenerates\nwhen you are not firing\n",
+      "focus_key": "HOLD to slow down movement"
+    }
+  },
+  "sound_settings": {
+    "title": "Audio Settings",
+    "master_gain": {
+      "title": "master volume"
+    },
+    "music_gain": {
+      "title": "music volume"
+    },
+    "ui_gain": {
+      "title": "UI volume",
+      "desc": "volume of menu and interface sounds"
+    },
+    "sfx_gain": {
+      "title": "SFX volume",
+      "desc": "volume of explosions, shots, and gameplay events"
+    },
+    "count_buffers": {
+      "title": "audio buffer count",
+      "desc": "Increasing the number of audio buffers uses more RAM but prevents audio stuttering. Optimal value is 3.\n"
+    },
+    "size_buffers": {
+      "title": "audio buffer size",
+      "desc": "Increasing the audio buffer size uses more RAM but prevents audio stuttering. Optimal value is 16 kilobytes.\n"
+    },
+    "count_sounds": {
+      "title": "max simultaneous sounds",
+      "desc": "Limits the number of sounds playing at once. Values that are too low may cut off sounds, while values that are too high increase RAM usage.\n"
+    },
+    "device_init_error": "Failed to initialize the default audio device. The game will run without sound. Please select an audio device manually in the audio settings menu.\n"
+  },
+  "game_opts": {
+    "title": "game settings",
+    "priority": {
+      "title": "process priority",
+      "low": "low",
+      "normal": "normal",
+      "high": "high",
+      "realtime": "realtime",
+      "low_desc": "reduces system load but lowers game responsiveness",
+      "normal_desc": "standard operating system process priority",
+      "high_desc": "increases game responsiveness but may slow down background apps",
+      "realtime_desc": "allocates maximum system resources to the game, which may severely slow down other programs\n"
+    },
+    "rnd_pal": {
+      "title": "random palette",
+      "title_after_death": "random palette on defeat",
+      "desc": "Automatically selects a random color palette every time you are defeated"
+    },
+    "collider_autoopt": {
+      "title": "automatic collision optimization",
+      "desc": "automatically switches to a more efficient collision algorithm when performance drops due to high object counts; a brief stutter may occur during switching\n"
+    }
+  },
+  "version_info": {
+    "title": "build info",
+    "desc": "game version, build author, and technical details",
+    "game_ver": "game version",
+    "creation_date_time": "code update date",
+    "build_preset": "build configuration",
+    "for_system": "target platform"
+  },
+  "locale_select": {
+    "translation": "translation"
+  },
+  "hud_select": {
+    "title": "HUD style",
+    "default": "default HUD",
+    "no_image": "HUD preview unavailable"
+  },
+  "bgp_select": {
+    "title": "background select",
+    "desc": "allows changing the background image in the main menu",
+    "random_bg": {
+      "title": "random background",
+      "desc": "automatically changes the background image every minute"
+    }
+  },
+  "nickname": {
+    "title": "player name",
+    "enter_name": "ENTER NAME",
+    "press_key": "Press",
+    "for_exit": "to continue.",
+    "copy_paste": "To paste a name from the clipboard, press Ctrl+V or right-click. To use file contents as a name, encode it in Base64 to prevent the game from crashing\n"
+  },
+  "UI": {
+    "hp": "health",
+    "en": "energy",
+    "hud_type": {
+      "name": "HUD position",
+      "none": "hidden",
+      "line_u": "top",
+      "line_d": "bottom"
+    }
+  },
+  "secret": {
+    "score": "0"
+  },
+  "plyaer": {
+    "ability": {
+      "power_shoot": {
+        "name": "Power Shot",
+        "desc_0": "Allows firing a charged shot when energy is high",
+        "desc_1": "Increases projectile count and energy cost for Power Shot\n",
+        "desc_2": "Increases projectile count and energy cost; projectiles explode on impact\n",
+        "desc_3": "Further increases projectile count and energy cost for Power Shot\n"
+      },
+      "invise": {
+        "name": "Invisibility",
+        "desc_0": "Makes your ship invisible to both you and enemies. Enemies fire in random directions. You become visible while shooting. Score multiplier: x1.1\n",
+        "desc_1": "Enemies also become invisible, though their projectiles remain visible. Score multiplier: x1.3\n",
+        "desc_2": "Neither enemies nor their projectiles are visible on screen. Score multiplier: x2.5\n",
+        "desc_3": "Hides all game objects, leaving only the HUD visible. Score multiplier: x4 (max upgrade level)\n"
+      },
+      "home": {
+        "name": "Enemy Capture",
+        "desc_0": "Hold position directly above an enemy for a short time to convert them to your side for the rest of the game\n",
+        "desc_1": "Reduces enemy capture time and allows converting bosses to your side\n",
+        "desc_2": "Instant enemy capture (max upgrade level)\n"
+      },
+      "fullscreen_shoot": {
+        "name": "Bullet Hell",
+        "desc_0": "Your shots fill most of the screen. Enemies respond in kind\n",
+        "desc_1": "Further increases the number of projectiles on screen\n",
+        "desc_2": "Projectiles bounce off the edges of the screen\n",
+        "desc_3": "Maximum increase in the number of projectiles on screen\n"
+      },
+      "speedup": {
+        "name": "Boost",
+        "desc_0": "Base movement speed is reduced, but holding the focus key activates a speed boost that consumes energy\n",
+        "desc_1": "Increases movement speed and energy consumption while boosting\n"
+      }
+    }
+  },
+  "epge": {
+    "list_title": "effect list",
+    "title": "visual effects",
+    "desc": "Post-processing effects are applied over the game image. You can combine multiple effects and tweak their parameters",
+    "add_new": "add",
+    "move": {
+      "up": "move up",
+      "down": "move down",
+      "desc": "change the order in which effects are applied"
+    },
+    "preset": {
+      "save": {
+        "title": "save preset",
+        "desc": "save current effect settings to preset/graphic/filename.json\n"
+      },
+      "load": {
+        "title": "load preset",
+        "desc": "load effect settings from a file in the preset/graphic/ directory\n"
+      }
+    },
+    "effect": {
+      "display_3d": {
+        "name": "Deep Screen",
+        "desc": "simulates the display matrix of old mobile phones"
+      },
+      "color_rotation": {
+        "name": "Hue Shift",
+        "desc": "cyclically shifts the color palette"
+      },
+      "crazy_blur": {
+        "name": "Warping",
+        "desc": "non-linear distortion of image proportions"
+      },
+      "epilepsy": {
+        "name": "Strobe",
+        "desc": "intense flickering and color flashing"
+      },
+      "fading": {
+        "name": "Afterimage",
+        "desc": "gradually fades previous frames, creating a motion trail"
+      },
+      "flashes": {
+        "name": "Sparks",
+        "desc": "random pinpoint flashes overlaid on the image"
+      },
+      "glow": {
+        "name": "Glow",
+        "desc": "soft bloom on bright areas of the image"
+      },
+      "interlacer": {
+        "name": "Interlacing",
+        "desc": "alternating rendering of pixel rows and columns"
+      },
+      "inversion": {
+        "name": "Invert",
+        "desc": "inverts image colors to negative"
+      },
+      "mirror": {
+        "name": "Mirror",
+        "desc": "mirrors the frame"
+      },
+      "noise": {
+        "name": "Film Grain",
+        "desc": "overlays visual noise"
+      },
+      "pixelate": {
+        "name": "Pixelate",
+        "desc": "increases the pixel size of the image"
+      },
+      "resize": {
+        "name": "Frame Scaling",
+        "desc": "changes the rendering resolution of the frame"
+      },
+      "scanline": {
+        "name": "Scanlines",
+        "desc": "simulates the scanlines of CRT monitors"
+      },
+      "shaker": {
+        "name": "Screen Shake",
+        "desc": "randomly offsets the frame along the axes"
+      },
+      "shuffler": {
+        "name": "Tile Shuffle",
+        "desc": "splits the frame into blocks and randomizes their positions and orientations"
+      },
+      "pixels_per_frame": {
+        "name": "Raster Scan",
+        "desc": "simulates the electron beam of a CRT cathode-ray tube"
+      },
+      "fast_hblur": {
+        "name": "Fast Blur",
+        "desc": "fast horizontal image blur",
+        "param": {
+          "power": {
+            "name": "strength",
+            "desc": "pixel blur radius"
+          },
+          "mode": {
+            "name": "mode",
+            "desc": "0 — normal, 1 — adjacent pixel blur, 2 — bidirectional, 3 — accurate"
+          }
+        }
+      },
+      "stretch": {
+        "name": "Line Shift",
+        "desc": "shifts every even row or column of pixels",
+        "param": {
+          "shift": {
+            "name": "offset amount",
+            "desc": "line shift distance in pixels"
+          },
+          "mode": {
+            "name": "mode",
+            "desc": "0 — horizontal, 1 — vertical"
+          },
+          "random": {
+            "name": "random offset",
+            "desc": "lines shift by a random distance between 0 and the "offset amount" value"
+          }
+        }
+      },
+      "fast_dither": {
+        "name": "Fast Dithering",
+        "desc": "fast monochrome dithering",
+        "param": {
+          "mode": {
+            "name": "mode",
+            "desc": "0 — fast; 1 — error diffusion;\n2 — error diffusion with flicker;\n3 — weighted; 4 — weighted with flicker\n"
+          }
+        }
+      },
+      "dither_blue_noise": {
+        "name": "Blue Noise Dithering",
+        "desc": "dithering using blue noise",
+        "param": {
+          "mode": {
+            "name": "mode",
+            "desc": "0 — fast; 1 — accurate"
+          },
+          "use_gamma_corr": {
+            "name": "gamma correction",
+            "desc": "reduces overexposure in bright areas"
+          },
+          "use_jitter": {
+            "name": "jitter",
+            "desc": "scrambles the pattern structure"
+          }
+        }
+      }
+    }
+  },
+  "tests": {
+    "title": "debug & testing"
+  },
+  "gpraphic_tests": {
+    "title": "Graphics Test",
+    "desc": "general check of image and sprite rendering accuracy, plus a basic performance benchmark"
+  },
+  "motion_interpolation_test": {
+    "title": "Motion Interpolation Test",
+    "desc": "verifies that object motion interpolation works properly"
+  },
+  "input_delay_test": {
+    "title": "Input Latency Test",
+    "desc": "measures player reaction speed",
+    "info_1": "This mode tests your reaction speed: press",
+    "info_2": "as soon as the white square appears",
+    "info_3": "To reset, press"
+  },
+  "vvcard_test": {
+    "title": "Virtual GPU Benchmark",
+    "desc": "stress test for the virtual graphics card"
+  },
+  "scene_empty": {
+    "title": "Empty Scene",
+    "desc": "screen rendering and clearing are disabled; exit by pressing"
+  },
+  "qr_generator_test": {
+    "title": "QR Code Generator",
+    "desc": "verifies generation accuracy using a QR code scanner"
+  },
+  "subpixel_test": {
+    "title": "Subpixel Precision Test",
+    "desc": "checks movement smoothness during subpixel rendering"
+  },
+  "interpolation_test": {
+    "title": "Scaling Interpolation Test",
+    "desc": "checks anti-aliasing quality when scaling images up and down"
+  },
+  "random_test": {
+    "title": "RNG Test",
+    "desc": "visual verification of random number generators"
+  }
+}

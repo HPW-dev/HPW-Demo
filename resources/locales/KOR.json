@@ -1,0 +1,593 @@
+{
+  "info": {
+    "author": "Gemini 4 Hydrogen",
+    "name": "한국어",
+    "for_game_version": "0.279.2.0",
+    "revision": 1
+  },
+  "common": {
+    "author": "제작자",
+    "auto": "자동",
+    "loading": "로딩 중...",
+    "gameover": "게임 오버",
+    "score": "최고 점수",
+    "continue": "계속하기",
+    "reset": "초기화",
+    "back": "뒤로",
+    "exit": "나가기",
+    "remove": "삭제",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "money_symbol": "₩",
+    "unknown": "알 수 없음",
+    "game_version": "버전",
+    "error": "오류 메시지",
+    "empty": "비어 있음",
+    "warning": "주의",
+    "high": "높음",
+    "low": "낮음",
+    "hide_nemu": "메뉴 숨기기",
+    "multiapp_warning": "게임을 여러 창으로 동시에 실행하면 저장 데이터 안정성에 문제가 발생할 수 있습니다"
+  },
+  "netplay": {
+    "title": "네트워크 플레이",
+    "connect_by_ipv4": {
+      "title": "IP로 접속",
+      "desc": "IPv4 주소와 포트 번호를 입력하여 서버에 접속합니다"
+    },
+    "find_server": {
+      "title": "서버 찾기",
+      "desc": "네트워크 플레이를 진행 중인 서버를 검색합니다"
+    },
+    "start_server": {
+      "title": "서버 생성",
+      "desc": "게임 호스트가 되어 다른 플레이어의 접속을 받습니다"
+    }
+  },
+  "difficulty_select": {
+    "title": "게임 설정",
+    "start": "플레이",
+    "start_tutorial": "튜토리얼",
+    "write_replay": "리플레이 녹화 (실험적 기능)",
+    "difficulty": {
+      "title": "난이도",
+      "easy": "쉬움",
+      "normal": "보통",
+      "hardcore": "어려움"
+    },
+    "description": {
+      "write_replay": "게임 플레이를 파일로 녹화하고 «메인 메뉴» -> «리플레이»에서 재생할 수 있습니다. 획득한 점수는 리플레이를 통해서만 공식 인정됩니다. 글로벌 순위표는 게임 파일 및 프로젝트 웹사이트에서 확인할 수 있습니다.\n",
+      "difficulty": {
+        "easy": "쉬움 난이도: 적의 공격을 피하기 쉽고 체력이 많으며, 적이 약하고 덜 공격적입니다. 이 난이도에서는 게임을 끝까지 클리어하거나 엔딩을 볼 수 없습니다.\n",
+        "normal": "균형 잡힌 난이도로, 게임을 완전히 클리어할 수 있으며 일정 수준의 숙련도가 요구됩니다.",
+        "hardcore": "어려움 난이도: 체력과 방어력이 낮고 적은 더 강하고 공격적이며 큰 피해를 입히지만, 더 많은 점수를 획득할 수 있습니다.\n"
+      }
+    }
+  },
+  "gameover": {
+    "title": "게임 오버",
+    "try_again": "다시 시도",
+    "save_replay_question": "리플레이 저장",
+    "description": {
+      "save_replay_question": "종료 시 리플레이가 replays 폴더에 저장됩니다. 리플레이 저장을 켜지 않았더라도 기본적으로 모든 플레이는 \"replays/last_replay.hpw_replay\" 파일에 기록됩니다\n"
+    }
+  },
+  "replay": {
+    "play": "재생",
+    "name": "리플레이 (실험적 기능)",
+    "watch": "리플레이 보기 (실험적 기능)",
+    "no_replay": "리플레이 파일이 없습니다",
+    "table": {
+      "player": "플레이어",
+      "date": "날짜",
+      "difficulty": "난이도",
+      "levels": "레벨",
+      "score": "최고 점수"
+    },
+    "error": {
+      "while_save_to": "리플레이 저장 실패:"
+    }
+  },
+  "main_menu": {
+    "start": "시작",
+    "info": "정보",
+    "next_bg": "무작위 배경",
+    "rnd_pal": "팔레트 변경"
+  },
+  "pause": {
+    "name": "일시정지",
+    "screenshot": "스크린샷",
+    "main_menu": "메인 메뉴로",
+    "game_exit": "게임 종료"
+  },
+  "options": {
+    "title": "설정",
+    "input": "조작"
+  },
+  "language_menu": {
+    "name": "언어 선택",
+    "lang": "언어",
+    "author": "제작자",
+    "ver": "버전"
+  },
+  "palette_select": {
+    "title": "팔레트",
+    "cur_file": "팔레트",
+    "show_gb": "표시기 보기"
+  },
+  "graphic_menu": {
+    "title": "그래픽 설정",
+    "desc": "Ctrl+G — 빠른 메뉴 열기\nCtrl+R — 설정 빠른 초기화",
+    "motion_blur_quality_mul": "모션 블러 품질",
+    "blink_particles": "입자 깜빡임 처리",
+    "disable_frame_limit": "프레임 제한 해제",
+    "vsync": "수직 동기화",
+    "frame_limit": "초당 최대 프레임 제한",
+    "wait_frame": "프레임 렌더링 완료 대기",
+    "fullscreen": "전체 화면 모드",
+    "show_mouse_cursour": "마우스 커서",
+    "draw_border": "창 테두리 표시",
+    "double_buffering": "더블 버퍼링",
+    "test_image_list": {
+      "title": "배경 이미지"
+    },
+    "blur_mode": {
+      "title": "이미지 흐림 효과",
+      "high_desc": "고품질 흐림 효과는 저사양 PC에서 성능을 저하시킬 수 있습니다",
+      "low_desc": "성능 향상을 위해 단순화된 흐림 효과를 사용합니다",
+      "autoopt_desc": "PC 성능에 따라 흐림 효과의 품질을 자동으로 선택합니다"
+    },
+    "motion_blur_mode": {
+      "title": "모션 블러",
+      "autoopt_desc": "PC 성능에 따라 모션 블러 품질을 자동으로 선택합니다",
+      "enabled_desc": "빠르게 움직이는 물체에 모션 블러를 적용합니다. 저사양 PC에서는 성능이 저하될 수 있습니다",
+      "disabled_desc": "성능 향상을 위해 모션 블러를 사용하지 않습니다"
+    },
+    "resize_type": {
+      "name": "화면 비율 조정",
+      "one_to_one": "1:1",
+      "x_only": "가로 맞춤",
+      "y_only": "세로 맞춤",
+      "full": "전체 화면 채우기"
+    },
+    "goto_detailed": "세부 설정",
+    "pressets": {
+      "name": "품질",
+      "default": "가변형",
+      "low_pc": "낮음",
+      "high_quality": "높음",
+      "high_quality_plus_stream": "높음 (방송용)"
+    },
+    "frame_skip": "프레임 건너뛰기",
+    "auto_frame_skip": "자동 프레임 건너뛰기",
+    "gamma": {
+      "title": "감마 설정",
+      "gamma_value": "감마 수치",
+      "description": {
+        "gamma_value": "그라데이션 중앙의 점들이 너무 밝거나 어둡지 않도록 감마 수치를 조절하세요"
+      }
+    },
+    "epilepsy": "극한 시각 효과",
+    "motion_blur": {
+      "enable": {
+        "desc": "켜짐"
+      },
+      "disabled": {
+        "desc": "꺼짐"
+      }
+    },
+    "enable_motion_interp": {
+      "title": "움직임 보간",
+      "desc": "보간 기능은 오브젝트의 움직임을 부드럽게 만듭니다. 이 옵션을 끄면 오브젝트의 정확한 물리 좌표를 볼 수 있지만, 움직임이 끊겨 보일 수 있습니다\n"
+    },
+    "light_quality": {
+      "title": "섬광 품질",
+      "disabled": {
+        "title": "섬광 없음",
+        "desc": "빛 섬광 효과를 완전히 끕니다"
+      },
+      "low": {
+        "title": "낮음",
+        "desc": "발광 효과 없이 섬광의 윤곽선만 표시합니다"
+      },
+      "medium": {
+        "title": "중간",
+        "desc": "최적화를 위해 미리 렌더링된 섬광 텍스처를 사용합니다"
+      },
+      "high": {
+        "title": "높음",
+        "desc": "최고 품질의 빛 섬광 효과 (성능이 저하될 수 있음)"
+      }
+    },
+    "heat_distort_mode": {
+      "title": "공기 왜곡",
+      "autoopts_desc": "성능 저하 시 공기 왜곡 효과를 자동으로 끕니다",
+      "disabled_desc": "공기 왜곡 효과를 끕니다",
+      "enabled_desc": "충격파 발생 시 공기 왜곡 효과가 나타납니다. 성능이 크게 저하될 수 있습니다\n"
+    },
+    "show_fps": {
+      "title": "프레임 속도 및 프레임 시간 표시",
+      "desc": "게임 화면 위에 초당 프레임(FPS), 프레임 간 시간(Δt), 초당 게임 로직 업데이트 빈도(UPS) 창을 표시합니다\n"
+    },
+    "description": {
+      "palette_select": "게임의 모든 프레임 색상 팔레트를 변경합니다. 팔레트 파일은 resources.zip/graphic/images/palettes/ 경로에 있습니다\n",
+      "epilepsy": "화면 인식을 크게 방해하는 강렬한 그래픽 효과를 켭니다. 활성화하기 전에 그래픽 설정 빠른 초기화 단축키를 꼭 기억해 두세요\n",
+      "motion_blur_quality_mul": "값이 낮을수록 움직이는 물체의 잔상이 부드러워지지만 CPU 부하가 증가합니다",
+      "blink_particles": "프레임 속도가 떨어질 때 성능 향상을 위해 연기와 파편 입자를 한 프레임씩 건너뛰며 렌더링합니다",
+      "disable_frame_limit": "프레임 제한 장치를 끕니다. 조작 반응성이 향상되지만 CPU 부하가 증가합니다",
+      "vsync": "화면 찢어짐 현상을 방지하지만 화면 캡처 시 지연이 발생할 수 있습니다. 더블 버퍼링이 켜진 전체 화면 모드에서만 작동합니다",
+      "frame_limit": "초당 최대 프레임 수를 설정합니다",
+      "wait_frame": "프레임 렌더링이 완료된 후에만 게임 로직을 업데이트하여 움직임의 부드러움을 높입니다\n",
+      "fullscreen": "게임 창을 전체 화면으로 확대합니다",
+      "show_mouse_cursour": "게임 창 내부에서 시스템 마우스 커서를 숨깁니다",
+      "draw_border": "게임 창 주위에 테두리를 표시합니다",
+      "double_buffering": "프레임 전환을 부드럽게 만들지만 1프레임의 입력 지연이 추가됩니다. 이 옵션을 끄면 수직 동기화도 함께 비활성화됩니다",
+      "resize_type": {
+        "y_only": "창 높이에 맞춰 이미지 크기를 조정합니다",
+        "x_only": "창 너비에 맞춰 이미지 크기를 조정합니다",
+        "full": "창 전체 영역에 맞춰 이미지를 늘립니다",
+        "one_to_one": "픽셀의 정수 배율 스케일링을 유지합니다"
+      },
+      "pressets": {
+        "default": "가변 모드: 성능 저하 시 게임이 자동으로 그래픽을 단순화합니다",
+        "low_pc": "저사양 PC용: 최대 성능을 위해 리소스를 많이 차지하는 효과를 끕니다",
+        "high_quality": "최고 그래픽 품질: 저사양 시스템에서는 성능이 저하될 수 있습니다",
+        "high_quality_plus_stream": "높음 품질과 동일하지만 화면 녹화 및 스트리밍에 맞게 매개변수가 최적화됩니다"
+      },
+      "frame_skip": "시스템 리소스를 절약하기 위해 렌더링 시 건너뛸 프레임 수입니다. 성능 저하 시 안정성을 유지하는 데 도움이 됩니다\n",
+      "auto_frame_skip": "성능 저하 시 프레임 건너뛰기를 자동으로 활성화합니다"
+    }
+  },
+  "input": {
+    "up": "위",
+    "down": "아래",
+    "left": "왼쪽",
+    "right": "오른쪽",
+    "enable": "적용",
+    "escape": "뒤로 / 일시정지",
+    "fulscrn": "전체 화면 모드",
+    "screenshot": "스크린샷",
+    "focus": "집중 및 감속 (길게 누르기)",
+    "shoot": "공격",
+    "mode": "모드 전환",
+    "bomb": "특수 공격",
+    "exit_and_save": "저장 후 나가기"
+  },
+  "tutorial": {
+    "text": {
+      "move_keys": "이동 키",
+      "wave_warning": "회피하세요",
+      "move_up": "위로 이동할 때는 아래로 이동할 때보다 빠릅니다",
+      "end": "튜토리얼을 성공적으로 완료했습니다",
+      "shoot_key": "사격 키",
+      "energy_info": "사격 시 에너지를 소모합니다.\n사격하지 않을 때\n에너지가 회복됩니다\n",
+      "focus_key": "이동 속도를 늦추려면 길게 누르세요:"
+    }
+  },
+  "sound_settings": {
+    "title": "사운드 설정",
+    "master_gain": {
+      "title": "전체 음량"
+    },
+    "music_gain": {
+      "title": "배경음악 음량"
+    },
+    "ui_gain": {
+      "title": "인터페이스 음량",
+      "desc": "메뉴 및 UI 요소 효과음의 크기"
+    },
+    "sfx_gain": {
+      "title": "효과음 음량",
+      "desc": "폭발, 사격 및 게임 내 이벤트 효과음의 크기"
+    },
+    "count_buffers": {
+      "title": "오디오 버퍼 수",
+      "desc": "오디오 버퍼 수를 늘리면 RAM 사용량이 증가하지만 소리 끊김 현상을 방지할 수 있습니다. 권장 값은 3입니다.\n"
+    },
+    "size_buffers": {
+      "title": "오디오 버퍼 크기",
+      "desc": "오디오 버퍼 크기를 늘리면 RAM 사용량이 증가하지만 소리 끊김 현상을 방지할 수 있습니다. 권장 값은 16KB입니다.\n"
+    },
+    "count_sounds": {
+      "title": "최대 동시 재생 사운드 수",
+      "desc": "동시에 재생되는 사운드의 수를 제한합니다. 값이 너무 낮으면 일부 소리가 재생되지 않을 수 있고, 너무 높으면 RAM 사용량이 증가합니다.\n"
+    },
+    "device_init_error": "기본 오디오 장치를 초기화하지 못했습니다. 게임이 무음으로 실행됩니다. 사운드 설정 메뉴에서 오디오 장치를 수동으로 선택해 주세요.\n"
+  },
+  "game_opts": {
+    "title": "게임 설정",
+    "priority": {
+      "title": "프로세스 우선순위",
+      "low": "낮음",
+      "normal": "보통",
+      "high": "높음",
+      "realtime": "실시간",
+      "low_desc": "시스템 부하를 줄이지만 게임의 반응 속도가 느려집니다",
+      "normal_desc": "운영체제의 표준 프로세스 우선순위입니다",
+      "high_desc": "게임 반응 속도를 높이지만 백그라운드 앱의 작동이 느려질 수 있습니다",
+      "realtime_desc": "게임에 최대 시스템 리소스를 할당합니다. 다른 프로그램의 속도가 매우 느려질 수 있습니다\n"
+    },
+    "rnd_pal": {
+      "title": "무작위 팔레트",
+      "title_after_death": "패배 시 무작위 팔레트",
+      "desc": "패배할 때마다 무작위 색상 팔레트가 자동으로 선택됩니다"
+    },
+    "collider_autoopt": {
+      "title": "충돌 판정 자동 최적화",
+      "desc": "오브젝트가 많아져 성능이 저하될 때 더 효율적인 충돌 계산 알고리즘을 자동으로 선택합니다. 전환 순간에 짧은 지연이 발생할 수 있습니다\n"
+    }
+  },
+  "version_info": {
+    "title": "빌드 정보",
+    "desc": "게임 버전, 빌드 제작자 및 기술 정보",
+    "game_ver": "게임 버전",
+    "creation_date_time": "코드 업데이트 날짜",
+    "build_preset": "빌드 구성",
+    "for_system": "대상 플랫폼"
+  },
+  "locale_select": {
+    "translation": "번역"
+  },
+  "hud_select": {
+    "title": "게임 인터페이스",
+    "default": "기본 인터페이스",
+    "no_image": "인터페이스 이미지 없음"
+  },
+  "bgp_select": {
+    "title": "배경 선택",
+    "desc": "게임 메인 메뉴의 배경 이미지를 변경할 수 있습니다",
+    "random_bg": {
+      "title": "무작위 배경",
+      "desc": "1분마다 배경 이미지를 자동으로 변경합니다"
+    }
+  },
+  "nickname": {
+    "title": "플레이어 이름",
+    "enter_name": "이름을 입력하세요",
+    "press_key": "계속하려면",
+    "for_exit": "키를 누르세요.",
+    "copy_paste": "클립보드에서 이름을 붙여넣으려면 Ctrl+V 또는 마우스 오른쪽 버튼을 누르세요. 파일 내용을 이름으로 사용하려면 게임 오류를 방지하기 위해 Base64로 인코딩하세요\n"
+  },
+  "UI": {
+    "hp": "체력",
+    "en": "에너지",
+    "hud_type": {
+      "name": "인터페이스 위치",
+      "none": "숨김",
+      "line_u": "상단",
+      "line_d": "하단"
+    }
+  },
+  "secret": {
+    "score": "0"
+  },
+  "plyaer": {
+    "ability": {
+      "power_shoot": {
+        "name": "강력 사격",
+        "desc_0": "에너지가 충분히 많을 때 강화된 사격을 발사할 수 있습니다",
+        "desc_1": "강력 사격 시 발사체 수와 에너지 소모량이 증가합니다\n",
+        "desc_2": "발사체 수와 에너지 소모량이 증가하며, 발사체가 적중 시 폭발합니다\n",
+        "desc_3": "강력 사격 시 발사체 수와 에너지 소모량이 추가로 증가합니다\n"
+      },
+      "invise": {
+        "name": "은신",
+        "desc_0": "기체를 플레이어와 적 모두에게 보이지 않게 만듭니다. 적은 무작위 방향으로 사격합니다. 사격 중에는 모습이 드러납니다. 점수 배율: x1.1\n",
+        "desc_1": "적 역시 보이지 않게 되지만, 적의 탄환은 계속 보입니다. 점수 배율: x1.3\n",
+        "desc_2": "적과 적의 탄환 모두 화면에 표시되지 않습니다. 점수 배율: x2.5\n",
+        "desc_3": "인터페이스만 남기고 모든 게임 오브젝트를 숨깁니다. 점수 배율: x4 (최대 업그레이드 레벨)\n"
+      },
+      "home": {
+        "name": "적 포획",
+        "desc_0": "적 바로 위 위치를 일정 시간 유지하면 게임이 끝날 때까지 아군으로 포섭합니다\n",
+        "desc_1": "적 포획 시간이 단축되며 보스도 아군으로 포섭할 수 있습니다\n",
+        "desc_2": "적을 즉시 포획합니다 (최대 업그레이드 레벨)\n"
+      },
+      "fullscreen_shoot": {
+        "name": "탄막 밀도",
+        "desc_0": "아군의 사격이 화면 대부분을 가득 채웁니다. 적 역시 동일하게 대응합니다\n",
+        "desc_1": "화면의 발사체 수가 더욱 증가합니다\n",
+        "desc_2": "발사체가 화면 경계에서 튕겨 나옵니다\n",
+        "desc_3": "화면의 발사체 수가 최대로 증가합니다\n"
+      },
+      "speedup": {
+        "name": "가속",
+        "desc_0": "기본 이동 속도가 감소하지만, 집중 키를 누르고 있으면 에너지를 소모하여 가속합니다\n",
+        "desc_1": "가속 활성화 시 이동 속도와 에너지 소모량이 증가합니다\n"
+      }
+    }
+  },
+  "epge": {
+    "list_title": "효과 목록",
+    "title": "그래픽 효과",
+    "desc": "후처리 효과가 게임 화면 위에 덧씌워집니다. 여러 효과를 조합하고 세부 매개변수를 변경할 수 있습니다",
+    "add_new": "추가",
+    "move": {
+      "up": "위로 이동",
+      "down": "아래로 이동",
+      "desc": "효과 적용 순서 변경"
+    },
+    "preset": {
+      "save": {
+        "title": "구성 저장",
+        "desc": "현재 효과 설정을 preset/graphic/파일_이름.json 경로에 저장합니다\n"
+      },
+      "load": {
+        "title": "구성 불러오기",
+        "desc": "preset/graphic/ 디렉토리의 파일에서 효과 설정을 불러옵니다\n"
+      }
+    },
+    "effect": {
+      "display_3d": {
+        "name": "깊이감 화면",
+        "desc": "구형 휴대폰 디스플레이 매트릭스 모방"
+      },
+      "color_rotation": {
+        "name": "색조 회전",
+        "desc": "색상 팔레트의 순환 이동"
+      },
+      "crazy_blur": {
+        "name": "화면 왜곡",
+        "desc": "이미지 비율의 비선형 왜곡"
+      },
+      "epilepsy": {
+        "name": "스트로보스코프",
+        "desc": "강렬한 깜빡임과 색상 전환"
+      },
+      "fading": {
+        "name": "잔상 효과",
+        "desc": "이전 프레임의 밝기가 서서히 어두워지며 움직임의 궤적을 생성"
+      },
+      "flashes": {
+        "name": "불꽃 입자",
+        "desc": "화면 위에 무작위 점형 섬광 추가"
+      },
+      "glow": {
+        "name": "발광",
+        "desc": "이미지의 밝은 영역에 부드러운 빛 번짐 적용"
+      },
+      "interlacer": {
+        "name": "인터레이스 스캔",
+        "desc": "픽셀의 행과 열을 번갈아 렌더링"
+      },
+      "inversion": {
+        "name": "색상 반전",
+        "desc": "이미지 색상을 네거티브로 반전"
+      },
+      "mirror": {
+        "name": "반사",
+        "desc": "프레임 좌우/상하 반전 표시"
+      },
+      "noise": {
+        "name": "노이즈",
+        "desc": "시각적 노이즈 추가"
+      },
+      "pixelate": {
+        "name": "픽셀화",
+        "desc": "이미지의 픽셀 크기를 확대"
+      },
+      "resize": {
+        "name": "프레임 크기 조정",
+        "desc": "렌더링되는 프레임의 해상도 변경"
+      },
+      "scanline": {
+        "name": "주사선",
+        "desc": "브라운관(CRT) 모니터의 주사선 효과 모방"
+      },
+      "shaker": {
+        "name": "화면 흔들림",
+        "desc": "축을 기준으로 프레임을 무작위로 흔듦"
+      },
+      "shuffler": {
+        "name": "조각 섞기",
+        "desc": "프레임을 블록으로 나누고 위치와 방향을 무작위로 변경"
+      },
+      "pixels_per_frame": {
+        "name": "순차 주사 렌더링",
+        "desc": "브라운관 전자총의 작동 방식 모방"
+      },
+      "fast_hblur": {
+        "name": "빠른 흐림",
+        "desc": "이미지의 빠른 수평 흐림 효과",
+        "param": {
+          "power": {
+            "name": "효과 강도",
+            "desc": "픽셀 흐림 반경"
+          },
+          "mode": {
+            "name": "모드",
+            "desc": "0 — 일반, 1 — 인접 픽셀 흐림, 2 — 양방향, 3 — 정밀"
+          }
+        }
+      },
+      "stretch": {
+        "name": "줄무늬 밀림",
+        "desc": "짝수 번째 픽셀 줄을 이동시킴",
+        "param": {
+          "shift": {
+            "name": "이동 거리",
+            "desc": "줄이 이동하는 픽셀 거리"
+          },
+          "mode": {
+            "name": "모드",
+            "desc": "0 — 수평, 1 — 수직"
+          },
+          "random": {
+            "name": "무작위 이동",
+            "desc": "0부터 «이동 거리» 매개변수 값 사이의 무작위 거리만큼 줄이 이동합니다"
+          }
+        }
+      },
+      "fast_dither": {
+        "name": "빠른 디더링",
+        "desc": "빠른 단색 디더링 처리",
+        "param": {
+          "mode": {
+            "name": "모드",
+            "desc": "0 — 빠름; 1 — 오차 확산;\n2 — 깜빡임 포함 오차 확산;\n3 — 가중치 적용; 4 — 깜빡임 포함 가중치 적용\n"
+          }
+        }
+      },
+      "dither_blue_noise": {
+        "name": "블루 노이즈 디더링",
+        "desc": "블루 노이즈 방식을 이용한 디더링",
+        "param": {
+          "mode": {
+            "name": "모드",
+            "desc": "0 — 빠름; 1 — 정밀"
+          },
+          "use_gamma_corr": {
+            "name": "감마 보정",
+            "desc": "밝은 영역의 빛 번짐 감소"
+          },
+          "use_jitter": {
+            "name": "지터",
+            "desc": "패턴 구조를 무작위로 섞음"
+          }
+        }
+      }
+    }
+  },
+  "tests": {
+    "title": "디버그 및 테스트"
+  },
+  "gpraphic_tests": {
+    "title": "그래픽 테스트",
+    "desc": "이미지 및 스프라이트 렌더링 정확도 전반 점검 및 기본 성능 테스트"
+  },
+  "motion_interpolation_test": {
+    "title": "움직임 보간 테스트",
+    "desc": "오브젝트 움직임 보간 기능의 정상 작동 여부 확인"
+  },
+  "input_delay_test": {
+    "title": "입력 지연 테스트",
+    "desc": "플레이어의 반응 속도 측정",
+    "info_1": "이 모드에서는 반응 속도를 측정합니다. 흰색 사각형이 나타나면 즉시",
+    "info_2": "키를 누르세요",
+    "info_3": "초기화하려면 다음 키를 누르세요:"
+  },
+  "vvcard_test": {
+    "title": "가상 그래픽 카드 성능 테스트",
+    "desc": "가상 그래픽 카드 부하 테스트"
+  },
+  "scene_empty": {
+    "title": "빈 씬",
+    "desc": "화면 렌더링 및 지우기가 비활성화됩니다. 나가려면 키를 누르세요:"
+  },
+  "qr_generator_test": {
+    "title": "QR 코드 생성기",
+    "desc": "QR 코드 스캐너를 이용한 생성 정확도 검증"
+  },
+  "subpixel_test": {
+    "title": "서브픽셀 정밀도 테스트",
+    "desc": "서브픽셀 렌더링 시 움직임의 부드러움 확인"
+  },
+  "interpolation_test": {
+    "title": "스케일링 보간 테스트",
+    "desc": "이미지 확대 및 축소 시 안티에일리어싱 품질 확인"
+  },
+  "random_test": {
+    "title": "난수 생성기 테스트",
+    "desc": "난수 생성기 작동의 시각적 검증"
+  }
+}
