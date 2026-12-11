@@ -514,7 +514,7 @@
           },
           "random": {
             "name": "random offset",
-            "desc": "lines shift by a random distance between 0 and the "offset amount" value"
+            "desc": "lines shift by a random distance between 0 and the \"offset amount\" value"
           }
         }
       },
