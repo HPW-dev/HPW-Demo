@@ -219,6 +219,7 @@ void update(Delta_time dt) {
   
   keys_cur_to_prev();
   check_errors();
+  graphic::effect_state = std::fmod(graphic::effect_state + dt, 1.0);
   ++g_ups;
   ++hpw::global_ticks;
 }

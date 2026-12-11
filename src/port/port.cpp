@@ -186,7 +186,6 @@ void process_dt() {
   // сохранение dt для игры:
   hpw::real_dt = frame_time;
   hpw::safe_dt = std::clamp(frame_time, 0.000001, FRAME_TIME_LIMIT);
-  graphic::effect_state = std::fmod(graphic::effect_state + hpw::real_dt, 1.0);
 
   // определить лагает ли игра
   graphic::render_lag = lag_detect(hpw::real_dt,
