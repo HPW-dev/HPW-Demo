@@ -155,7 +155,7 @@ struct Scene_nickname::Impl {
       {U"Xa8i8i", U"Habibi", U"Habib", U"Яцык", U"Yacik", U"}{agigi"},
       {U"NRL", U"Nereal", U"Neireal", U"Nerealka"},
       {U"Gaddar", U"Gaddafy", U"..", U"o.o"},
-      {U"Мармых", U"Marmyh", U"Marmykh", U"Мармок", U"Marmok"},
+      {U"Мармых", U"Marmyh", U"Marmykh", U"Мармок", U"Marmok", U"ЛЮЧЕНИЯ ДЖОДЖО"},
       {U"OMKOL", U"Омкол", U"Омколыч", U"OMK"},
       {U"SIMON", U"S.I.M.O.N", U"Симон", U"Саймон", U"SIM", U"$i|\\/|0n", U"Баклажан"},
     };
