@@ -184,7 +184,6 @@ void init() {
     if (Str(get_game_build_preset()) == "atom-x32")
       safe_call(Port::set_palette, "graphic/images/palettes/TV+BW (OkLab, Gradient).png");
   }
-  hpw::first_start = false;
 
   /* снести LOADING, а то фон меню где первый кадр не
   перерисовывается, будет отображать эту надпись */

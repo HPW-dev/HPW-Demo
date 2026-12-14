@@ -13,7 +13,7 @@ inline bool shmup_mode {true}; // традиционный shoot'em-up режи�
 inline Str exe_sha512 {}; // чексумма для экзешника игры
 inline Str data_sha512 {}; // чексумма для данных игры
 inline bool need_tutorial {true}; // играя первый раз, предлагать туториал первым в списке
-inline bool first_start {};
+inline bool first_start {true};
 inline bool save_last_replay {}; // сохранить последний реплей в именной файл?
 inline bool sound_mgr_init_error {}; // true, если не удалось инициализировать звуковую систему
 inline bool multiple_apps {}; // true - два и более окна с игрой запущено
