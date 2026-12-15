@@ -16,6 +16,7 @@
 
 #ifdef USE_TESTS
 #include "game/scene/tests/scene-vvcard-test.hpp"
+#include "game/scene/tests/scene-replay-test.hpp"
 #endif
 
 #ifndef NO_GAMEPLAY
@@ -42,6 +43,7 @@ static std::unordered_map<Str, Maker> table {
   ITEM(Scene_cmd)
   
   #ifdef USE_TESTS
+  ITEM(Scene_replay_test)
   ITEM(Scene_vvcard_test)
   #endif
 

@@ -18,6 +18,7 @@ inline bool update_delay {false}; // искусственная задержка
 inline bool render_delay {false}; // искусственная задержка отрисовки
 inline bool show_entity_mem_map {false};
 inline Str start_script {}; // выполнить этот скрипт при старте игры
+inline Str start_scene {}; // запустить эту сцену, если указано
 inline bool empty_level_first {}; // запустить при старте игры пустой уровень
 } // hpw ns
 
