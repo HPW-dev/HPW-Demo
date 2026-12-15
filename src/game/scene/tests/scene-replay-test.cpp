@@ -4,6 +4,7 @@
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/vec-helper.hpp"
 #include "game/util/message.hpp"
+#include "game/replay/replay.hpp"
 #include "game/vvcard/vvcard.hpp"
 #include "game/core/canvas.hpp"
 #include "game/input/keys.hpp"
@@ -32,9 +33,14 @@ struct Scene_replay_test::Impl {
     // TODO
   }
 
+  utf32 mode_name() const {
+    return U"TODO";
+  }
+
   void draw(Image& dst) const {
     vvcard::add(vvcard::cmd::fill{Pal8(18)}, vvcard::LAYER_LOWER);
-    // TODO
+    vvcard::add(vvcard::cmd::text{
+      .txt=U"Replay mode: " + mode_name(), .pos={7,7}}, vvcard::LAYER_HIGHER);
     vvcard::flush(dst);
   }
 
