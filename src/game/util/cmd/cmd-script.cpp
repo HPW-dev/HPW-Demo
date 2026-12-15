@@ -22,7 +22,7 @@ public:
       m_file = open_ifstream(m_fname);
       if (!m_file.is_open()) {
         hpw::cmd.print("файл скрипта \"" + m_fname
-          + "\" не найден.\n" + "Игнор исполнения скрипта");
+          + "\" не найден.\n" + "Игнор исполнения скрипта", true);
         return;
       }
     }
@@ -65,7 +65,7 @@ public:
       m_file = open_ifstream(m_fname);
       if (!m_file.is_open()) {
         hpw::cmd.print("файл скрипта \"" + m_fname
-          + "\" не найден.\n" + "Игнор исполнения скрипта");
+          + "\" не найден.\n" + "Игнор исполнения скрипта", true);
         return;
       }
     }
