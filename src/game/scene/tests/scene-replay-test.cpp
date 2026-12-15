@@ -13,14 +13,17 @@
 /* простой тест - игрок в виде крестика бегает
 по экрану и может вставать на мишени. */
 struct Simulation {
-  Vec player;
   Vector<Vec> targets;
+  Vec player;
   Image path;
 
   void restart() {
     path.init(graphic::canvas.X, graphic::canvas.Y, Pal8::black);
+
+    targets.clear();
     cfor (_, 4)
       targets.push_back(rnd_screen_pos_safe());
+
     player = get_screen_center();
   }
 
@@ -33,7 +36,7 @@ struct Simulation {
     path.set(player.x, player.y, Pal8::red, {});
   }
 
-  void draw(vvcard::Layer layer) const {
+  void draw(vvcard::Layer layer=vvcard::LAYER_DEFAULT) const {
     vvcard::add(vvcard::cmd::fast_blit{.img=&path, .bf=&blend_max}, layer-1);
 
     for (crauto target: targets)
@@ -49,6 +52,7 @@ struct Simulation {
 
 struct Scene_replay_test::Impl {
   Simulation sim;
+  Delta_time gametime {};
 
   Impl() {
     sim.restart();
@@ -70,6 +74,7 @@ struct Scene_replay_test::Impl {
     if (is_pressed_once(hpw::keycode::focus))  replay_play();
     if (is_pressed_once(hpw::keycode::escape)) scene_mgr::back();
     sim.update(dt);
+    gametime += dt;
   }
 
   cr<utf32> state_name() const {
@@ -83,27 +88,30 @@ struct Scene_replay_test::Impl {
 
   void draw(Image& dst) const {
     vvcard::add(vvcard::cmd::fill{Pal8(18)}, vvcard::LAYER_LOWER);
-    sim.draw(vvcard::LAYER_DEFAULT);
+    sim.draw();
     vvcard::add(vvcard::cmd::text{
-      .txt=U"Replay state: " + state_name(),
-      .pos={10,10},
+      .txt=U"Replay state: " + state_name() + U"\n"
+         + U"Gametime: " + n2s<utf32>(gametime, 0) + U" Sec",
+      .pos={15, 15},
       .rect_color=Pal8::black
     }, vvcard::LAYER_HIGHER);
   }
 
   void replay_record() {
     message::add(U"Запись...");
-    // TODO
+    // replay::start_recording(TODO);
   }
 
   void replay_stop() {
     message::add(U"Запись завершена.");
-    // TODO
+    sim.restart();
+    replay::stop_recording();
+    gametime = {};
   }
 
   void replay_play() {
     message::add(U"Запуск реплея");
-    // TODO
+    // replay::play(TODO);
   }
 }; // Impl
 
