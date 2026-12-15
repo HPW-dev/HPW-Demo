@@ -3,4 +3,11 @@
 #include "replay-io.hpp"
 
 
-// TODO
+namespace replay {
+
+static state g_state {state::idle};
+
+
+state current_state() { return g_state; }
+
+} // replay ns

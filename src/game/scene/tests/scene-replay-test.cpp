@@ -33,14 +33,19 @@ struct Scene_replay_test::Impl {
     // TODO
   }
 
-  utf32 mode_name() const {
-    return U"TODO";
+  cr<utf32> state_name() const {
+    static const std::unordered_map<replay::state, utf32> table {
+      {replay::state::idle, U"idle"},
+      {replay::state::playing, U"playing"},
+      {replay::state::recording, U"recording"},
+    };
+    return table.at(replay::current_state());
   }
 
   void draw(Image& dst) const {
     vvcard::add(vvcard::cmd::fill{Pal8(18)}, vvcard::LAYER_LOWER);
     vvcard::add(vvcard::cmd::text{
-      .txt=U"Replay mode: " + mode_name(), .pos={7,7}}, vvcard::LAYER_HIGHER);
+      .txt=U"Replay state: " + state_name(), .pos={10,10}}, vvcard::LAYER_HIGHER);
     vvcard::flush(dst);
   }
 
