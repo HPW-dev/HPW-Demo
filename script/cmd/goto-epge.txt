@@ -1,3 +1,0 @@
-# в конфиге написать start_script: ../../script/cmd/goto-epge.txt
-scene EPGE
-clear
