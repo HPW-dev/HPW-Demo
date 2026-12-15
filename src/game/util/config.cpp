@@ -235,6 +235,7 @@ void save_config() {
   rauto debug = make_node(config, "debug");
   debug["empty_level_first"] = hpw::empty_level_first;
   debug["start_script"] = hpw::start_script;
+  debug["start_scene"] = hpw::start_scene;
 
   rauto graphic_node = make_node(config, "graphic");
   graphic_node["light_quality"] = scast<int>(graphic::config.light_quality);
@@ -308,6 +309,7 @@ void load_config() {
   cauto debug = node_or_empty(config, "debug");
   hpw::empty_level_first = debug.value<bool>("empty_level_first", hpw::empty_level_first);
   hpw::start_script = debug.value<Str>("start_script", hpw::start_script);
+  hpw::start_scene = debug.value<Str>("start_scene", hpw::start_scene);
 
   cauto path_node = node_or_empty(config, "path");
   hpw::screenshots_path = path_node.value<Str>("screenshots", hpw::screenshots_path);

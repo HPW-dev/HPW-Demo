@@ -136,6 +136,28 @@ static void check_errors() {
   }
 }
 
+// настройка стартовых сцен
+static void startup_scene() {
+  log_info << "настройка игровых сцен...";
+
+  #ifndef DEBUG
+    hpw::empty_level_first = false;
+  #else
+    // запустить только то, что указано в конфиге
+    if (!hpw::start_scene.empty()) {
+      scene_mgr::add(hpw::start_scene);
+      return;
+    }
+  #endif
+
+  if (hpw::empty_level_first) {
+    log_info << "start debug level...";
+    scene_mgr::add("Scene_game");
+  } else {
+    scene_mgr::add("Scene_epiwarn"); // отсюда в глав. меню попадаем
+  }
+}
+
 namespace Game { //-------------------------------------------------------------
 
 void init() {
@@ -158,18 +180,7 @@ void init() {
   load_config();
   load_sounds();
 
-  // управление сценами
-  log_info << "настройка игровых сцен...";
-#ifndef DEBUG
-  hpw::empty_level_first = false;
-#endif
-  if (hpw::empty_level_first) {
-    log_info << "start debug level...";
-    scene_mgr::add("Scene_game");
-  } else {
-    scene_mgr::add("Scene_epiwarn"); // отсюда в глав. меню попадаем
-  }
-
+  startup_scene();
   startup_script();
 
   if (hpw::first_start) {
