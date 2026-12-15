@@ -3,7 +3,6 @@
 
 #include "engine/graphic/image/color-table.hpp"
 #include "engine/graphic/util/util-templ.hpp"
-#include "game/util/message.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
@@ -16,6 +15,7 @@
 #include "game/scene/msgbox/msgbox-enter.hpp"
 #include "game/scene/common/scene-cmd.hpp"
 #include "game/scene/scene-mgr.hpp"
+#include "game/vvcard/vvcard.hpp"
 #include "game/util/resource-helper.hpp"
 #include "game/util/palette-helper.hpp"
 #include "game/util/sound-helper.hpp"
@@ -23,6 +23,7 @@
 #include "game/util/font-helper.hpp"
 #include "game/util/validation.hpp"
 #include "game/util/dbg-plots.hpp"
+#include "game/util/message.hpp"
 #include "game/util/version.hpp"
 #include "game/util/config.hpp"
 #include "game/util/locale.hpp"
@@ -239,8 +240,9 @@ void render_canvas() {
 
   check_frame_skip();
   if (!graphic::skip_cur_frame) {
-    scene_mgr::draw(graphic::canvas);
-    post_draw(graphic::canvas);
+    scene_mgr::draw(graphic::canvas); // сцена рисует себя
+    vvcard::flush(graphic::canvas);   // отобразить всё что понарендерили
+    post_draw(graphic::canvas);       // TODO, заменить на компанды vvcard и flush передвинуть вниз
   }
 
   ++graphic::frame_count;
