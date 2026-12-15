@@ -15,7 +15,6 @@
 #include "game/core/fonts.hpp"
 #include "game/core/entities.hpp"
 #include "game/core/replays.hpp"
-#include "game/core/levels.hpp"
 #include "game/core/huds.hpp"
 #include "game/core/tasks.hpp"
 #include "game/core/debug.hpp"
@@ -31,8 +30,9 @@
 #include "game/util/camera.hpp"
 #include "game/util/sync.hpp"
 #include "game/util/cmd/cmd.hpp"
-#include "game/level/level-space.hpp"
 #include "game/level/level-tutorial.hpp"
+#include "game/level/level-space.hpp"
+#include "game/level/level-mgr.hpp"
 #include "game/entity/player/player-dark.hpp"
 #include "game/entity/util/mem-map.hpp"
 #include "engine/physic/phys.hpp"
@@ -59,7 +59,7 @@ void Scene_game::init_levels() {
   // запустить только один уровень при отладке
   #ifdef DEBUG
   if (hpw::empty_level_first) {
-    init_unique(hpw::level_mgr, Level_mgr::Makers {
+    level_mgr::init(level_mgr::Makers {
       []{ return new_shared<Level_empty>(); }
     } ); 
     return;
@@ -67,14 +67,14 @@ void Scene_game::init_levels() {
   #endif
 
   if (m_start_tutorial) { // начать с туториала
-    init_unique(hpw::level_mgr, Level_mgr::Makers{
+    level_mgr::init(level_mgr::Makers{
       [] { return new_shared<Level_tutorial>(); }
     });
     return;
   }
 
   // стандартный порядок уровней
-  init_unique(hpw::level_mgr, Level_mgr::Makers{
+  level_mgr::init(level_mgr::Makers{
     [] { return new_shared<Level_space>(); },
     //[] { return new_shared<Level_1>(); },
     #ifdef DEBUG
@@ -85,7 +85,7 @@ void Scene_game::init_levels() {
     //[] { return new_shared<Level_empty>(); },
     //[] { return new_shared<Level_collision_test>(); },
     #endif
-  }); // init level order
+  });
 } // init_levels
 
 struct Scene_game::Impl {
@@ -115,7 +115,7 @@ Scene_game::Scene_game(const bool start_tutorial)
 : m_start_tutorial {start_tutorial}
 , m_impl {new_unique<Impl>(*this)}
 {
-  hpw::first_level_is_tutorial = start_tutorial;
+  level_mgr::tutorial_first = start_tutorial;
 
   // -------------- [!] ----------------
   replay_init(); // не перемещать вниз, тут грузится сид
@@ -149,7 +149,7 @@ Scene_game::~Scene_game() {
   hpw::entity_mgr = {};
   graphic::camera = {};
   hpw::hitbox_layer = {};
-  hpw::level_mgr = {};
+  level_mgr::clear();
   if (hpw::enable_replay)
     save_named_replay();
   anim_mgr::clear();
@@ -169,8 +169,8 @@ void Scene_game::update(const Delta_time dt) {
       graphic::set_fast_forward( !graphic::get_fast_forward() );
   #endif
 
-  hpw::level_mgr->update(get_level_vel(), dt);
-  if (hpw::level_mgr->end_of_levels) {
+  level_mgr::update(get_level_vel(), dt);
+  if (level_mgr::end_of_levels) {
     scene_mgr::back(3); // cur->loading screen->diffuculty->main menu
     log_debug << "уровни кончились, выход из сцены игры";
   }
@@ -192,10 +192,10 @@ void Scene_game::update(const Delta_time dt) {
 } // update
 
 void Scene_game::draw(Image& dst) const {
-  hpw::level_mgr->draw(dst);
+  level_mgr::draw(dst);
   hpw::task_mgr.draw_post_bg(dst);
   hpw::entity_mgr->draw(dst, graphic::camera->get_offset());
-  hpw::level_mgr->draw_upper_layer(dst);
+  level_mgr::draw_upper_layer(dst);
   graphic::post_effects->draw(dst);
   if (graphic::hud)
     graphic::hud->draw(dst);

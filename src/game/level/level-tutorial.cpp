@@ -8,12 +8,12 @@
 #include "game/entity/player/player.hpp"
 #include "game/level/util/level-tasks.hpp"
 #include "game/level/util/task-timed.hpp"
+#include "game/level/level-mgr.hpp"
 #include "game/bgp/legacy/bgp-pack-1.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/core/entities.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
-#include "game/core/levels.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
 #include "game/core/core.hpp"
@@ -216,7 +216,7 @@ struct Level_tutorial::Impl {
 
   // выйти с уровня
   inline static bool exit_from_level(const Delta_time dt) {
-    hpw::level_mgr->finalize_level();
+    level_mgr::finalize_level();
     hpw::need_tutorial = false;
     return true;
   }

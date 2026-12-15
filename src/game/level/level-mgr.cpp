@@ -6,8 +6,8 @@
 #include "game/entity/player/player.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/vec-helper.hpp"
+#include "game/level/level-mgr.hpp"
 #include "game/core/entities.hpp"
-#include "game/core/levels.hpp"
 #include "game/core/fonts.hpp"
 #include "game/core/debug.hpp"
 #include "game/core/tasks.hpp"
@@ -15,27 +15,34 @@
 #include "level.hpp"
 
 
-Level_mgr::Level_mgr(cr<Makers> _makers)
-: m_makers(_makers) {
-  if (m_makers.empty())
-    log_info << "Генераторы уровней не заданы";
+namespace level_mgr {
+static Makers g_makers {};       // конструкторы уровней
+static Shared<Level> g_level {}; // текущий уровень
+static bool g_visible {true};    // if false - disable redraw bg
+static Vec g_player_pos_from_prev_level {}; // чтобы между уровнями игрок ставился в одно и то же место
+
+
+void init(Makers&& _makers) {
+  g_makers = std::move(_makers);
+  if (g_makers.empty())
+    log_warning << "Генераторы уровней не заданы";
 }
 
-void Level_mgr::update(const Vec vel, Delta_time dt) {
-  level_order_update();
-  level_update(vel, dt);
+static void accept_maker() {
+  // если уровней в очереди нет, то поставить флаг
+  if (g_makers.empty()) {
+    end_of_levels = true;
+    return;
+  }
+
+  // взять следующий уровень и убрать его из списка на создание
+  auto maker = g_makers.front();
+  g_level = maker();
+  g_makers.pop_front();
 }
 
-void Level_mgr::level_update(const Vec vel, Delta_time dt) {
-  ret_if (!m_level);
-
-  m_level->update(vel, dt);
-  if (m_level->m_complete)
-    on_end_level();
-}
-
-void Level_mgr::level_order_update() {
-  ret_if (m_level);
+static void level_order_update() {
+  ret_if (g_level);
   accept_maker(); 
   
   if (cauto name = level_name(); !name.empty()) {
@@ -43,23 +50,36 @@ void Level_mgr::level_order_update() {
   }
 }
 
-void Level_mgr::on_end_level() {
+static void on_end_level() {
   // завершить все задачи
   hpw::task_mgr.kill_all();
   // освободить память от объектов
   if (hpw::entity_mgr)
     hpw::entity_mgr->clear();
   // для смены уровня в level_order_update
-  m_level = {};
+  g_level = {};
 }
 
-void Level_mgr::draw(Image& dst) const {
-  ret_if(!m_visible);
+static void level_update(const Vec vel, Delta_time dt) {
+  ret_if (!g_level);
 
-  if (m_level) {
+  g_level->update(vel, dt);
+  if (g_level->m_complete)
+    on_end_level();
+}
+
+void update(const Vec vel, Delta_time dt) {
+  level_order_update();
+  level_update(vel, dt);
+}
+
+void draw(Image& dst) {
+  ret_if(!g_visible);
+
+  if (g_level) {
     // показать уровень, иначе залить фон
     if (graphic::draw_level)
-      m_level->draw(dst);
+      g_level->draw(dst);
     else
       dst.fill({}); // TODO для красивого эффекта это можно вырубить
   } else {
@@ -68,51 +88,46 @@ void Level_mgr::draw(Image& dst) const {
   }
 }
 
-void Level_mgr::draw_upper_layer(Image& dst) const {
+void draw_upper_layer(Image& dst) {
   // показать уровень, иначе залить фон
-  if (graphic::draw_level && m_level)
-    m_level->draw_upper_layer(dst);
+  if (graphic::draw_level && g_level)
+    g_level->draw_upper_layer(dst);
 }
 
-void Level_mgr::accept_maker() {
-  // если уровней в очереди нет, то поставить флаг
-  if (m_makers.empty()) {
-    end_of_levels = true;
-    return;
-  }
-
-  // взять следующий уровень и убрать его из списка на создание
-  auto maker = m_makers.front();
-  m_level = maker();
-  m_makers.pop_front();
-}
-
-void Level_mgr::finalize_level() {
+void finalize_level() {
   auto player = hpw::entity_mgr->get_player();
   assert(player);
   set_player_prev_pos(player->phys.get_pos());
   
-  if (m_level)
-    m_level->m_complete = true;
+  if (g_level)
+    g_level->m_complete = true;
 }
 
-Vec Level_mgr::player_prev_lvl_pos() const
-  { return m_player_pos_from_prev_level; }
+Vec player_prev_lvl_pos()
+  { return g_player_pos_from_prev_level; }
 
-void Level_mgr::set_player_prev_pos(const Vec pos)
-  { m_player_pos_from_prev_level = pos; }
+void set_player_prev_pos(const Vec pos)
+  { g_player_pos_from_prev_level = pos; }
 
-Str Level_mgr::level_name() const {
-  ret_if (m_level, m_level->level_name());
-  log_debug << "empty m_level";
+Str level_name() {
+  ret_if (g_level, g_level->level_name());
+  log_debug << "empty g_level";
   return {};
 }
 
-void Level_mgr::set_visible(bool mode) { m_visible = mode; }
+void set_visible(bool mode) { g_visible = mode; }
 
-void Level_mgr::set(cr<Level_mgr::Maker> maker) { 
+void set(cr<Maker> maker) { 
   assert(maker);
-  if (m_level)
+  if (g_level)
     on_end_level();
-  m_level = maker();
+  g_level = maker();
 }
+
+void clear() {
+  g_makers.clear();
+  end_of_levels = false;
+  on_end_level();
+}
+
+} // level_mgr ns

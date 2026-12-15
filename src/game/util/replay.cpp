@@ -59,7 +59,7 @@ Str get_random_replay_name() {
 #include "game/core/replays.hpp"
 #include "game/core/user.hpp"
 #include "game/core/difficulty.hpp"
-#include "game/core/levels.hpp"
+#include "game/level/level-mgr.hpp"
 #include "game/core/scenes.hpp"
 #include "game/core/tasks.hpp"
 #include "game/scene/msgbox/msgbox-enter.hpp"
@@ -269,7 +269,7 @@ struct Replay::Impl {
     // дата
     write_str(m_file, get_data_str());
     // начальный уровень - туториал?
-    write_data(m_file, hpw::first_level_is_tutorial);
+    write_data(m_file, level_mgr::tutorial_first);
     // с каким интерфейсом начали игру
     write_str(m_file, graphic::cur_hud);
   } // write_header
@@ -337,7 +337,7 @@ struct Replay::Impl {
     // дата
     cauto date = read_str(m_file);
     // начальный уровень - туториал?
-    hpw::first_level_is_tutorial = read_data<decltype(hpw::first_level_is_tutorial)>(m_file);
+    level_mgr::tutorial_first = read_data<decltype(level_mgr::tutorial_first)>(m_file);
     // с каким интерфейсом начали игру
     if (hpw::replay_read_mode) {
       _old_hud = graphic::cur_hud;
@@ -350,7 +350,7 @@ struct Replay::Impl {
     m_info.path = m_path;
     m_info.date_str = date;
     m_info.date = to_date(date);
-    m_info.first_level_is_tutorial = hpw::first_level_is_tutorial;
+    m_info.first_level_is_tutorial = level_mgr::tutorial_first;
     m_info.difficulty = difficulty;
     m_info.score = score;
     m_info.nickname = nickname;

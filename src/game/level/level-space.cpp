@@ -11,13 +11,13 @@
 #include "game/core/graphic.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/common.hpp"
-#include "game/core/levels.hpp"
 #include "game/core/core.hpp"
 #include "game/level/util/layer-simple.hpp"
 #include "game/level/util/level-tasks.hpp"
 #include "game/level/util/task-spawn.hpp"
 #include "game/level/util/level-util.hpp"
 #include "game/level/util/tilemap.hpp"
+#include "game/level/level-mgr.hpp"
 #include "game/entity/util/entity-util.hpp"
 #include "game/entity/player/player.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
@@ -73,7 +73,7 @@ struct Level_space::Impl {
   }
 
   inline void make_player() {
-    auto player_pos_from_prev_level = hpw::level_mgr->player_prev_lvl_pos();
+    auto player_pos_from_prev_level = level_mgr::player_prev_lvl_pos();
 
     cauto pos = player_pos_from_prev_level.not_zero()
       ? player_pos_from_prev_level
