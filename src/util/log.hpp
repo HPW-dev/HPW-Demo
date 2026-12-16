@@ -32,6 +32,13 @@ struct Logger_config {
   std::ofstream file {};
 };
   
+template <typename T>
+concept Loggable_type =
+  std::is_arithmetic_v<std::remove_cvref_t<T>> ||
+  std::is_enum_v<std::remove_cvref_t<T>> ||
+  std::is_pointer_v<std::remove_cvref_t<T>> ||
+  std::convertible_to<std::remove_cvref_t<T>, std::string_view>;
+
 class Logger final {
   nocopy(Logger);
   inline static std::recursive_mutex mu;
@@ -49,7 +56,8 @@ public:
     Logger_proxy(Logger_proxy&& other) noexcept;
     ~Logger_proxy();
 
-    Logger_proxy& operator << (crauto val) {
+    template <Loggable_type T>
+    Logger_proxy& operator<<(const T& val) {
       if (_stream != Logger_stream::null)
         _ss << val;
       return *this;
