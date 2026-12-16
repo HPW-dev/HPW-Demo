@@ -244,8 +244,8 @@ void Scene_game::replay_init() {
   clear_entity_uid();
   hpw::clear_score();
   // random
-  set_rnd_seed({.old_seed = scast<u32_t>(time({}))});
-  log_debug << "назначен новый сид рандома: " << get_rnd_seed();
+  set_rnd_seed({.old_seed = scast<u32_t>(time({}))}); // TODO сид побольше
+  log_debug << "назначен новый сид рандома: " << get_rnd_seed().old_seed;
 
   Str rep_path;
   if (hpw::replay_read_mode) {
