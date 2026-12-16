@@ -1,6 +1,7 @@
 #pragma once
 #include <type_traits>
 #include "buffered-file-io.hpp"
+#include "util/unicode.hpp"
 
 
 class Serializator;
@@ -28,9 +29,9 @@ public:
   template <pod_compatible T>
   Serializator& operator & (T& pod) {
     if (_write_mode)
-      _io->write(reinterpret_cast<const char*>(&pod), sizeof(T));
+      _io->write(rcast<cp<char>>(&pod), sizeof(T));
     else
-      safe_read(reinterpret_cast<char*>(&pod), sizeof(T));
+      safe_read(rcast<char*>(&pod), sizeof(T));
     return *this;
   }
 
@@ -55,6 +56,27 @@ public:
     return *this;
   }
 
+  // для utf32 строк: [размер + буквы]
+  Serializator& operator & (utf32& str) {
+    /* при записи - размер строки просто запишется.
+    При чтении - размер прочитается и выделится место под символы: */
+    uint32_t sz = static_cast<uint32_t>(str.size());
+    *this & sz;
+    check_sz(sz);
+
+    if (sz > 0) {
+      if (_write_mode) {
+        _io->write(rcast<cp<char>>(str.data()), sz * sizeof(utf32::value_type));
+      } else {
+        str.resize(sz);
+        safe_read(rcast<char*>(str.data()), sz * sizeof(utf32::value_type));
+      }
+    } else if (!_write_mode) {
+      str.clear();
+    }
+    return *this;
+  }
+
   /* вектор обрабатывается так же, как Str.
   pod_compatible запрещает векторы сложных типов */
   template <pod_compatible T>
@@ -69,9 +91,9 @@ public:
     if (sz > 0) {
       const size_t bytes = sz * sizeof(T);
       if (_write_mode)
-        _io->write(reinterpret_cast<const char*>(arr.data()), bytes);
+        _io->write(rcast<cp<char>>(arr.data()), bytes);
       else
-        safe_read(reinterpret_cast<char*>(arr.data()), bytes);
+        safe_read(rcast<char*>(arr.data()), bytes);
     }
     return *this;
   }
