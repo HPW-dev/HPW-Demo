@@ -17,7 +17,7 @@ state current_state();
 void play(cr<Str> file_path);
 // начать запись реплея
 void start_recording(cr<Str> file_path);
-// завершить запись файла реплея
-void stop_recording();
+// завершить запись файла реплея или воспроизведение
+void stop();
 
 } // replay ns

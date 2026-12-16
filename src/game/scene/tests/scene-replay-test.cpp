@@ -113,7 +113,7 @@ struct Scene_replay_test::Impl {
 
   void replay_stop() {
     message::add(U"Запись завершена.");
-    replay::stop_recording();
+    replay::stop();
     sim.restart();
   }
 
