@@ -3,23 +3,32 @@
 
 #include "util/file/serializator.hpp"
 #include "port/port-timer.hpp"
+#include "game/core/user.hpp"
 
 
 namespace replay {
 
+constx std::string_view SIGNATURE = "H.P.W: Replay\r\n"; // сигнатура формата
+constx byte CURRENT_VERSION = 4; // текущая версия формата
+
 #pragma pack(push, 1)
 struct Header {
-  // ожидаемая сигнатура файла
-  constx std::array<uint8_t, 8> EXPECTED_MAGIC {'H', 'P', 'W', 'R', 'e', 'p', '\r', '\n'};
-  // текущая версия формата
-  constx byte CURRENT_VERSION = 4;
   
-  
-  decltype(EXPECTED_MAGIC) magic = EXPECTED_MAGIC; // сигнатура файла
   byte version = CURRENT_VERSION; // версия формата
   Seed seed {};                   // сид рандома
   u64_t unixtime_start {};        // время начала записи
   u64_t unixtime_end {0};         // время конца записи. Если оно 0, то реплей прервался при записи
+  utf32 nickname {};              // ник того, кто записывал реплей
+
+  void serialize(Serializator& ar) {
+    ar.magic(SIGNATURE);
+
+    ar & version;
+    iferror(version < 4, "replay format version < 4");
+
+    ar & unixtime_start & unixtime_end;
+    ar & nickname;
+  }
 };
 #pragma pack(pop)
 
@@ -29,6 +38,7 @@ static Header g_header {};            // заголовок файла репл�
 
 
 void stop() {
+  // ничё не делать, если ничего не пишется/проигрывается
   ret_if (g_state == state::idle);
 
   log_debug << "stop recording...";
@@ -47,6 +57,7 @@ static void preprocess() {
   // заполнение хедера:
   g_header.seed = seed;
   g_header.unixtime_start = get_unix_time();
+  g_header.nickname = hpw::nickname;
 }
 
 static void postprocess() {
@@ -55,6 +66,7 @@ static void postprocess() {
 }
 
 void start_recording(cr<Str> file_path) {
+  // перед новой записью стопаем текущую
   if (g_state != state::idle)
     stop();
 
@@ -69,6 +81,7 @@ void start_recording(cr<Str> file_path) {
 }
 
 void play(cr<Str> file_path) {
+  // если чё-то записывали, стопаем и пишем новое
   if (g_state == state::recording)
     stop();
 
