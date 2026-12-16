@@ -15,11 +15,10 @@ constx byte CURRENT_VERSION = 4; // текущая версия формата
 
 #pragma pack(push, 1)
 struct Header {
-  
   byte version = CURRENT_VERSION; // версия формата
   Seed seed {};                   // сид рандома
-  u64_t unixtime_start {};        // время начала записи
-  u64_t unixtime_end {0};         // время конца записи. Если оно 0, то реплей прервался при записи
+  u64_t recording_start {};        // время начала записи
+  u64_t recording_end {0};         // время конца записи. Если оно 0, то реплей прервался при записи
   Str scene_name {};              // сцена, с которой начали запись реплея
   utf32 nickname {};              // ник того, кто записывал реплей
 
@@ -29,7 +28,7 @@ struct Header {
     ar & version;
     iferror(version < 4, "replay format version < 4");
 
-    ar & unixtime_start & unixtime_end;
+    ar & recording_start & recording_end;
     ar & scene_name;
     ar & nickname;
   }
@@ -40,17 +39,6 @@ static state g_state {state::idle};   // текущий статус запис�
 static Unique<Serializator> g_ser {}; // сериализатор
 static Header g_header {};            // заголовок файла реплея для чтения/записи
 
-
-void stop() {
-  // ничё не делать, если ничего не пишется/проигрывается
-  ret_if (g_state == state::idle);
-
-  log_debug << "stop recording...";
-  g_state = state::idle;
-  g_header.unixtime_end = get_unix_time();
-  // TODO перезаписать хедер
-  g_ser = {}; // дестроктуоры допишут файл и закроют
-}
 
 // действия перед началом записи + заполнение хедера
 static void prepare_header() {
@@ -63,7 +51,7 @@ static void prepare_header() {
 
   // заполнение хедера:
   g_header.seed = seed;
-  g_header.unixtime_start = get_unix_time();
+  g_header.recording_start = get_unix_time();
   g_header.nickname = hpw::nickname;
   g_header.scene_name = *scene_name;
 }
@@ -74,6 +62,33 @@ static void accept_header() {
   set_rnd_seed(g_header.seed); 
   // грузим сцену
   scene_mgr::add(g_header.scene_name);
+}
+
+// слишком длинные ники не выводить в таблицу
+static utf32 strip_nickname(cr<utf32> in, size_t chars) {
+  if (in.size() > chars)
+    return utf32(in.begin(), in.begin() + chars) + U"...";
+  return in;
+}
+
+Info read_info(cr<Str> file_path) {
+  Info info;
+
+  try {
+    Serializator ar(file_path, false);
+    Header header;
+    ar & header;
+
+    info.nickname = strip_nickname(header.nickname, 20);
+    info.recording_start = header.recording_start;
+    info.recording_end = header.recording_end;
+    info.recording_start_str = format_unix_time_local(header.recording_start);
+    info.recording_end_str = format_unix_time_local(header.recording_end);
+  } catch(...) {
+    log_error << std::format("ошибка при чтении реплея '{}'", file_path);
+  }
+
+  return info;
 }
 
 void start_recording(cr<Str> file_path) {
@@ -129,6 +144,17 @@ void play(cr<Str> file_path) {
       + U"Unknown replay error";
     stop();
   }
+}
+
+void stop() {
+  // ничё не делать, если ничего не пишется/проигрывается
+  ret_if (g_state == state::idle);
+
+  log_debug << "stop recording...";
+  g_state = state::idle;
+  g_header.recording_end = get_unix_time();
+  // TODO перезаписать хедер
+  g_ser = {}; // дестроктуоры допишут файл и закроют
 }
 
 state current_state() { return g_state; }

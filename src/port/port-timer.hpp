@@ -15,4 +15,8 @@ void set_timer(cr<Str> name);
 // унать какой таймер используется сейчас
 Str get_timer();
 // получить UNIX-время
-u64_t get_unix_time();
+[[nodiscard]] u64_t get_unix_time();
+/** сделать UNIX-время читаемым с учётом пояса
+* @return пример результата '03:19 @ 16.12.2026'.
+Если unix_sec - 0, то вернёт '??' */
+[[nodiscard]] Str format_unix_time_local(u64_t unix_sec);

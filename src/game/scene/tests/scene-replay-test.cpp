@@ -55,11 +55,15 @@ struct Scene_replay_test::Impl {
   Simulation sim;
   Delta_time gametime {};
   Str rep_path {};
+  std::optional<replay::Info> info {};
 
   Impl() {
     restart();
     print_inputs();
     rep_path = hpw::cur_dir + hpw::replays_dir + "test.HPWRep";
+
+    // я сюда попаду через запуск реплея - он пересоздаст эту сцену:
+    info = replay::read_info(rep_path);
   }
 
   void restart() {
@@ -94,7 +98,19 @@ struct Scene_replay_test::Impl {
     return table.at(replay::current_state());
   }
 
-  void draw(Image& dst) const {
+  void print_replay_info() const {
+    ret_if(!info);
+
+    utf32 info_txt = U"info:";
+    info_txt += U"\n  nickname : " + info->nickname;
+    info_txt += U"\n  recording started : " + utf8_to_32(info->recording_start_str);
+    info_txt += U"\n  recording ended : " + utf8_to_32(info->recording_end_str);
+
+    vvcard::add(vvcard::cmd::text{.txt=info_txt, .pos={15, 60},
+      .rect_color=Pal8::black}, vvcard::LAYER_LOWER+1);
+  }
+
+  void draw(Image& _) const {
     vvcard::add(vvcard::cmd::fill{Pal8(18)}, vvcard::LAYER_LOWER);
     sim.draw();
     vvcard::add(vvcard::cmd::text{
@@ -103,6 +119,8 @@ struct Scene_replay_test::Impl {
       .pos={15, 15},
       .rect_color=Pal8::black
     }, vvcard::LAYER_HIGHER);
+
+    print_replay_info();
   }
 
   void replay_record() {

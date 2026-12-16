@@ -210,3 +210,17 @@ u64_t get_unix_time() {
   using namespace std::chrono;
   return scast<u64_t>(duration_cast<seconds>(system_clock::now().time_since_epoch()).count());
 }
+
+[[nodiscard]] Str format_unix_time_local(u64_t unix_sec) {
+  ret_if (unix_sec == 0, "??");
+
+  ::_tzset(); // принудительно обновляет часовой пояс из ОС
+  const auto time = scast<std::time_t>(unix_sec);
+  std::tm tm_buf{};
+  ::localtime_s(&tm_buf, &time);
+
+  return std::format("{:02}:{:02} @ {:02}.{:02}.{:04}",
+    tm_buf.tm_hour, tm_buf.tm_min,
+    tm_buf.tm_mday, tm_buf.tm_mon + 1, tm_buf.tm_year + 1900
+  );
+}
