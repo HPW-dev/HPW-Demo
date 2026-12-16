@@ -124,15 +124,16 @@ static void check_errors() {
     log_warning << "multiwindow start";
     hpw::multiple_apps = false;
     scene_mgr::add(new_shared<Scene_msgbox_enter>(
-      get_locale_str("common.multiapp_warning"),
-      get_locale_str("common.warning"),
+      get_locale_str("warning.multiapp"),
+      get_locale_str("warning.title"),
       []{}, 15. // автоскип предупреждения через несколько сек
     ));
   }
 
   // пользовательские сообщения
   if (!hpw::user_warnings.empty()) {
-    scene_mgr::add( new_shared<Scene_msgbox_enter>(hpw::user_warnings, get_locale_str("common.warning")) );
+    scene_mgr::add( new_shared<Scene_msgbox_enter>(
+      hpw::user_warnings, get_locale_str("warning.title")) );
     hpw::user_warnings.clear();
   }
 }
