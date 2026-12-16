@@ -1,6 +1,7 @@
 #pragma once
-#include "util/str.hpp"
+#include "util/num-types.hpp"
 #include "util/macro.hpp"
+#include "util/str.hpp"
 
 
 using Seconds = double;
@@ -13,5 +14,5 @@ void calibrate_delay(const Seconds target);
 void set_timer(cr<Str> name);
 // унать какой таймер используется сейчас
 Str get_timer();
-// время в секундах после старта системы
-Seconds system_uptime();
+// получить UNIX-время
+u64_t get_unix_time();
