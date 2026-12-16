@@ -25,5 +25,6 @@ void clear();
 [[nodiscard]] cr<Status> status();
 [[nodiscard]] Shared<Scene> current();
 [[nodiscard]] Strs names(); // имена имеющихся сцен
+[[nodiscard]] std::optional<Str> current_scene_name(); // имя текущей сцены
 
 } // scene_mgr ns

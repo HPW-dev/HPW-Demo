@@ -93,4 +93,10 @@ void clear() {
   g_scenes.clear();
 }
 
+std::optional<Str> current_scene_name() {
+  cauto cur = current();
+  ret_if (cur, cur->name());
+  return {};
+}
+
 } // scene_mgr ns
