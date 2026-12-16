@@ -1,4 +1,5 @@
 #pragma once
+#include "util/str.hpp"
 
 
 namespace replay {
@@ -13,9 +14,9 @@ enum class state {
 // узнать идёт ли сейчас запись и т.д
 state current_state();
 // запустить файл реплея
-//void play(TODO);
+void play(cr<Str> file_path);
 // начать запись реплея
-//void start_recording(TODO);
+void start_recording(cr<Str> file_path);
 // завершить запись файла реплея
 void stop_recording();
 

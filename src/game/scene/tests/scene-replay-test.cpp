@@ -7,6 +7,7 @@
 #include "game/replay/replay.hpp"
 #include "game/vvcard/vvcard.hpp"
 #include "game/core/canvas.hpp"
+#include "game/core/common.hpp"
 #include "game/input/keys.hpp"
 
 
@@ -53,10 +54,17 @@ struct Simulation {
 struct Scene_replay_test::Impl {
   Simulation sim;
   Delta_time gametime {};
+  Str rep_path {};
 
   Impl() {
-    sim.restart();
+    restart();
     print_inputs();
+    rep_path = hpw::cur_dir + hpw::replays_dir + "test.HPWRep";
+  }
+
+  void restart() {
+    sim.restart();
+    gametime = {};
   }
 
   void print_inputs() {
@@ -99,19 +107,20 @@ struct Scene_replay_test::Impl {
 
   void replay_record() {
     message::add(U"Запись...");
-    // replay::start_recording(TODO);
+    replay::start_recording(rep_path);
+    restart();
   }
 
   void replay_stop() {
     message::add(U"Запись завершена.");
-    sim.restart();
     replay::stop_recording();
-    gametime = {};
+    sim.restart();
   }
 
   void replay_play() {
     message::add(U"Запуск реплея");
-    // replay::play(TODO);
+    replay::play(rep_path);
+    restart();
   }
 }; // Impl
 

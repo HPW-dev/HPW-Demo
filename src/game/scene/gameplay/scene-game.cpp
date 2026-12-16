@@ -252,7 +252,7 @@ void Scene_game::replay_init() {
     rep_path = hpw::cur_replay_file_name;
     init_unique(hpw::replay, rep_path, false);
   } elif (hpw::enable_replay) {
-    rep_path = hpw::cur_dir + hpw::replays_path + "last_replay.hpw_replay";
+    rep_path = hpw::cur_dir + hpw::replays_dir + "last_replay.hpw_replay";
     init_unique(hpw::replay, rep_path, true);
   }
   
@@ -275,8 +275,8 @@ void Scene_game::save_named_replay() {
     if (hpw::save_last_replay) {
       /*
       // открыть файл последнего реплея и скопировать в именной файл
-      std::ifstream source(hpw::cur_dir + hpw::replays_path + "last_replay.hpw_replay", std::ios::binary);
-      auto replay_name = hpw::cur_dir + hpw::replays_path + get_random_replay_name();
+      std::ifstream source(hpw::cur_dir + hpw::replays_dir + "last_replay.hpw_replay", std::ios::binary);
+      auto replay_name = hpw::cur_dir + hpw::replays_dir + get_random_replay_name();
       conv_sep(replay_name);
       replay_name = to_safe_fname(replay_name);
 

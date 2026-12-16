@@ -35,7 +35,7 @@ struct Stl_rnd {
 [[nodiscard]] Strs rnd_gens(); // список всех доступных генераторов рандома
 
 void set_rnd_seed(Seed seed);
-u32_t get_rnd_seed();
+Seed get_rnd_seed();
 
 // random byte
 byte rndb();

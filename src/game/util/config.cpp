@@ -227,10 +227,10 @@ void save_config() {
   save_nickname();
 
   rauto path_node = make_node(config, "path");
-  path_node["screenshots"] = hpw::screenshots_path;
+  path_node["screenshots"] = hpw::screenshots_dir;
   path_node["resources"] = hpw::data_path;
   path_node["os_resources_dir"] = hpw::os_resources_dir;
-  path_node["replays_dir"] = hpw::replays_path;
+  path_node["replays_dir"] = hpw::replays_dir;
 
   rauto debug = make_node(config, "debug");
   debug["empty_level_first"] = hpw::empty_level_first;
@@ -312,14 +312,14 @@ void load_config() {
   hpw::start_scene = debug.value<Str>("start_scene", hpw::start_scene);
 
   cauto path_node = node_or_empty(config, "path");
-  hpw::screenshots_path = path_node.value<Str>("screenshots", hpw::screenshots_path);
+  hpw::screenshots_dir = path_node.value<Str>("screenshots", hpw::screenshots_dir);
   hpw::data_path = path_node.value<Str>("resources", hpw::data_path);
   hpw::os_resources_dir = path_node.value<Str>("os_resources_dir", hpw::os_resources_dir);
-  hpw::replays_path = path_node.value<Str>("replays_dir", hpw::replays_path);
+  hpw::replays_dir = path_node.value<Str>("replays_dir", hpw::replays_dir);
 
   // сделать папки, если их нет
-  make_dir_if_not_exist(hpw::cur_dir + path_node.value<Str>("screenshots", hpw::screenshots_path));
-  make_dir_if_not_exist(hpw::cur_dir + hpw::replays_path);
+  make_dir_if_not_exist(hpw::cur_dir + path_node.value<Str>("screenshots", hpw::screenshots_dir));
+  make_dir_if_not_exist(hpw::cur_dir + hpw::replays_dir);
 
   cauto graphic_node = node_or_empty(config, "graphic");
   load_config_graphic(graphic_node);
