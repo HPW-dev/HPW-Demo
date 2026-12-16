@@ -2,13 +2,14 @@
 #include "replay.hpp"
 
 #include "util/file/serializator.hpp"
+#include "game/util/locale.hpp"
 #include "port/port-timer.hpp"
 #include "game/core/user.hpp"
 
 
 namespace replay {
 
-constx std::string_view SIGNATURE = "H.P.W: Replay\r\n"; // сигнатура формата
+constx std::string_view SIGNATURE = "H.P.W::Replay\r\n"; // сигнатура формата
 constx byte CURRENT_VERSION = 4; // текущая версия формата
 
 #pragma pack(push, 1)
@@ -85,15 +86,21 @@ void play(cr<Str> file_path) {
   if (g_state == state::recording)
     stop();
 
-  log_debug << std::format("playing replay from file '{}'...", file_path);
-  g_state = state::playing;
+  try {
+    log_debug << std::format("playing replay from file '{}'...", file_path);
+    g_state = state::playing;
 
-  // создаём файл для чтения
-  g_ser = new_unique<Serializator>(file_path, false);
-  // хедер
-  *g_ser & g_header;
+    // создаём файл для чтения
+    g_ser = new_unique<Serializator>(file_path, false);
+    // хедер
+    *g_ser & g_header;
 
-  postprocess();
+    postprocess();
+  } catch (cr<std::exception> ex) {
+    hpw::user_warnings = get_locale_str("warning.replay_playing") + U":\n"
+      + utf8_to_32(Str(ex.what()));
+    stop();
+  }
 }
 
 state current_state() { return g_state; }
