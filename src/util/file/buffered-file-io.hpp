@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 #include <fstream>
+#include <format>
 #include <array>
 #include <ios>
 
@@ -21,8 +22,7 @@ public:
   Buffered_file(const std::filesystem::path& path, std::ios::openmode mode)
   : mode_(mode) {
     file_.open(path, mode | std::ios::binary);
-    if (!file_.is_open())
-      error("failed to open file");
+    iferror (!file_.is_open(), std::format("failed to open file '{}'", path));
   }
 
   ~Buffered_file() {

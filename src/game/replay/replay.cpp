@@ -52,8 +52,8 @@ void stop() {
   g_ser = {}; // дестроктуоры допишут файл и закроют
 }
 
-// действия перед началом записи
-static void preprocess() {
+// действия перед началом записи + заполнение хедера
+static void prepare_header() {
   // перезапускаем генераторы рандома
   cauto seed = get_rnd_seed();
   set_rnd_seed(seed);
@@ -68,8 +68,8 @@ static void preprocess() {
   g_header.scene_name = *scene_name;
 }
 
-// перед этим должен быть вызван play
-static void postprocess() {
+// Применяет данные из хедера. перед этим должен быть вызван play
+static void accept_header() {
   // грузим сид
   set_rnd_seed(g_header.seed); 
   // грузим сцену
@@ -81,14 +81,26 @@ void start_recording(cr<Str> file_path) {
   if (g_state != state::idle)
     stop();
 
-  log_debug << std::format("recording replay to file '{}'...", file_path);
-  g_state = state::recording;
-  preprocess();
+  try {
+
+    log_debug << std::format("recording replay to file '{}'...", file_path);
+    g_state = state::recording;
+    prepare_header();
+    
+    // создаём файл для записи
+    g_ser = new_unique<Serializator>(file_path, true);
+    // хедер
+    *g_ser & g_header;
   
-  // создаём файл для записи
-  g_ser = new_unique<Serializator>(file_path, true);
-  // хедер
-  *g_ser & g_header;
+  } catch (cr<std::exception> ex) {
+    hpw::user_warnings = get_locale_str("warning.replay_recording") + U":\n"
+      + utf8_to_32(Str(ex.what()));
+    stop();
+  } catch (...) {
+    hpw::user_warnings = get_locale_str("warning.replay_recording") + U":\n"
+      + U"Unknown replay error";
+    stop();
+  }
 }
 
 void play(cr<Str> file_path) {
@@ -106,7 +118,7 @@ void play(cr<Str> file_path) {
     // хедер
     *g_ser & g_header;
 
-    postprocess();
+    accept_header();
 
   } catch (cr<std::exception> ex) {
     hpw::user_warnings = get_locale_str("warning.replay_playing") + U":\n"
