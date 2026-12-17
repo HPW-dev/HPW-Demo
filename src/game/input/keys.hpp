@@ -32,8 +32,8 @@ enum class keycode {
 }; // Keycode
 
 struct Key {
-  bool cur {};
-  bool prev {};
+  bool cur  : 1 {};
+  bool prev : 1 {};
 };
 
 using Keys = std::array<Key, scast<std::size_t>(keycode::max_code)>;

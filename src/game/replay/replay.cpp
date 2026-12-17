@@ -6,6 +6,7 @@
 #include "game/util/locale.hpp"
 #include "game/core/user.hpp"
 #include "port/port-timer.hpp"
+#include "input-compressor.hpp"
 
 
 namespace replay {
@@ -169,7 +170,9 @@ void process_input(hpw::Keys& input) {
     case state::playing: {
       // одинаковая сериализация для чтения/записи
       assert(g_ser);
-      *g_ser & input;
+      auto compressed = compress_input(input);
+      *g_ser & compressed;
+      decompress_input(compressed, input);
       break;
     }
   }
