@@ -16,6 +16,7 @@
 #include "game/scene/common/scene-cmd.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/vvcard/vvcard.hpp"
+#include "game/replay/replay.hpp"
 #include "game/util/resource-helper.hpp"
 #include "game/util/palette-helper.hpp"
 #include "game/util/sound-helper.hpp"
@@ -216,10 +217,8 @@ void update(Delta_time dt) {
 
   const bool need_update = graphic::step_mode ? hpw::any_key_pressed : true;
   if (need_update) {
-    /* if (hpw::replay_read_mode) TODO Replay keys
-      replay_load_keys();
-    elif (hpw::enable_replay)
-      replay_save_keys(); */
+    // если реплей читают, то кнопки возьмутся из реплея
+    replay::process_input(hpw::keys);
 
     if ( !scene_mgr::update(dt) ) {
       log_debug << "scenes are over, call soft_exit";

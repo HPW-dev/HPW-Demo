@@ -43,7 +43,8 @@ static Header g_header {};            // заголовок файла репл�
 // действия перед началом записи + заполнение хедера
 static void prepare_header() {
   // перезапускаем генераторы рандома
-  cauto seed = get_rnd_seed();
+  auto seed = get_rnd_seed();
+  seed.old_seed ^= scast<u32_t>(std::time(nullptr)); // TODO надо перегенерацию нормальную
   set_rnd_seed(seed);
 
   cauto scene_name = scene_mgr::current_scene_name();
@@ -146,7 +147,7 @@ void stop() {
   // ничё не делать, если ничего не пишется/проигрывается
   ret_if (g_state == state::idle);
 
-  log_debug << "stop recording...";
+  log_debug << "stop recording/playing...";
   g_state = state::idle;
   g_header.recording_end = get_unix_time();
   // TODO перезаписать хедер
@@ -158,6 +159,20 @@ void stop() {
   }
 
   g_ser = {}; // дестроктуоры допишут файл и закроют
+}
+
+void process_input(hpw::Keys& input) {
+  switch (g_state) {
+    case state::idle: break; // игнор
+
+    case state::recording:
+    case state::playing: {
+      // одинаковая сериализация для чтения/записи
+      assert(g_ser);
+      *g_ser & input;
+      break;
+    }
+  }
 }
 
 state current_state() { return g_state; }

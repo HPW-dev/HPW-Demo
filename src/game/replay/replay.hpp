@@ -1,7 +1,7 @@
 #pragma once
 #include <optional>
+#include "game/input/keys.hpp"
 #include "util/num-types.hpp"
-#include "util/unicode.hpp"
 #include "util/str.hpp"
 
 
@@ -33,5 +33,8 @@ void start_recording(cr<Str> file_path);
 void stop();
 // прочитать инфу из реплея
 std::optional<Info> read_info(cr<Str> file_path);
+/** Если реплей в режиме чтения, то нажатия буду заменены на кнопки из файла.
+В режиме записи - записываться в файл. */
+void process_input(hpw::Keys& input);
 
 } // replay ns
