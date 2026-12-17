@@ -138,23 +138,26 @@ public:
   }
 
   bool is_writing() const noexcept { return _write_mode; }
-  bool eof() const noexcept { return _eof; }
+  bool eof() const noexcept {
+    if (read_pos_ < read_end_)
+      return false;
+    return file_.eof() || file_.peek() == std::fstream::traits_type::eof();
+  }
 
 private:
   bool _write_mode;
   bool _eof {};
   std::unique_ptr<Buffered_file> _io;
 
-  // мне не нужны строки в 400 Мб...
+  // мне не нужны строки в 200 Мб...
   static void check_sz(size_t sz) {
-    if (sz >= 400 * 1024 * 1024)
-      error("bad size (> 400 Mb)");
+    if (sz >= 200 * 1024 * 1024)
+      error("bad size (> 200 Mb!)");
   }
 
   void safe_read(char* data, std::size_t size) {
     const auto expected = scast<std::streamsize>(size);
     const std::streamsize actual = _io->read(data, expected);
-    _eof = _io->eof();
     if (actual != expected)
       error("unexpected end of file");
   }

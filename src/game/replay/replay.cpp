@@ -25,7 +25,7 @@ struct Header {
     ar.magic(SIGNATURE);
 
     ar & version;
-    iferror(version < 4, "replay format version < 4");
+    iferror(version != CURRENT_VERSION, "replay format version != CURRENT_VERSION");
 
     ar & seed;
     ar & recording_start;
