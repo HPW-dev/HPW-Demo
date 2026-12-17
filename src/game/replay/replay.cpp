@@ -172,17 +172,37 @@ void stop() {
 }
 
 void process_input(hpw::Keys& input) {
-  switch (g_state) {
-    case state::idle: break; // игнор
+  ret_if(g_state == state::idle);
 
-    case state::recording:
-    case state::playing: {
-      auto compressed = compress_input(input);
-      assert(g_ser);
-      *g_ser & compressed; // одинаковая сериализация для чтения/записи
-      decompress_input(compressed, input);
-      break;
+  if (g_ser && g_ser->eof()) {
+    log_debug << "конец файла реплея";
+    stop();
+  }
+
+  try {
+
+    switch (g_state) {
+      case state::idle: break; // игнор
+
+      case state::recording:
+      case state::playing: {
+        auto compressed = compress_input(input);
+        clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
+        assert(g_ser);
+        *g_ser & compressed; // одинаковая сериализация для чтения/записи
+        decompress_input(compressed, input);
+        break;
+      }
     }
+
+  } catch (cr<std::exception> ex) {
+    hpw::user_warnings = get_locale_str("warning.replay_playing") + U":\n"
+      + utf8_to_32(Str(ex.what()));
+    stop();
+  } catch (...) {
+    hpw::user_warnings = get_locale_str("warning.replay_playing") + U":\n"
+      + U"Unknown replay error";
+    stop();
   }
 }
 

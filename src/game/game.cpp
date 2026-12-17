@@ -210,15 +210,17 @@ void update(Delta_time dt) {
   ret_if ((dt <= 0) || (dt >= 5));
   ret_if (!Port::is_ran());
 
+  // кноки могут браться из реплея
+  replay::process_input(hpw::keys);
+  // узнать что нажали чё-нибудь
   hpw::any_key_pressed = is_any_key_pressed();
-
+  // обработка спец-клавишь
   process_special_keys();
+
   hpw::task_mgr.update(dt);
 
   const bool need_update = graphic::step_mode ? hpw::any_key_pressed : true;
   if (need_update) {
-    // если реплей читают, то кнопки возьмутся из реплея
-    replay::process_input(hpw::keys);
 
     if ( !scene_mgr::update(dt) ) {
       log_debug << "scenes are over, call soft_exit";
