@@ -4,6 +4,7 @@
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/vec-helper.hpp"
 #include "game/util/message.hpp"
+#include "game/util/locale.hpp"
 #include "game/replay/replay.hpp"
 #include "game/vvcard/vvcard.hpp"
 #include "game/core/canvas.hpp"
@@ -126,6 +127,7 @@ struct Scene_replay_test::Impl {
 
   void replay_record() {
     message::add(U"Запись...");
+    message::add(get_locale_str(""));
     replay::start_recording(rep_path);
     restart();
   }

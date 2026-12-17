@@ -111,11 +111,11 @@ void start_recording(cr<Str> file_path) {
     *g_ser & g_header;
   
   } catch (cr<std::exception> ex) {
-    hpw::user_warnings = get_locale_str("warning.replay_recording") + U":\n"
+    hpw::user_warnings = get_locale_str("replay.error.while_recording") + U":\n"
       + utf8_to_32(Str(ex.what()));
     stop();
   } catch (...) {
-    hpw::user_warnings = get_locale_str("warning.replay_recording") + U":\n"
+    hpw::user_warnings = get_locale_str("replay.error.while_recording") + U":\n"
       + U"Unknown replay error";
     stop();
   }
@@ -139,11 +139,11 @@ void play(cr<Str> file_path) {
     accept_header();
 
   } catch (cr<std::exception> ex) {
-    hpw::user_warnings = get_locale_str("warning.replay_playing") + U":\n"
+    hpw::user_warnings = get_locale_str("replay.error.while_playing") + U":\n"
       + utf8_to_32(Str(ex.what()));
     stop();
   } catch (...) {
-    hpw::user_warnings = get_locale_str("warning.replay_playing") + U":\n"
+    hpw::user_warnings = get_locale_str("replay.error.while_playing") + U":\n"
       + U"Unknown replay error";
     stop();
   }
@@ -192,11 +192,11 @@ void process_input(hpw::Keys& input) {
     }
 
   } catch (cr<std::exception> ex) {
-    hpw::user_warnings = get_locale_str("warning.replay_playing") + U":\n"
+    hpw::user_warnings = get_locale_str("replay.error.while_playing") + U":\n"
       + utf8_to_32(Str(ex.what()));
     stop();
   } catch (...) {
-    hpw::user_warnings = get_locale_str("warning.replay_playing") + U":\n"
+    hpw::user_warnings = get_locale_str("replay.error.while_playing") + U":\n"
       + U"Unknown replay error";
     stop();
   }
