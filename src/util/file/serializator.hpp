@@ -19,10 +19,16 @@ concept pod_compatible = std::is_trivially_copyable_v<T> && !std::is_pointer_v<T
 // читает и пишет бинарные файлы через оператор &
 class Serializator {
 public:
-  /// @param write если true, то & будет писать в файл
-  explicit Serializator(cr<Str> path, bool write)
+  /** @param write если true, то & будет писать в файл
+   * @param truncate если false, то при записи в начало файла не стирать предыдущие данные */
+  explicit Serializator(cr<Str> path, bool write, bool truncate=true)
   : _write_mode {write}
-  , _io {std::make_unique<Buffered_file>(path, write ? std::ios::out : std::ios::in)}
+  , _io { std::make_unique<Buffered_file>(path,
+    write 
+      ? (truncate
+        ? (std::ios::out | std::ios::trunc)
+        : (std::ios::out | std::ios::in))
+      : std::ios::in)}
   {}
 
   // универсальный оператор чтения/записи

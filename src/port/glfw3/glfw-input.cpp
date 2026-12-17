@@ -4,6 +4,7 @@
 #include "game/scene/options/scene-graphic.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "port/port-keycodes.hpp"
+#include "game/replay/replay.hpp"
 #include "game/core/common.hpp"
 #include "game/core/user.hpp"
 #include "glfw-context.hpp"
@@ -119,6 +120,12 @@ int key, int scancode, int action, int mods) {
   // сброс настроек графики (Ctrl + r)
   if (action == GLFW_PRESS && key == GLFW_KEY_R && mods == GLFW_MOD_CONTROL)
     reset_graphic();
+
+  // выключить реплей (Alt + Esc)
+  if (action == GLFW_PRESS && key == GLFW_KEY_R && mods == GLFW_MOD_ALT) {
+    log_debug << "остановка реплея через хоткей";
+    replay::stop();
+  }
 }
 
 void mouse_button_cb(GLFWwindow* window,

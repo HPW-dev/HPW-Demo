@@ -17,8 +17,7 @@ constx byte CURRENT_VERSION = 4; // текущая версия формата
 struct Header {
   byte version = CURRENT_VERSION; // версия формата
   Seed seed {};                   // сид рандома
-  u64_t recording_start {};        // время начала записи
-  u64_t recording_end {0};         // время конца записи. Если оно 0, то реплей прервался при записи
+  u64_t recording_start {};       // время начала записи
   Str scene_name {};              // сцена, с которой начали запись реплея
   utf32 nickname {};              // ник того, кто записывал реплей
 
@@ -29,7 +28,7 @@ struct Header {
     iferror(version < 4, "replay format version < 4");
 
     ar & seed;
-    ar & recording_start & recording_end;
+    ar & recording_start;
     ar & scene_name;
     ar & nickname;
   }
@@ -86,9 +85,7 @@ std::optional<Info> read_info(cr<Str> file_path) {
 
     info.nickname = strip_nickname(header.nickname, 20);
     info.recording_start = header.recording_start;
-    info.recording_end = header.recording_end;
     info.recording_start_str = format_unix_time_local(header.recording_start);
-    info.recording_end_str = format_unix_time_local(header.recording_end);
     return info;
   } catch(...) {
     log_error << std::format("ошибка при чтении реплея '{}'", file_path);
@@ -158,8 +155,6 @@ void stop() {
 
   log_debug << "stop recording/playing...";
   g_state = state::idle;
-  g_header.recording_end = get_unix_time();
-  // TODO перезаписать хедер
 
   // грузим обратно свой ник
   if (!hpw::oldnick.empty()) {

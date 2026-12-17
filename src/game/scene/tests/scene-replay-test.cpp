@@ -106,7 +106,6 @@ struct Scene_replay_test::Impl {
     utf32 info_txt = U"info:";
     info_txt += U"\n  nickname : " + info->nickname;
     info_txt += U"\n  recording started : " + utf8_to_32(info->recording_start_str);
-    info_txt += U"\n  recording ended : " + utf8_to_32(info->recording_end_str);
 
     vvcard::add(vvcard::cmd::text{.txt=info_txt, .pos={15, 60},
       .rect_color=Pal8::black}, vvcard::LAYER_LOWER+1);

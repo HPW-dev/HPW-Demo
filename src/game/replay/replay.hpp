@@ -17,9 +17,7 @@ enum class state {
 // данные о реплее
 struct Info {
   u64_t recording_start {};
-  u64_t recording_end {};
   Str recording_start_str {}; // Читаемый вариант recording_start
-  Str recording_end_str {};   // Читаемый вариант recording_end
   utf32 nickname {};
 };
 
