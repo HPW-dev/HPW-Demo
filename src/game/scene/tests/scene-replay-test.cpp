@@ -127,7 +127,6 @@ struct Scene_replay_test::Impl {
 
   void replay_record() {
     message::add(U"Запись...");
-    message::add(get_locale_str(""));
     replay::start_recording(rep_path);
     restart();
   }
@@ -140,6 +139,7 @@ struct Scene_replay_test::Impl {
 
   void replay_play() {
     message::add(U"Запуск реплея");
+    message::add(get_locale_str("replay.hotkey_for_stop"));
     replay::play(rep_path);
     restart();
   }
