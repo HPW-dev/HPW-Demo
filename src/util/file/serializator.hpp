@@ -20,7 +20,7 @@ concept pod_compatible = std::is_trivially_copyable_v<T> && !std::is_pointer_v<T
 class Serializator {
 public:
   /// @param write если true, то & будет писать в файл
-  explicit Serializator(const Str& path, bool write)
+  explicit Serializator(cr<Str> path, bool write)
   : _write_mode {write}
   , _io {std::make_unique<Buffered_file>(path, write ? std::ios::out : std::ios::in)}
   {}
@@ -39,7 +39,7 @@ public:
   Serializator& operator & (Str& str) {
     /* при записи - размер строки просто запишется.
     При чтении - размер прочитается и выделится место под символы: */
-    uint32_t sz = static_cast<uint32_t>(str.size());
+    u32_t sz = scast<u32_t>(str.size());
     *this & sz;
     check_sz(sz);
 
@@ -60,7 +60,7 @@ public:
   Serializator& operator & (utf32& str) {
     /* при записи - размер строки просто запишется.
     При чтении - размер прочитается и выделится место под символы: */
-    uint32_t sz = static_cast<uint32_t>(str.size());
+    u32_t sz = scast<u32_t>(str.size());
     *this & sz;
     check_sz(sz);
 
@@ -81,7 +81,7 @@ public:
   pod_compatible запрещает векторы сложных типов */
   template <pod_compatible T>
   Serializator& operator & (std::vector<T>& arr) {
-    uint32_t sz = static_cast<uint32_t>(arr.size());
+    u32_t sz = scast<u32_t>(arr.size());
     *this & sz;
     check_sz(sz);
 
@@ -102,7 +102,7 @@ public:
   template <typename T>
   requires (!pod_compatible<T>)
   Serializator& operator&(std::vector<T>& arr) {
-    uint32_t sz = static_cast<uint32_t>(arr.size());
+    u32_t sz = scast<u32_t>(arr.size());
     *this & sz;
     check_sz(sz);
 
@@ -144,7 +144,7 @@ private:
   }
 
   void safe_read(char* data, std::size_t size) {
-    const auto expected = static_cast<std::streamsize>(size);
+    const auto expected = scast<std::streamsize>(size);
     const std::streamsize actual = _io->read(data, expected);
     if (actual != expected)
       error("unexpected end of file");

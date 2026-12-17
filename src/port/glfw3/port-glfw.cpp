@@ -193,7 +193,7 @@ void glfw3_init(int argc, char** argv) {
   iferror(!glfwInit(), "glfwInit error");
 
   reset_keymap();
-  clear_cur_keys();
+  clear_keys();
 
   init_port(argc, argv);
   init_window();

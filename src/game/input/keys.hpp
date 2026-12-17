@@ -63,8 +63,8 @@ namespace hpw {
 void press(hpw::keycode code);
 // отпустить кнопку
 void release(hpw::keycode code);
-// сбросить текущие нажатые клавиши
-void clear_cur_keys();
+// сбросить данные о нажатиях
+void clear_keys();
 // перенести текущие нажатия в предыдущие
 void keys_cur_to_prev();
 // узнать что кнопка нажата

@@ -27,6 +27,10 @@ std::ofstream open_ofstream(cr<Str> path, std::ios::openmode mode) {
   return std::ofstream(utf8_to_wstring(path).c_str(), mode);
 }
 
+std::fstream open_fstream(cr<Str> path, std::ios::openmode mode) {
+  return std::fstream(utf8_to_wstring(path).c_str(), mode);
+}
+
 #else // ---- Linux ------------------------------------------------------------
 std::ifstream open_ifstream(cr<Str> path, std::ios::openmode mode) {
   return std::ifstream(path, mode);
@@ -34,5 +38,9 @@ std::ifstream open_ifstream(cr<Str> path, std::ios::openmode mode) {
 
 std::ofstream open_ofstream(cr<Str> path, std::ios::openmode mode) {
   return std::ofstream(path, mode);
+}
+
+std::fstream open_fstream(cr<Str> path, std::ios::openmode mode) {
+  return std::fstream(path, mode);
 }
 #endif

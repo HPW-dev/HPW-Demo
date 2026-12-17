@@ -9,7 +9,7 @@
   };
 }
 
-[[nodiscard]] constexpr to_compressed(cr<hpw::Key> key) noexcept {
+[[nodiscard]] constexpr byte to_compressed(cr<hpw::Key> key) noexcept {
   return scast<byte>((key.cur ? 2 : 0) | (key.prev ? 1 : 0));
 }
 

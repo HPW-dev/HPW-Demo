@@ -236,7 +236,7 @@ Vec Scene_game::get_level_vel() const {
 }
 
 void Scene_game::replay_init() {
-  clear_cur_keys();
+  clear_keys();
   // globals
   hpw::game_ticks = 0;
   hpw::any_key_pressed = false;

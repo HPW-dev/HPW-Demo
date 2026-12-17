@@ -49,6 +49,10 @@ static void prepare_header() {
   seed.old_seed ^= scast<u32_t>(std::time(nullptr)); // TODO надо перегенерацию нормальную
   set_rnd_seed(seed);
 
+  // зажатые кнопки отпустить
+  clear_keys();
+
+  // запомнить на какой сцене запущен реплей
   cauto scene_name = scene_mgr::current_scene_name();
   assert(scene_name);
 
@@ -63,11 +67,16 @@ static void prepare_header() {
 static void accept_header() {
   // грузим сид
   set_rnd_seed(g_header.seed); 
+
+  // зажатые кнопки отпустить
+  clear_keys();
+
+  // грузим сцену
+  scene_mgr::add(g_header.scene_name);
+
   // меняемся никами
   hpw::oldnick = hpw::nickname;
   hpw::nickname = g_header.nickname;
-  // грузим сцену
-  scene_mgr::add(g_header.scene_name);
 }
 
 std::optional<Info> read_info(cr<Str> file_path) {
@@ -160,6 +169,7 @@ void stop() {
     hpw::oldnick.clear();
   }
 
+  g_header = {}; // хедер больше не нужен
   g_ser = {}; // дестроктуоры допишут файл и закроют
 }
 
