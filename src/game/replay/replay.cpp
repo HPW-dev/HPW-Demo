@@ -29,6 +29,7 @@ struct Header {
     ar & version;
     iferror(version < 4, "replay format version < 4");
 
+    ar & seed;
     ar & recording_start & recording_end;
     ar & scene_name;
     ar & nickname;
@@ -168,10 +169,9 @@ void process_input(hpw::Keys& input) {
 
     case state::recording:
     case state::playing: {
-      // одинаковая сериализация для чтения/записи
-      assert(g_ser);
       auto compressed = compress_input(input);
-      *g_ser & compressed;
+      assert(g_ser);
+      *g_ser & compressed; // одинаковая сериализация для чтения/записи
       decompress_input(compressed, input);
       break;
     }
