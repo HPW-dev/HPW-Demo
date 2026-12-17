@@ -64,7 +64,7 @@ struct Scene_replay_test::Impl {
   Impl() {
     restart();
     print_inputs();
-    rep_path = hpw::cur_dir + hpw::replays_dir + "test.HPWRep";
+    rep_path = hpw::cur_dir + hpw::replays_dir + "test" + hpw::replay_ext;
 
     // я сюда попаду через запуск реплея - он пересоздаст эту сцену:
     info = replay::read_info(rep_path);
