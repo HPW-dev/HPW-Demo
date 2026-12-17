@@ -162,8 +162,9 @@ void stop() {
     hpw::oldnick.clear();
   }
 
+  clear_keys();  // убрать залипание
   g_header = {}; // хедер больше не нужен
-  g_ser = {}; // дестроктуоры допишут файл и закроют
+  g_ser = {};    // дестроктуоры допишут файл и закроют
 }
 
 void process_input(hpw::Keys& input) {
