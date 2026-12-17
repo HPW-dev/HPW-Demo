@@ -138,18 +138,13 @@ public:
   }
 
   bool is_writing() const noexcept { return _write_mode; }
-
-  [[nodiscard]] bool eof() const noexcept {
-    ret_if (read_pos_ < read_end_, false);
-    return file_.eof() || file_.peek() == std::fstream::traits_type::eof();
-  }
+  [[nodiscard]] bool eof() const noexcept { return _io->eof(); }
 
 private:
   bool _write_mode;
-  bool _eof {};
   std::unique_ptr<Buffered_file> _io;
 
-  // мне не нужны строки в 200 Мб...
+  // мне не нужны строки в 400 Мб...
   static void check_sz(size_t sz) {
     if (sz >= 200 * 1024 * 1024)
       error("bad size (> 200 Mb!)");

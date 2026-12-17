@@ -173,6 +173,7 @@ void process_input(hpw::Keys& input) {
   if (g_ser && g_ser->eof()) {
     log_debug << "конец файла реплея";
     stop();
+    return;
   }
 
   try {
