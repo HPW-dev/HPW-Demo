@@ -105,11 +105,12 @@ struct Scene_replay_test::Impl {
   void print_replay_info() const {
     ret_if(!info);
 
+    u64_t ticks = replay::current_state() == replay::state::playing ? hpw::global_ticks : 0;
     utf32 info_txt = U"info:";
     info_txt += U"\n  nickname : " + info->nickname;
     info_txt += U"\n  created : " + utf8_to_32(info->recording_start_str);
     info_txt += U"\n  duration : " + utf8_to_32(info->recording_duration_str);
-    info_txt += U"\n  ticks : " + n2s<utf32>(hpw::global_ticks) + U'/' + n2s<utf32>(info->ticks);
+    info_txt += U"\n  ticks : " + n2s<utf32>(ticks) + U'/' + n2s<utf32>(info->ticks);
 
     vvcard::add(vvcard::cmd::text{.txt=info_txt, .pos={15, 60},
       .rect_color=Pal8::black}, vvcard::LAYER_LOWER+1);
