@@ -14,7 +14,6 @@ namespace replay {
 constx std::string_view SIGNATURE = "H.P.W::Replay\r\n"; // сигнатура формата
 constx byte CURRENT_VERSION = 4; // текущая версия формата
 
-#pragma pack(push, 1)
 struct Header {
   byte version = CURRENT_VERSION; // версия формата
   Seed seed {};                   // сид рандома
@@ -35,7 +34,6 @@ struct Header {
     ar & nickname;
   }
 };
-#pragma pack(pop)
 
 static state g_state {state::idle};   // текущий статус записи реплея
 static Unique<Serializator> g_ser {}; // сериализатор
