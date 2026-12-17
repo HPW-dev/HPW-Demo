@@ -4,8 +4,8 @@
 #include "util/file/serializator.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/locale.hpp"
-#include "port/port-timer.hpp"
 #include "game/core/user.hpp"
+#include "port/port-timer.hpp"
 
 
 namespace replay {
@@ -60,21 +60,16 @@ static void prepare_header() {
 static void accept_header() {
   // грузим сид
   set_rnd_seed(g_header.seed); 
+  // меняемся никами
+  hpw::oldnick = hpw::nickname;
+  hpw::nickname = g_header.nickname;
   // грузим сцену
   scene_mgr::add(g_header.scene_name);
 }
 
-// слишком длинные ники не выводить в таблицу
-static utf32 strip_nickname(cr<utf32> in, size_t chars) {
-  if (in.size() > chars)
-    return utf32(in.begin(), in.begin() + chars) + U"...";
-  return in;
-}
-
-Info read_info(cr<Str> file_path) {
-  Info info;
-
+std::optional<Info> read_info(cr<Str> file_path) {
   try {
+    Info info;
     Serializator ar(file_path, false);
     Header header;
     ar & header;
@@ -84,11 +79,12 @@ Info read_info(cr<Str> file_path) {
     info.recording_end = header.recording_end;
     info.recording_start_str = format_unix_time_local(header.recording_start);
     info.recording_end_str = format_unix_time_local(header.recording_end);
+    return info;
   } catch(...) {
     log_error << std::format("ошибка при чтении реплея '{}'", file_path);
   }
 
-  return info;
+  return {};
 }
 
 void start_recording(cr<Str> file_path) {
@@ -154,6 +150,13 @@ void stop() {
   g_state = state::idle;
   g_header.recording_end = get_unix_time();
   // TODO перезаписать хедер
+
+  // грузим обратно свой ник
+  if (!hpw::oldnick.empty()) {
+    hpw::nickname = hpw::oldnick;
+    hpw::oldnick.clear();
+  }
+
   g_ser = {}; // дестроктуоры допишут файл и закроют
 }
 

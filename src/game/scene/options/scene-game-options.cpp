@@ -41,7 +41,7 @@ struct Scene_game_options::Impl {
       new_shared<Menu_text_item>(
         get_locale_str("nickname.title"),
         []{ scene_mgr::add(new_shared<Scene_nickname>()); },
-        []{ return hpw::nickname; }
+        []{ return strip_nickname(hpw::nickname, 15); }
       ),
       new_shared<Menu_bool_item>(
         get_locale_str("game_opts.rnd_pal.title"),

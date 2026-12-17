@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include "util/num-types.hpp"
 #include "util/unicode.hpp"
 #include "util/str.hpp"
@@ -31,6 +32,6 @@ void start_recording(cr<Str> file_path);
 // завершить запись файла реплея или воспроизведение
 void stop();
 // прочитать инфу из реплея
-Info read_info(cr<Str> file_path);
+std::optional<Info> read_info(cr<Str> file_path);
 
 } // replay ns

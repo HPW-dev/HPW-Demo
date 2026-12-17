@@ -8,6 +8,7 @@
 #include "game/vvcard/vvcard.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/common.hpp"
+#include "game/core/user.hpp"
 #include "game/input/keys.hpp"
 
 
@@ -44,7 +45,8 @@ struct Simulation {
       vvcard::add(vvcard::cmd::text{.txt=U"X", .pos=target}, layer);
     
     vvcard::add( vvcard::cmd::text {
-      .txt=U"pos " + utf8_to_32(to_str(player)),
+      .txt=U"pos " + utf8_to_32(to_str(player)) + U'\n'
+        + strip_nickname(hpw::nickname, 15),
       .pos=player + Vec(-50, 30),
     }, layer );
     vvcard::add(vvcard::cmd::text{.txt=U"#", .pos=player}, layer);
