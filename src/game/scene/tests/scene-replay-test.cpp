@@ -138,10 +138,10 @@ struct Scene_replay_test::Impl {
   }
 
   void replay_play() {
+    scene_mgr::back(); // выходим отсюда - реплей сам переоткрое сцену
     message::add(U"Запуск реплея");
     message::add(get_locale_str("replay.hotkey_for_stop"));
     replay::play(rep_path);
-    restart();
   }
 }; // Impl
 
