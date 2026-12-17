@@ -4,7 +4,9 @@
 #include "util/file/serializator.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/locale.hpp"
+#include "game/input/keys.hpp"
 #include "game/core/user.hpp"
+#include "game/core/core.hpp"
 #include "port/port-timer.hpp"
 #include "input-compressor.hpp"
 
@@ -18,6 +20,7 @@ struct Header {
   byte version = CURRENT_VERSION; // версия формата
   Seed seed {};                   // сид рандома
   u64_t recording_start {};       // время начала записи
+  u64_t ticks {};                 // сколько раз сейвились кнопки за весь реплей
   Str scene_name {};              // сцена, с которой начали запись реплея
   utf32 nickname {};              // ник того, кто записывал реплей
 
@@ -28,7 +31,7 @@ struct Header {
     iferror(version != CURRENT_VERSION, "replay format version != CURRENT_VERSION");
 
     ar & seed;
-    ar & recording_start;
+    ar & recording_start & ticks;
     ar & scene_name;
     ar & nickname;
   }
@@ -46,7 +49,11 @@ static void prepare_header() {
   seed.old_seed ^= scast<u32_t>(std::time(nullptr)); // TODO надо перегенерацию нормальную
   set_rnd_seed(seed);
 
+  // сбросить общий счётчик тиков
+  hpw::global_ticks = 0;
+  
   // зажатые кнопки отпустить
+  hpw::any_key_pressed = false;
   clear_keys();
 
   // запомнить на какой сцене запущен реплей
@@ -65,7 +72,11 @@ static void accept_header() {
   // грузим сид
   set_rnd_seed(g_header.seed); 
 
+  // сбросить общий счётчик тиков
+  hpw::global_ticks = 0;
+  
   // зажатые кнопки отпустить
+  hpw::any_key_pressed = false;
   clear_keys();
 
   // грузим сцену
@@ -86,6 +97,7 @@ std::optional<Info> read_info(cr<Str> file_path) {
     info.nickname = strip_nickname(header.nickname, 20);
     info.recording_start = header.recording_start;
     info.recording_start_str = format_unix_time_local(header.recording_start);
+    info.ticks = g_header.ticks;
     return info;
   } catch(...) {
     log_error << std::format("ошибка при чтении реплея '{}'", file_path);
@@ -153,6 +165,16 @@ void stop() {
   // ничё не делать, если ничего не пишется/проигрывается
   ret_if (g_state == state::idle);
 
+  // пытаемся перезаписать обновлённый хедер
+  if (g_state == state::recording && g_ser) {
+    try {
+      g_ser->seek_write_begin();
+      *g_ser & g_header;
+    } catch (...) {
+      log_error << "не удалось перезаписать заголовок реплея";
+    }
+  }
+
   log_debug << "stop recording/playing...";
   g_state = state::idle;
 
@@ -183,6 +205,7 @@ void process_input(hpw::Keys& input) {
 
       case state::recording:
       case state::playing: {
+        ++g_header.ticks;
         auto compressed = compress_input(input);
         clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
         assert(g_ser);

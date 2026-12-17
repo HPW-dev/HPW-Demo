@@ -101,6 +101,14 @@ public:
     return read_pos_ == read_end_ && file_.eof();
   }
 
+  void seek_write_begin() {
+    iferror(!is_write_mode(), "seek_write_begin called on non-writable file");
+    flush();
+    file_.clear();
+    file_.seekp(0, std::ios::beg);
+    iferror(!file_, "failed to seek to the beginning of file");
+  }
+
 private:
   bool refill() {
     file_.read(rcast<char*>(buffer_.data()), scast<std::streamsize>(buffer_size));

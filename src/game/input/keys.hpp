@@ -39,6 +39,8 @@ struct Key {
 using Keys = std::array<Key, scast<std::size_t>(keycode::max_code)>;
 // таблица с текущими и прошлыми нажатыми клавишами
 inline Keys keys {};
+// факт нажатия нажатия любой клавиши
+inline bool any_key_pressed {};
 
 } // npw ns
 

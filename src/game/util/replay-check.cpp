@@ -125,7 +125,7 @@ void replay_stable_log() {
   std::stringstream ss;
   ss << "replay_stable_log(): chunk: " << chunk_id++ << "\n";
 
-  ss << "game_ticks: " << hpw::game_ticks << "\n";
+  ss << "game_ticks: " << hpw::global_ticks << "\n";
   rnd_log();
   entities_log();
   player_log();

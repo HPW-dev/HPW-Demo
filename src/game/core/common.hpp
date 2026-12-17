@@ -8,7 +8,6 @@ namespace hpw {
 inline int argc {}; // число аргументов с мейна
 inline char** argv {}; // аргументы с мейна
 inline Str cur_dir {}; // корневая директория
-inline bool any_key_pressed {}; // факт нажатия нажатия любой клавиши
 inline bool shmup_mode {true}; // традиционный shoot'em-up режим
 inline Str exe_sha512 {}; // чексумма для экзешника игры
 inline Str data_sha512 {}; // чексумма для данных игры

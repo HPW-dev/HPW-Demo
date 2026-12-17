@@ -180,13 +180,11 @@ void Scene_game::update(const Delta_time dt) {
   hpw::entity_mgr->update(dt);
   graphic::camera->update(dt);
   graphic::post_effects->update(dt);
-  
-  ++hpw::game_ticks;
 
   #ifdef STABLE_REPLAY
-    if ((hpw::game_ticks % 72) == 0)
+    if ((hpw::global_ticks % 72) == 0)
       replay_stable_log();
-    /*if (hpw::game_ticks >= 6'000)
+    /*if (hpw::global_ticks >= 6'000)
       safe_call(Port::soft_exit);*/
   #endif
 } // update
@@ -222,8 +220,8 @@ void Scene_game::post_draw(Image& dst) const {
   if (hpw::show_entity_mem_map) // память занятая объектами
     draw_entity_mem_map(dst, Vec(5, 5));
   #ifdef STABLE_REPLAY
-    graphic::font->draw(dst, Vec(5, 5), U"game updates: " +
-      n2s<utf32>(hpw::game_ticks), &blend_diff);
+    graphic::font->draw(dst, Vec(5, 5), U"global ticks: " +
+      n2s<utf32>(hpw::global_ticks), &blend_diff);
   #endif
   m_impl->post_draw(dst);
 } // post_draw
@@ -238,7 +236,7 @@ Vec Scene_game::get_level_vel() const {
 void Scene_game::replay_init() {
   clear_keys();
   // globals
-  hpw::game_ticks = 0;
+  hpw::global_ticks = 0;
   hpw::any_key_pressed = false;
   hpw::cur_ups = 0;
   clear_entity_uid();

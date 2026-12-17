@@ -137,6 +137,11 @@ public:
     }
   }
 
+  void seek_write_begin() {
+    iferror (!_write_mode, "seek_write_begin called in read mode");
+    _io->seek_write_begin();
+  }
+
   bool is_writing() const noexcept { return _write_mode; }
   [[nodiscard]] bool eof() const noexcept { return _io->eof(); }
 

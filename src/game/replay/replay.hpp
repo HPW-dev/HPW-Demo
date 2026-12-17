@@ -18,6 +18,7 @@ enum class state {
 struct Info {
   u64_t recording_start {};
   Str recording_start_str {}; // Читаемый вариант recording_start
+  u64_t ticks {}; // число тиков с сохранениями клавишь
   utf32 nickname {};
 };
 
