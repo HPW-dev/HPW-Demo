@@ -20,6 +20,7 @@ struct Header {
   byte version = CURRENT_VERSION; // версия формата
   Seed seed {};                   // сид рандома
   u64_t recording_start {};       // время начала записи
+  u64_t recording_end {};         // время завершения записи
   u64_t ticks {};                 // сколько раз сейвились кнопки за весь реплей
   Str scene_name {};              // сцена, с которой начали запись реплея
   utf32 nickname {};              // ник того, кто записывал реплей
@@ -31,7 +32,8 @@ struct Header {
     iferror(version != CURRENT_VERSION, "replay format version != CURRENT_VERSION");
 
     ar & seed;
-    ar & recording_start & ticks;
+    ar & recording_start & recording_end;
+    ar & ticks;
     ar & scene_name;
     ar & nickname;
   }
@@ -96,8 +98,12 @@ std::optional<Info> read_info(cr<Str> file_path) {
 
     info.nickname = strip_nickname(header.nickname, 20);
     info.recording_start = header.recording_start;
+    info.recording_end = header.recording_end;
     info.recording_start_str = format_unix_time_local(header.recording_start);
-    info.ticks = g_header.ticks;
+    if (header.recording_end > header.recording_start)
+      info.recording_duration_str = format_unix_time_duration(
+        header.recording_start, header.recording_end);
+    info.ticks = header.ticks;
     return info;
   } catch(...) {
     log_error << std::format("ошибка при чтении реплея '{}'", file_path);
@@ -164,6 +170,9 @@ void play(cr<Str> file_path) {
 void stop() {
   // ничё не делать, если ничего не пишется/проигрывается
   ret_if (g_state == state::idle);
+
+  // сохраняем время останова
+  g_header.recording_end = get_unix_time();
 
   // пытаемся перезаписать обновлённый хедер
   if (g_state == state::recording && g_ser) {

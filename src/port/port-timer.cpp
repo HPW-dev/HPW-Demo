@@ -219,8 +219,19 @@ u64_t get_unix_time() {
   std::tm tm_buf{};
   ::localtime_s(&tm_buf, &time);
 
-  return std::format("{:02}:{:02} @ {:02}.{:02}.{:04}",
-    tm_buf.tm_hour, tm_buf.tm_min,
+  return std::format("{:02}:{:02}:{:02} @ {:02}.{:02}.{:04}",
+    tm_buf.tm_hour, tm_buf.tm_min, tm_buf.tm_sec,
     tm_buf.tm_mday, tm_buf.tm_mon + 1, tm_buf.tm_year + 1900
   );
 }
+
+[[nodiscard]] Str format_unix_time_duration(u64_t start_ts, u64_t end_ts) {
+  const u64_t diff = (end_ts >= start_ts) ? (end_ts - start_ts) : 0;
+
+  const u64_t hours   = diff / 3600;
+  const u64_t minutes = (diff % 3600) / 60;
+  const u64_t seconds = diff % 60;
+
+  return std::format("{:02}:{:02}:{:02}", hours, minutes, seconds);
+}
+
