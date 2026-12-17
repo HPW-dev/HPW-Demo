@@ -138,9 +138,9 @@ public:
   }
 
   bool is_writing() const noexcept { return _write_mode; }
-  bool eof() const noexcept {
-    if (read_pos_ < read_end_)
-      return false;
+
+  [[nodiscard]] bool eof() const noexcept {
+    ret_if (read_pos_ < read_end_, false);
     return file_.eof() || file_.peek() == std::fstream::traits_type::eof();
   }
 
