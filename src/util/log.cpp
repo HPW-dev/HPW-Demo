@@ -79,7 +79,7 @@ Str Logger::get_source_location(cr<std::source_location> sl) {
 }
 
 void reopen_log_file(cr<Str> fname) {
-  raise_if(fname.empty(), "log file name is empty");
+  fail_if(fname.empty(), "log file name is empty");
   std::lock_guard lock(Logger::mu); // Защита файла от параллельной записи при переоткрытии
   
   Logger::config.file.close();

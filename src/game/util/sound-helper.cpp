@@ -45,7 +45,7 @@ void load_sounds() {
 
   Strs file_names;
   to_vector(file_names, names | std::views::filter(name_filter));
-  raise_if (file_names.empty(), "file_names is empty (bad path or empty dir)");
+  fail_if (file_names.empty(), "file_names is empty (bad path or empty dir)");
   // загрузка в хранилище
   for (auto &name: file_names) {
     auto sound = load_audio_from_memory(load_res(name));

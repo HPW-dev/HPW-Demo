@@ -11,12 +11,12 @@
 static Player* get_player() {
   assert(hpw::entity_mgr);
   auto player = hpw::entity_mgr->get_player();
-  raise_if(!player, "нужен игрок");
+  fail_if(!player, "нужен игрок");
   return player;
 }
 
 void give_ability(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  raise_if(args.size() < 2, "нужно название способности");
+  fail_if(args.size() < 2, "нужно название способности");
   Str ability_name = args.at(1);
   uint ability_lvl = 1;
   if (args.size() > 2)

@@ -229,7 +229,7 @@ void IMGTMPL::set(int i, const PIX_FMT col, blend_pf bf, int optional) noexcept 
     // blend funcs for Rgb24 is not supported
     this->set(i, col);
   } else {
-    raise("need impl. for unknown type");
+    fail("need impl. for unknown type");
   }
 }
 
@@ -242,7 +242,7 @@ void IMGTMPL::set(int x, int y, const PIX_FMT col, blend_pf bf, int optional) no
     // blend funcs for Rgb24 is not implemented
     this->set(x, y, col);
   } else {
-    raise("need impl. for unknown type");
+    fail("need impl. for unknown type");
   }
 }
 
@@ -278,7 +278,7 @@ template <class PIX_FMT> [[gnu::const]] IMGTMPL::const_iterator IMGTMPL::cbegin(
 template <class PIX_FMT> [[gnu::const]] IMGTMPL::const_iterator IMGTMPL::cend() const noexcept { return pix.cend(); }
 
 template <class PIX_FMT> void IMGTMPL::unknown_type_error() {
-  raise("need impl. for unknown type");
+  fail("need impl. for unknown type");
 }
 
 template class Image_templ<Pal8>;

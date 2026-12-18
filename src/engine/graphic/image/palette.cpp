@@ -268,7 +268,7 @@ constexpr static const std::array<Rgb24, 256> pal8_default_table {
 Rgb24 to_palette_rgb24_default(const Pal8 x) { return pal8_default_table[x.val]; }
 
 Palette load_palette(cr<File> src) {
-  raise_if(src.data.empty(), "файл палитр пуст");
+  fail_if(src.data.empty(), "файл палитр пуст");
   Palette ret;
 
   // декодирование:
@@ -276,10 +276,10 @@ Palette load_palette(cr<File> src) {
   int comp; // сколько цветовых каналов
   auto decoded = stbi_load_from_memory( scast<cp<stbi_uc>>(src.data.data()),
     src.data.size(), &x, &y, &comp, STBI_rgb);
-  raise_if( !decoded, "_data_to_image: image data is not decoded");
+  fail_if( !decoded, "_data_to_image: image data is not decoded");
   Scope _({}, [&]{ stbi_image_free(decoded); });
   
-  raise_if(x < 256, "ширина картинки с палитрой должна быть >= 256 (\"" << src.get_path() << "\")");
+  fail_if(x < 256, "ширина картинки с палитрой должна быть >= 256 (\"" << src.get_path() << "\")");
 
   for (uint i = 0; i < 256 * 3u; i += 3u)
     ret.push_back(
@@ -294,11 +294,11 @@ Palette load_palette(cr<File> src) {
 
 // среднее здачение цвета из палитры
 inline static Rgbr pal_average(cr<Palette> pal24, size_t start, size_t end) {
-  raise_if (pal24.size() < 256, "< 256 colors in palette file (" +
+  fail_if (pal24.size() < 256, "< 256 colors in palette file (" +
     std::to_string(pal24.size()) + ")");
-  raise_if (start >= end, "color start >= end");
-  raise_if (start >= pal24.size(), "color start >= pal.size");
-  raise_if (end >= pal24.size(), "color end >= pal.size");
+  fail_if (start >= end, "color start >= end");
+  fail_if (start >= pal24.size(), "color start >= pal.size");
+  fail_if (end >= pal24.size(), "color end >= pal.size");
     
   Rgbr avr;
   for (size_t i = start; i < end; ++i)

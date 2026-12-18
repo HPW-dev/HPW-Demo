@@ -153,7 +153,7 @@ struct Physics_simulation {
     switch (_cfg.colors) {
       case Config::Colors::white: return Pal8::white;
       case Config::Colors::red: return Pal8::red;
-      default: raise("unknown color type");
+      default: fail("unknown color type");
     }
 
     return Pal8::white;
@@ -161,14 +161,14 @@ struct Physics_simulation {
 
   inline Vecd get_pos() {
     if (_cfg.bound == Config::Bound::circle) {
-      raise("need impl");
+      fail("need impl");
     } elif (_cfg.bound == Config::Bound::screen) {
       return Vecd(
         rndd(0, graphic::width),
         rndd(0, graphic::height)
       );
     } else {
-      raise("unknown bound type");
+      fail("unknown bound type");
     }
 
     return {};
@@ -230,7 +230,7 @@ struct Physics_simulation {
           _cfg.fill_color  
         );
       else
-        raise("unknown figure");
+        fail("unknown figure");
     }
   }
 
@@ -254,7 +254,7 @@ struct Physics_simulation {
         obj.v.y *= -1;
       }
     } else {
-      raise("need impl");
+      fail("need impl");
     }
   }
 
@@ -290,7 +290,7 @@ struct Physics_simulation {
         switch (_cfg.impact) {
           case Config::Impact::elastic: ellastic_impact(a, b); break;
           case Config::Impact::inelastic: inelastic_impact(a, b); break;
-          default: raise("unknown impact type");
+          default: fail("unknown impact type");
         }
       }
     }
@@ -305,9 +305,9 @@ struct Physics_simulation {
 
     impact_process();
 
-    raise_if(_cfg.gravity, "need impl");
-    raise_if(_cfg.gravity_power != 0, "need impl");
-    raise_if(_cfg.pushing_out, "need impl");
+    fail_if(_cfg.gravity, "need impl");
+    fail_if(_cfg.gravity_power != 0, "need impl");
+    fail_if(_cfg.pushing_out, "need impl");
   }
 
   inline void draw(Image& dst) const {
@@ -318,7 +318,7 @@ struct Physics_simulation {
       fig->draw(dst);
     }
 
-    raise_if(_cfg.scale != 1, "need impl for resizes");
+    fail_if(_cfg.scale != 1, "need impl for resizes");
   }
 }; // Physics_simulation
 

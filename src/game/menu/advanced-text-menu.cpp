@@ -141,7 +141,7 @@ void Advanced_text_menu::update(const Delta_time dt) {
 
 
 Recti Advanced_text_menu::rect() const {
-  raise("need impl");
+  fail("need impl");
   return {}; // ?
 }
 

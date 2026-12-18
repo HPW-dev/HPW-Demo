@@ -75,7 +75,7 @@ void Anim::remove_frame(std::size_t frame_num) {
 }
 
 void Anim::set_name(cr<Str> new_name) {
-  raise_if(new_name.empty(), "name is empty");
+  fail_if(new_name.empty(), "name is empty");
   name = new_name;
 }
 

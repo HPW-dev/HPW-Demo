@@ -23,7 +23,7 @@ public:
   Buffered_file(cr<Str> path, std::ios::openmode mode)
   : mode_(mode) {
     file_ = open_fstream(path, mode | std::ios::binary);
-    raise_if (!file_.is_open(), std::format("failed to open file '{}'", path));
+    fail_if (!file_.is_open(), std::format("failed to open file '{}'", path));
   }
 
   ~Buffered_file() {
@@ -91,7 +91,7 @@ public:
     if (write_pos_ > 0) {
       file_.write(rcast<cp<char>>(buffer_.data()), scast<std::streamsize>(write_pos_));
       if (!file_)
-        raise("failed to write to file");
+        fail("failed to write to file");
       file_.flush();
       write_pos_ = 0;
     }
@@ -102,11 +102,11 @@ public:
   }
 
   void seek_write_begin() {
-    raise_if(!is_write_mode(), "seek_write_begin called on non-writable file");
+    fail_if(!is_write_mode(), "seek_write_begin called on non-writable file");
     flush();
     file_.clear();
     file_.seekp(0, std::ios::beg);
-    raise_if(!file_, "failed to seek to the beginning of file");
+    fail_if(!file_, "failed to seek to the beginning of file");
   }
 
 private:

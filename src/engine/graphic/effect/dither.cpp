@@ -86,7 +86,7 @@ cr<Table> get_table(Dither type) {
 
 void dither_blend(Image& dst, cr<Image> src, const Vec pos, real alpha,
 Dither type, blend_pf bf) {
-  raise("need impl");
+  fail("need impl");
   ret_if (!dst || !src);
   ret_if (alpha <= 0);
   if (alpha >= 1) {

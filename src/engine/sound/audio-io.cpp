@@ -10,7 +10,7 @@
 
 // угадать формат файла по имени
 [[nodiscard]] Audio::Compression quess_format(cr<Str> file_name) {
-  raise_if(file_name.empty(), "empty audio file name");
+  fail_if(file_name.empty(), "empty audio file name");
 
   auto ext = std::filesystem::path(file_name).extension().string();
   ext = str_tolower(ext);
@@ -28,7 +28,7 @@
     return extension_table.at(ext);
   } catch(...) {}
 
-  raise("error format detection for audio file \"" << file_name << "\"");
+  fail("error format detection for audio file \"" << file_name << "\"");
   return {};
 } // quess_format
 
@@ -56,7 +56,7 @@ Audio load_flac(cr<Bytes> mem, cr<Str> path) {
     case 8: ret.format = Audio::Format::raw_pcm_u8; break;
     case 16: ret.format = Audio::Format::raw_pcm_s16; break;
     case 32: ret.format = Audio::Format::pcm_f32; break;
-    default: raise("Error while reading FLAC sample format");
+    default: fail("Error while reading FLAC sample format");
   }
   ret.set_path(path);
   ret.data = std::move(mem);
@@ -76,7 +76,7 @@ Audio load_flac(cr<Bytes> mem, cr<Str> path) {
 
 Audio load_opus(cr<Bytes> mem, cr<Str> path) {
   // TODO
-  raise("need impl for Opus loader");
+  fail("need impl for Opus loader");
   Audio ret;
   ret.set_path(path);
   return ret;
@@ -111,16 +111,16 @@ Audio load_vorbis(cr<Bytes> mem, cr<Str> path) {
 
 Audio load_audio_from_memory(cr<File> file) {
   cauto path = file.get_path();
-  raise_if(path.empty(), "load_audio_from_memory: file.path is empty");
+  fail_if(path.empty(), "load_audio_from_memory: file.path is empty");
   cauto format = quess_format(path);
   switch (format) {
     case Audio::Compression::raw:    return load_raw(file.data, path);    break;
     case Audio::Compression::flac:   return load_flac(file.data, path);   break;
     case Audio::Compression::opus:   return load_opus(file.data, path);   break;
     case Audio::Compression::vorbis: return load_vorbis(file.data, path); break;
-    default: raise("unsupported audio compression format");
+    default: fail("unsupported audio compression format");
   }
-  raise("audio file \"" << path << "\" not loaded (from memory)");
+  fail("audio file \"" << path << "\" not loaded (from memory)");
   return {};
 }
 
@@ -132,8 +132,8 @@ Audio load_audio(cr<Str> file_name) {
     case Audio::Compression::flac:   return load_flac(file.data, file_name);   break;
     case Audio::Compression::opus:   return load_opus(file.data, file_name);   break;
     case Audio::Compression::vorbis: return load_vorbis(file.data, file_name); break;
-    default: raise("unsupported audio compression format");
+    default: fail("unsupported audio compression format");
   }
-  raise("audio file \"" << file_name << "\" not loaded");
+  fail("audio file \"" << file_name << "\" not loaded");
   return {};
 }

@@ -12,7 +12,7 @@ struct File_writer::Impl {
   inline Impl(cr<Str> fname) { open(fname); }
 
   inline void open(cr<Str> fname) {
-    raise_if(fname.empty(), "file name is empty");
+    fail_if(fname.empty(), "file name is empty");
 
     try {
       _file = open_ofstream(fname, std::ios_base::binary);
@@ -20,7 +20,7 @@ struct File_writer::Impl {
       if (!operator bool())
         throw hpw::Error{};
     } catch (...) {
-      raise("error while opening file \"" + fname + "\"");
+      fail("error while opening file \"" + fname + "\"");
     }
 
     _total_writed = 0;
@@ -32,8 +32,8 @@ struct File_writer::Impl {
 
   inline void write(cp<byte> dst, const std::size_t sz) {
     ret_if(sz == 0);
-    raise_if(!operator bool(), "bad file for writing data");
-    raise_if(!dst, "input data (dst) is null");
+    fail_if(!operator bool(), "bad file for writing data");
+    fail_if(!dst, "input data (dst) is null");
     _file.write(cptr2ptr<cp<char>>(dst), sz);
     _total_writed += sz;
   }
@@ -54,7 +54,7 @@ struct File_reader::Impl {
   inline void open(cr<Str> fname_) {
     Str fname = fname_;
     conv_sep(fname);
-    raise_if(fname.empty(), "file name is empty");
+    fail_if(fname.empty(), "file name is empty");
 
     try {
       log_debug << "load \"" << fname << "\"";
@@ -69,7 +69,7 @@ struct File_reader::Impl {
       _file.seekg(0, std::ios::beg);
       //log_debug << "file size: " << _sz << " bytes";
     } catch (...) {
-      raise("error while opening file \"" + fname + "\"");
+      fail("error while opening file \"" + fname + "\"");
     }
 
     _readed = 0;
@@ -80,17 +80,17 @@ struct File_reader::Impl {
   inline operator bool() const { return _file && _file.is_open(); }
 
   inline void read(byte* dst, const std::size_t sz) {
-    raise_if(!operator bool(), "bad file for reading data");
-    raise_if(!dst, "bad output data (dst is null)");
+    fail_if(!operator bool(), "bad file for reading data");
+    fail_if(!dst, "bad output data (dst is null)");
     cauto readed = _readed + sz;
-    raise_if(readed > _sz, "попытка прочитать данных из файла больше, чем есть ("
+    fail_if(readed > _sz, "попытка прочитать данных из файла больше, чем есть ("
       << readed << "/" << _sz << ")");
     _file.read(ptr2ptr<char*>(dst), sz);
     _readed = readed;
   }
 
   inline Bytes read_all() {
-    raise_if(!operator bool(), "bad file for reading data");
+    fail_if(!operator bool(), "bad file for reading data");
     _file.seekg(0, std::ios::beg);
     Bytes ret(_sz);
     _file.read(ptr2ptr<char*>(ret.data()), _sz);

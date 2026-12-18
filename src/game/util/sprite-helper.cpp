@@ -6,7 +6,7 @@
 
 cr<Sprite> find_sprite_safe(cr<Str> name) {
   auto spr = hpw::sprites.find(name);
-  raise_if(!spr, "sprite \"" << name << "\" not finded");
+  fail_if(!spr, "sprite \"" << name << "\" not finded");
   return *spr;
 }
 
