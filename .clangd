@@ -1,6 +1,11 @@
 Diagnostics:
   UnusedIncludes: None
   MissingIncludes: None
+  
+InlayHints:
+  ParameterNames: No
+  DeducedTypes: No # убрать также подсказки типов для auto (как ': time_t' на 61-й строке)
+
 CompileFlags:
   Compiler: O:/dev/mingw64-clang/bin/g++.exe
   Add:
