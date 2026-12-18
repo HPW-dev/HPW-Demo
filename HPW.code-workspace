@@ -161,7 +161,6 @@
 			"USE_TESTS",
 			"USE_LAN",
 			"_OPENMP",
-			"STABLE_REPLAY",
 			"PORT_GLFW3",
 			"GLFW_DLL"
 		]

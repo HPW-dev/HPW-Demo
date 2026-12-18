@@ -1,10 +1,10 @@
 #include "pch.hpp"
 #include "config.hpp"
 
+#include "game/replay/replay.hpp"
 #include "util/file/file-io.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/locales.hpp"
-#include "game/core/replays.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/debug.hpp"
@@ -219,7 +219,7 @@ void save_config() {
   auto& config = hpw::config;
 
   config["first_start"] = hpw::first_start;
-  config["enable_replay"] = hpw::enable_replay;
+  config["enable_replay"] = replay::enabled;
   config["need_tutorial"] = hpw::need_tutorial;
 
   rauto game_node = make_node(config, "game");
@@ -303,7 +303,7 @@ void load_config() {
 
   crauto config = hpw::config;
   hpw::first_start = config.value<bool>("first_start", true);
-  hpw::enable_replay = config.value<bool>("enable_replay", hpw::enable_replay);
+  replay::enabled = config.value<bool>("enable_replay", replay::enabled);
   hpw::need_tutorial = config.value<bool>("need_tutorial", hpw::need_tutorial);
   
   cauto debug = node_or_empty(config, "debug");

@@ -1,20 +1,20 @@
 #include "pch.hpp"
 #include "scene-gameover.hpp"
 
-#include "engine/graphic/image/image.hpp"
 #include "game/scene/common/scene-loading.hpp"
 #include "game/scene/gameplay/scene-game.hpp"
 #include "game/scene/scene-mgr.hpp"
-#include "game/core/replays.hpp"
-#include "game/core/common.hpp"
-#include "game/core/canvas.hpp"
-#include "game/core/sounds.hpp"
-#include "game/util/palette-helper.hpp"
-#include "game/util/replay.hpp"
-#include "game/util/locale.hpp"
+#include "engine/graphic/image/image.hpp"
 #include "game/menu/advanced-text-menu.hpp"
 #include "game/menu/item/text-item.hpp"
 #include "game/menu/item/bool-item.hpp"
+#include "game/util/palette-helper.hpp"
+#include "game/util/locale.hpp"
+#include "game/replay/replay.hpp"
+#include "game/core/difficulty.hpp"
+#include "game/core/common.hpp"
+#include "game/core/canvas.hpp"
+#include "game/core/sounds.hpp"
 
 
 struct Scene_gameover::Impl {
@@ -33,8 +33,7 @@ struct Scene_gameover::Impl {
   }
 
   inline void update(const Delta_time dt) {
-    if (hpw::replay_read_mode)
-      scene_mgr::back(2); // cur->gameover->replay-select
+    scene_mgr::back(2); // cur->gameover->...
 
     menu->update(dt);
   }
@@ -51,7 +50,7 @@ struct Scene_gameover::Impl {
         scene_mgr::back(3); // cur->game->load screen->difficulty menu
         // перезапуск игры
         scene_mgr::add(new_shared<Scene_loading>( []{
-          hpw::replay_read_mode = false;
+          // TODO перезапуск записи реплея
           scene_mgr::add(new_shared<Scene_game>());
         } ));
       } )

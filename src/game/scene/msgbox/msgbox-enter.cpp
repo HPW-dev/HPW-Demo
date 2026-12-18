@@ -6,7 +6,6 @@
 #include "engine/graphic/font/font-util.hpp"
 #include "game/util/blur-helper.hpp"
 #include "game/scene/scene-mgr.hpp"
-#include "game/core/replays.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/fonts.hpp"
@@ -32,18 +31,7 @@ struct Scene_msgbox_enter::Impl {
   {
     assert(autoskip_delay >= 0);
     assert(autoskip_delay <= 60);
-
-    // забэкапить режим воспроизведения реплея, чтобы подождать выхода из этого окна
-    _replay_read_mode = hpw::replay_read_mode;
-    _enable_replay = hpw::enable_replay;
-    hpw::replay_read_mode = false;
-    hpw::enable_replay = false;
     make_bg();
-  }
-
-  ~Impl() {
-    hpw::replay_read_mode = _replay_read_mode;
-    hpw::enable_replay = _enable_replay;
   }
 
   inline void update(const Delta_time dt) {

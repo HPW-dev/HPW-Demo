@@ -1,14 +1,18 @@
+#include "game/core/difficulty.hpp"
 #include "pch.hpp"
 #include "replay.hpp"
 
+#include "game/entity/util/entity-util.hpp"
 #include "util/file/serializator.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/locale.hpp"
 #include "game/input/keys.hpp"
+#include "input-compressor.hpp"
+#include "game/core/common.hpp"
 #include "game/core/user.hpp"
 #include "game/core/core.hpp"
 #include "port/port-timer.hpp"
-#include "input-compressor.hpp"
+#include "util/str-util.hpp"
 
 
 namespace replay {
@@ -22,12 +26,15 @@ constx u64_t MIN_SYNC_PACKET_STEPS = 240 * 10;
 
 struct Header {
   u16_t version = CURRENT_VERSION; // версия формата
-  Seed seed {};                    // сид рандома
-  u64_t recording_start {};        // время начала записи
-  u64_t recording_end {};          // время завершения записи
-  u64_t ticks {};                  // сколько раз сейвились кнопки за весь реплей
-  Str scene_name {};               // сцена, с которой начали запись реплея
-  utf32 nickname {};               // ник того, кто записывал реплей
+  Seed seed {};             // сид рандома
+  u64_t recording_start {}; // время начала записи
+  u64_t recording_end {};   // время завершения записи
+  u64_t ticks {};           // сколько раз сейвились кнопки за весь реплей
+  Difficulty difficulty {}; // сложность, на которой играли при записи
+  hpw::Score_out score {};  // сколько очков набрали
+// переменный размер данных:
+  Str scene_name {}; // сцена, с которой начали запись реплея
+  utf32 nickname {}; // ник того, кто записывал реплей
 
   void serialize(Serializator& ar) {
     ar.magic(SIGNATURE);
@@ -38,6 +45,9 @@ struct Header {
     ar & seed;
     ar & recording_start & recording_end;
     ar & ticks;
+    ar & difficulty;
+    ar & score;
+// переменный размер данных:
     ar & scene_name;
     ar & nickname;
   }
@@ -55,6 +65,20 @@ static Unique<Serializator> g_ser {}; // сериализатор
 static Header g_header {};            // заголовок файла реплея для чтения/записи
 
 
+// общая подготовка игры при чтении/записи реплея
+static void common_preparations() {
+  // сбросить общий счётчик тиков
+  hpw::global_ticks = 0;
+  
+  // дополнительная подготовка игры:
+  clear_entity_uid();
+  hpw::clear_score();
+
+  // зажатые кнопки отпустить
+  hpw::any_key_pressed = false;
+  clear_keys();
+}
+
 // действия перед началом записи + заполнение хедера
 static void prepare_header() {
   // перезапускаем генераторы рандома
@@ -62,12 +86,10 @@ static void prepare_header() {
   seed.old_seed ^= scast<u32_t>(std::time(nullptr)); // TODO надо перегенерацию нормальную
   set_rnd_seed(seed);
 
-  // сбросить общий счётчик тиков
-  hpw::global_ticks = 0;
-  
-  // зажатые кнопки отпустить
-  hpw::any_key_pressed = false;
-  clear_keys();
+  common_preparations();
+
+  // запоминаем сложность игры
+  g_header.difficulty = hpw::difficulty;
 
   // запомнить на какой сцене запущен реплей
   cauto scene_name = scene_mgr::current_scene_name();
@@ -85,12 +107,10 @@ static void accept_header() {
   // грузим сид
   set_rnd_seed(g_header.seed); 
 
-  // сбросить общий счётчик тиков
-  hpw::global_ticks = 0;
-  
-  // зажатые кнопки отпустить
-  hpw::any_key_pressed = false;
-  clear_keys();
+  common_preparations();
+
+  // вспоминаем сложность игры
+  hpw::difficulty = g_header.difficulty;
 
   // грузим сцену
   scene_mgr::add(g_header.scene_name);
@@ -115,6 +135,9 @@ std::optional<Info> read_info(cr<Str> file_path) {
       info.recording_duration_str = format_unix_time_duration(
         header.recording_start, header.recording_end);
     info.ticks = header.ticks;
+    info.path = file_path; conv_sep(info.path);
+    info.difficulty = header.difficulty;
+    info.score = header.score;
     return info;
   } catch(...) {
     log_error << std::format("ошибка при чтении реплея '{}'", file_path);
@@ -251,5 +274,27 @@ void process_input(hpw::Keys& input) {
 }
 
 state current_state() { return g_state; }
+
+Str generate_name() {
+  std::stringstream name;
+  
+  name << utf32_to_8(strip_nickname(hpw::nickname, 30));
+
+  auto t = std::time(nullptr);
+  #ifdef LINUX
+    struct ::tm lt;
+    ::localtime_r(&t, &lt);
+  #else // WINDOWS
+    auto lt = *std::localtime(&t);
+  #endif
+  name << " @ " << std::put_time(&lt, "%H-%M-%S @ %d-%m-%Y");
+
+  std::stringstream rnd_num_str;
+  rnd_num_str << std::hex << rndu_fast();
+  name << " @ " << str_toupper(rnd_num_str.str());
+
+  name << hpw::replay_ext;
+  return name.str();
+}
 
 } // replay ns
