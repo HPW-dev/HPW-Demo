@@ -5,6 +5,9 @@ Diagnostics:
 InlayHints:
   ParameterNames: No
   DeducedTypes: No # убрать также подсказки типов для auto (как ': time_t' на 61-й строке)
+  
+Documentation:
+  CommentFormat: Doxygen
 
 CompileFlags:
   Compiler: O:/dev/mingw64-clang/bin/g++.exe
