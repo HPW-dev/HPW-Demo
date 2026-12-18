@@ -2,6 +2,7 @@
 #include "replay.hpp"
 
 #include "game/entity/util/entity-util.hpp"
+#include "util/file/file.hpp"
 #include "util/file/serializator.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/locale.hpp"
@@ -282,7 +283,8 @@ Str generate_path() {
   std::stringstream name;
   
   name << hpw::cur_dir << hpw::replays_dir;
-  name << utf32_to_8(strip_nickname(hpw::nickname, 30));
+  auto nickname = strip_nickname(hpw::nickname, 30);
+  name << sanitize_filename(utf32_to_8(nickname));
 
   auto t = std::time(nullptr);
   #ifdef LINUX

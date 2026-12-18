@@ -39,8 +39,8 @@ struct Scene_replay_select::Impl {
     init_unique<Table_menu>( menu,
       get_locale_str("replay.title"),
       Table_menu::Rows {
-        Table_menu::Row {.name = get_locale_str("replay.table.player"), .sz = 200},
-        Table_menu::Row {.name = get_locale_str("replay.table.date"), .sz = 135},
+        Table_menu::Row {.name = get_locale_str("replay.table.player"), .sz = 180},
+        Table_menu::Row {.name = get_locale_str("replay.table.date"), .sz = 150},
         Table_menu::Row {.name = get_locale_str("replay.table.difficulty"), .sz = 80},
         Table_menu::Row {.name = get_locale_str("replay.table.score")},
       },
