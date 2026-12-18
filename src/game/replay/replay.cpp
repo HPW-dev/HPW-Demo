@@ -280,27 +280,14 @@ void process_input(hpw::Keys& input) {
 state current_state() { return g_state; }
 
 Str generate_path() {
-  std::stringstream name;
-  
-  name << hpw::cur_dir << hpw::replays_dir;
-  auto nickname = strip_nickname(hpw::nickname, 30);
-  name << sanitize_filename(utf32_to_8(nickname));
-
-  auto t = std::time(nullptr);
-  #ifdef LINUX
-    struct ::tm lt;
-    ::localtime_r(&t, &lt);
-  #else // WINDOWS
-    auto lt = *std::localtime(&t);
-  #endif
-  name << " @ " << std::put_time(&lt, "%H-%M-%S @ %d-%m-%Y");
-
-  std::stringstream rnd_num_str;
-  rnd_num_str << std::hex << rndu_fast();
-  name << " @ " << str_toupper(rnd_num_str.str());
-
-  name << hpw::replay_ext;
-  return name.str();
+  cauto replay_dir = hpw::cur_dir + hpw::replays_dir;
+  cauto clean_nick = sanitize_filename(utf32_to_8(strip_nickname(hpw::nickname, 30)));
+  cauto timestamp = format_unix_time_local(get_unix_time(), '-');
+  cauto random_id = rndu_fast();
+  Str path = std::format("{}{} ({}) - {:X}{}",
+    replay_dir, clean_nick, timestamp, random_id, hpw::replay_ext);
+  conv_sep(path);
+  return path;
 }
 
 } // replay ns

@@ -211,7 +211,7 @@ u64_t get_unix_time() {
   return scast<u64_t>(duration_cast<seconds>(system_clock::now().time_since_epoch()).count());
 }
 
-[[nodiscard]] Str format_unix_time_local(u64_t unix_sec) {
+[[nodiscard]] Str format_unix_time_local(u64_t unix_sec, char time_separator) {
   ret_if (unix_sec == 0, "??");
 
   ::_tzset(); // принудительно обновляет часовой пояс из ОС
@@ -219,8 +219,8 @@ u64_t get_unix_time() {
   std::tm tm_buf{};
   ::localtime_s(&tm_buf, &time);
 
-  return std::format("{:02}:{:02}:{:02} @ {:02}.{:02}.{:04}",
-    tm_buf.tm_hour, tm_buf.tm_min, tm_buf.tm_sec,
+  return std::format("{:02}{}{:02}{}{:02} @ {:02}.{:02}.{:04}",
+    tm_buf.tm_hour, time_separator, tm_buf.tm_min, time_separator, tm_buf.tm_sec,
     tm_buf.tm_mday, tm_buf.tm_mon + 1, tm_buf.tm_year + 1900
   );
 }
