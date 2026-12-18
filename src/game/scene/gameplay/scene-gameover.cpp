@@ -50,7 +50,7 @@ struct Scene_gameover::Impl {
         scene_mgr::back(3); // cur->game->load screen->difficulty menu
         // перезапуск игры
         scene_mgr::add(new_shared<Scene_loading>( []{
-          // TODO перезапуск записи реплея
+          // в Scene_game конструктор сам перезапустит реплей
           scene_mgr::add(new_shared<Scene_game>());
         } ));
       } )

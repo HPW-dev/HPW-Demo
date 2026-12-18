@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <stdexcept>
+#include <expected>
 #include <iostream>
 #include <stdfloat>
 #include <cstdint>

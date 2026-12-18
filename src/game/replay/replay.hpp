@@ -1,5 +1,5 @@
 #pragma once
-#include <optional>
+#include <expected>
 
 #include "game/util/score-table.hpp"
 #include "game/core/difficulty.hpp"
@@ -43,11 +43,11 @@ void start_recording(cr<Str> file_path);
 // завершить запись файла реплея или воспроизведение
 void stop();
 // прочитать инфу из реплея
-std::optional<Info> read_info(cr<Str> file_path);
+std::expected<Info, std::string> read_info(cr<Str> file_path);
 /** Если реплей в режиме чтения, то нажатия буду заменены на кнопки из файла.
 В режиме записи - записываться в файл. */
 void process_input(hpw::Keys& input);
 // создаёт рандомное имя для реплея с ником игрока
-[[nodiscard]] Str generate_name();
+[[nodiscard]] Str generate_path();
 
 } // replay ns

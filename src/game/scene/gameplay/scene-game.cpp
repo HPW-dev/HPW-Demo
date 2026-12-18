@@ -131,6 +131,10 @@ Scene_game::Scene_game(const bool start_tutorial)
 
   common_preparations();
 
+  // если реплеи разрешено писать - начинаем:
+  if (replay::enabled)
+    replay::start_recording(replay::generate_path());
+
   init_shared<Effect_mgr>(graphic::post_effects);
   init_entitys();
   anim_mgr::load_animations();

@@ -1,4 +1,3 @@
-#include "game/core/difficulty.hpp"
 #include "pch.hpp"
 #include "replay.hpp"
 
@@ -13,6 +12,7 @@
 #include "game/core/core.hpp"
 #include "port/port-timer.hpp"
 #include "util/str-util.hpp"
+#include <exception>
 
 
 namespace replay {
@@ -120,7 +120,8 @@ static void accept_header() {
   hpw::nickname = g_header.nickname;
 }
 
-std::optional<Info> read_info(cr<Str> file_path) {
+std::expected<Info, std::string> read_info(cr<Str> file_path) {
+  Str error_msg;
   try {
     Info info;
     Serializator ar(file_path, false);
@@ -139,11 +140,13 @@ std::optional<Info> read_info(cr<Str> file_path) {
     info.difficulty = header.difficulty;
     info.score = header.score;
     return info;
+  } catch(cr<std::exception> ex) {
+    error_msg = std::format("ошибка при чтении реплея '{}':\n{}", file_path, ex.what());
   } catch(...) {
-    log_error << std::format("ошибка при чтении реплея '{}'", file_path);
+    error_msg = std::format("неизсвестная ошибка при чтении реплея '{}'", file_path);
   }
 
-  return {};
+  return std::unexpected(error_msg);
 }
 
 void start_recording(cr<Str> file_path) {
@@ -275,9 +278,10 @@ void process_input(hpw::Keys& input) {
 
 state current_state() { return g_state; }
 
-Str generate_name() {
+Str generate_path() {
   std::stringstream name;
   
+  name << hpw::cur_dir << hpw::replays_dir;
   name << utf32_to_8(strip_nickname(hpw::nickname, 30));
 
   auto t = std::time(nullptr);

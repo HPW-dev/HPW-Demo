@@ -37,7 +37,7 @@ struct Scene_replay_select::Impl {
     load_replays();
 
     init_unique<Table_menu>( menu,
-      get_locale_str("replay.name"),
+      get_locale_str("replay.title"),
       Table_menu::Rows {
         Table_menu::Row {.name = get_locale_str("replay.table.player"), .sz = 200},
         Table_menu::Row {.name = get_locale_str("replay.table.date"), .sz = 135},
@@ -48,7 +48,7 @@ struct Scene_replay_select::Impl {
       generate_rows(),
       get_locale_str("replay.no_replay")
     );
-  } // init_menu
+  }
 
   inline Menu_items generate_rows() {
     ret_if(_replay_info_table.empty(), {});
@@ -80,17 +80,13 @@ struct Scene_replay_select::Impl {
     cauto replay_files = files_in_dir(hpw::cur_dir + hpw::replays_dir);
     ret_if(replay_files.empty());
     for (crauto replay_file: replay_files) {
-      try {
-        cauto info = replay::read_info(replay_file);
-        if (info.has_value())
-          _replay_info_table.push_back(*info);
-      } catch (cr<hpw::Error> error) {
-        log_error << "не удалось загрузить один из реплеев: " << error.what();
-      } catch (...) {
-        log_error << "не удалось загрузить один из реплеев";
-      }
+      cauto info = replay::read_info(replay_file);
+      if (info)
+        _replay_info_table.push_back(*info);
+      else
+        log_error << std::format("не удалось загрузить один из реплеев:\n{}", info.error());
     }
-  } // load_replays
+  }
 
   // для сравнения времени создания реплея
   inline static bool date_comparator(cr<replay::Info> a, cr<replay::Info> b) {

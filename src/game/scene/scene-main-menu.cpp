@@ -151,6 +151,12 @@ void Scene_main_menu::init_menu() {
         []{ scene_mgr::add(new_shared<Scene_netplay_menu>()); }),
       #endif
 
+      #ifndef NO_GAMEPLAY
+      // реплеи
+      new_shared<Menu_text_item>(get_locale_str("replay.title"),
+        []{ scene_mgr::add("Scene_replay_select"); }),
+      #endif
+
       // смена языка
       new_shared<Menu_text_item>(hpw::locale_select_title,
         []{ scene_mgr::add(new_shared<Scene_locale_select>()); }),
