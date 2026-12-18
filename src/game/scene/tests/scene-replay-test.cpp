@@ -5,13 +5,14 @@
 #include "game/util/vec-helper.hpp"
 #include "game/util/message.hpp"
 #include "game/util/locale.hpp"
+#include "game/util/version.hpp"
 #include "game/replay/replay.hpp"
 #include "game/vvcard/vvcard.hpp"
+#include "game/input/keys.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/common.hpp"
 #include "game/core/user.hpp"
 #include "game/core/core.hpp"
-#include "game/input/keys.hpp"
 
 
 /* простой тест - игрок в виде крестика бегает
@@ -59,15 +60,19 @@ struct Scene_replay_test::Impl {
   Simulation sim;
   Delta_time gametime {};
   Str rep_path {};
-  std::optional<replay::Info> info {};
+  std::expected<replay::Info, std::string> info {std::unexpected("")};
 
   Impl() {
     restart();
     print_inputs();
-    rep_path = hpw::cur_dir + hpw::replays_dir + "test.HPWRep";
+    rep_path = hpw::cur_dir + hpw::replays_dir + "test" + hpw::replay_ext;
 
     // я сюда попаду через запуск реплея - он пересоздаст эту сцену:
-    info = replay::read_info(rep_path);
+    if (replay::current_state() == replay::state::playing) {
+      info = replay::read_info(rep_path);
+      if (!info.has_value())
+        log_error << info.error();
+    }
   }
 
   void restart() {
@@ -103,13 +108,14 @@ struct Scene_replay_test::Impl {
   }
 
   void print_replay_info() const {
-    ret_if(!info);
+    ret_if(!info.has_value());
 
+    u64_t ticks = replay::current_state() == replay::state::playing ? hpw::global_ticks : 0;
     utf32 info_txt = U"info:";
     info_txt += U"\n  nickname : " + info->nickname;
     info_txt += U"\n  created : " + utf8_to_32(info->recording_start_str);
     info_txt += U"\n  duration : " + utf8_to_32(info->recording_duration_str);
-    info_txt += U"\n  ticks : " + n2s<utf32>(hpw::global_ticks) + U'/' + n2s<utf32>(info->ticks);
+    info_txt += U"\n  ticks : " + n2s<utf32>(ticks) + U'/' + n2s<utf32>(info->ticks);
 
     vvcard::add(vvcard::cmd::text{.txt=info_txt, .pos={15, 60},
       .rect_color=Pal8::black}, vvcard::LAYER_LOWER+1);
@@ -130,7 +136,7 @@ struct Scene_replay_test::Impl {
 
   void replay_record() {
     message::add(U"Запись...");
-    replay::start_recording(rep_path);
+    replay::start_recording(rep_path, Scene_replay_test::NAME);
     restart();
   }
 

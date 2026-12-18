@@ -101,12 +101,12 @@ struct Scene_graphic::Impl {
       save_config();
     }
     
-    iferror (_cur_menu.expired(), "menu ptr error");
+    fail_if (_cur_menu.expired(), "menu ptr error");
     _cur_menu.lock()->update(dt);
   }
 
   inline void draw(Image& dst) const {
-    iferror (_cur_menu.expired(), "menu ptr error");
+    fail_if (_cur_menu.expired(), "menu ptr error");
     _cur_menu.lock()->draw(dst);
   }
 

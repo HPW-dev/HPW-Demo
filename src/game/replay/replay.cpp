@@ -1,42 +1,64 @@
 #include "pch.hpp"
 #include "replay.hpp"
 
+#include "game/entity/util/entity-util.hpp"
+#include "util/file/file.hpp"
 #include "util/file/serializator.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/locale.hpp"
 #include "game/input/keys.hpp"
+#include "input-compressor.hpp"
+#include "game/core/common.hpp"
 #include "game/core/user.hpp"
 #include "game/core/core.hpp"
 #include "port/port-timer.hpp"
-#include "input-compressor.hpp"
+#include "util/str-util.hpp"
+#include <exception>
 
 
 namespace replay {
 
-constx std::string_view SIGNATURE = "H.P.W::Replay\r\n"; // сигнатура формата
-constx byte CURRENT_VERSION = 4; // текущая версия формата
+// сигнатура формата
+constx std::string_view SIGNATURE = "H.P.W:REPLAY\r\n\x1A\n";
+// текущая версия формата
+constx u16_t CURRENT_VERSION = 5;
+// через сколько тиков (минимум) можно начать сейвить данные синхронизации
+constx u64_t MIN_SYNC_PACKET_STEPS = 240 * 10;
 
 struct Header {
-  byte version = CURRENT_VERSION; // версия формата
-  Seed seed {};                   // сид рандома
-  u64_t recording_start {};       // время начала записи
-  u64_t recording_end {};         // время завершения записи
-  u64_t ticks {};                 // сколько раз сейвились кнопки за весь реплей
-  Str scene_name {};              // сцена, с которой начали запись реплея
-  utf32 nickname {};              // ник того, кто записывал реплей
+  u16_t version = CURRENT_VERSION; // версия формата
+  Seed seed {};             // сид рандома
+  u64_t recording_start {}; // время начала записи
+  u64_t recording_end {};   // время завершения записи
+  u64_t ticks {};           // сколько раз сейвились кнопки за весь реплей
+  Difficulty difficulty {}; // сложность, на которой играли при записи
+  hpw::Score_out score {};  // сколько очков набрали
+// переменный размер данных:
+  Str scene_name {}; // сцена, с которой начали запись реплея
+  utf32 nickname {}; // ник того, кто записывал реплей
 
   void serialize(Serializator& ar) {
     ar.magic(SIGNATURE);
 
     ar & version;
-    iferror(version != CURRENT_VERSION, "replay format version != CURRENT_VERSION");
+    fail_if(version != CURRENT_VERSION, "replay format version != CURRENT_VERSION");
 
     ar & seed;
     ar & recording_start & recording_end;
     ar & ticks;
+    ar & difficulty;
+    ar & score;
+// переменный размер данных:
     ar & scene_name;
     ar & nickname;
   }
+};
+
+enum class Packet_tag : byte {
+  unknown = 0, // вылет
+  keys,        // delta нажатий
+  sync,        // данные для сверки
+  eof,         // явный конец реплея
 };
 
 static state g_state {state::idle};   // текущий статус записи реплея
@@ -44,29 +66,37 @@ static Unique<Serializator> g_ser {}; // сериализатор
 static Header g_header {};            // заголовок файла реплея для чтения/записи
 
 
+// общая подготовка игры при чтении/записи реплея
+static void common_preparations() {
+  // сбросить общий счётчик тиков
+  hpw::global_ticks = 0;
+  
+  // дополнительная подготовка игры:
+  clear_entity_uid();
+  hpw::clear_score();
+
+  // зажатые кнопки отпустить
+  hpw::any_key_pressed = false;
+  clear_keys();
+}
+
 // действия перед началом записи + заполнение хедера
-static void prepare_header() {
+static void prepare_header(cr<Str> scene_name) {
   // перезапускаем генераторы рандома
   auto seed = get_rnd_seed();
   seed.old_seed ^= scast<u32_t>(std::time(nullptr)); // TODO надо перегенерацию нормальную
   set_rnd_seed(seed);
 
-  // сбросить общий счётчик тиков
-  hpw::global_ticks = 0;
-  
-  // зажатые кнопки отпустить
-  hpw::any_key_pressed = false;
-  clear_keys();
+  common_preparations();
 
-  // запомнить на какой сцене запущен реплей
-  cauto scene_name = scene_mgr::current_scene_name();
-  assert(scene_name);
+  // запоминаем сложность игры
+  g_header.difficulty = hpw::difficulty;
 
   // заполнение хедера:
   g_header.seed = seed;
   g_header.recording_start = get_unix_time();
   g_header.nickname = hpw::nickname;
-  g_header.scene_name = *scene_name;
+  g_header.scene_name = scene_name;
 }
 
 // Применяет данные из хедера. перед этим должен быть вызван play
@@ -74,12 +104,10 @@ static void accept_header() {
   // грузим сид
   set_rnd_seed(g_header.seed); 
 
-  // сбросить общий счётчик тиков
-  hpw::global_ticks = 0;
-  
-  // зажатые кнопки отпустить
-  hpw::any_key_pressed = false;
-  clear_keys();
+  common_preparations();
+
+  // вспоминаем сложность игры
+  hpw::difficulty = g_header.difficulty;
 
   // грузим сцену
   scene_mgr::add(g_header.scene_name);
@@ -89,7 +117,8 @@ static void accept_header() {
   hpw::nickname = g_header.nickname;
 }
 
-std::optional<Info> read_info(cr<Str> file_path) {
+std::expected<Info, std::string> read_info(cr<Str> file_path) {
+  Str error_msg;
   try {
     Info info;
     Serializator ar(file_path, false);
@@ -103,16 +132,23 @@ std::optional<Info> read_info(cr<Str> file_path) {
     if (header.recording_end > header.recording_start)
       info.recording_duration_str = format_unix_time_duration(
         header.recording_start, header.recording_end);
+    else
+      info.recording_duration_str = "??";
     info.ticks = header.ticks;
+    info.path = file_path; conv_sep(info.path);
+    info.difficulty = header.difficulty;
+    info.score = header.score;
     return info;
+  } catch(cr<std::exception> ex) {
+    error_msg = std::format("ошибка при чтении реплея '{}':\n{}", file_path, ex.what());
   } catch(...) {
-    log_error << std::format("ошибка при чтении реплея '{}'", file_path);
+    error_msg = std::format("неизвестная ошибка при чтении реплея '{}'", file_path);
   }
 
-  return {};
+  return std::unexpected(error_msg);
 }
 
-void start_recording(cr<Str> file_path) {
+void start_recording(cr<Str> file_path, cr<Str> scene_name) {
   // перед новой записью стопаем текущую
   if (g_state != state::idle)
     stop();
@@ -121,7 +157,7 @@ void start_recording(cr<Str> file_path) {
 
     log_debug << std::format("recording replay to file '{}'...", file_path);
     g_state = state::recording;
-    prepare_header();
+    prepare_header(scene_name);
     
     // создаём файл для записи
     g_ser = new_unique<Serializator>(file_path, true);
@@ -215,7 +251,12 @@ void process_input(hpw::Keys& input) {
       case state::recording:
       case state::playing: {
         ++g_header.ticks;
+
+        Packet_tag tag = Packet_tag::keys;
+        *g_ser & tag;
+
         auto compressed = compress_input(input);
+        if (g_state == state::playing && disable_non_game_keys)
         clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
         assert(g_ser);
         *g_ser & compressed; // одинаковая сериализация для чтения/записи
@@ -236,5 +277,16 @@ void process_input(hpw::Keys& input) {
 }
 
 state current_state() { return g_state; }
+
+Str generate_path() {
+  cauto replay_dir = hpw::cur_dir + hpw::replays_dir;
+  cauto clean_nick = sanitize_filename(utf32_to_8(strip_nickname(hpw::nickname, 30)));
+  cauto timestamp = format_unix_time_local(get_unix_time(), '-');
+  cauto random_id = rndu_fast();
+  Str path = std::format("{}{} ({}) - {:X}{}",
+    replay_dir, clean_nick, timestamp, random_id, hpw::replay_ext);
+  conv_sep(path);
+  return path;
+}
 
 } // replay ns

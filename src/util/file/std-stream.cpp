@@ -8,13 +8,13 @@
 
 
 #ifdef WINDOWS
-static std::wstring utf8_to_wstring(cr<Str> utf8) {
-  ret_if (utf8.empty(), {});
-  const int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8.data(),
-    scast<int>(utf8.size()), nullptr, 0);
+static std::wstring utf8_to_wstring(cr<Str> src) {
+  ret_if (src.empty(), {});
+  const int wlen = MultiByteToWideChar(CP_UTF8, 0, src.data(),
+    scast<int>(src.size()), nullptr, 0);
   ret_if (wlen <= 0, {});
   std::wstring wstr(wlen, L'\0');
-  MultiByteToWideChar(CP_UTF8, 0, utf8.data(), scast<int>(utf8.size()),
+  MultiByteToWideChar(CP_UTF8, 0, src.data(), scast<int>(src.size()),
     wstr.data(), wlen);
   return wstr;
 }

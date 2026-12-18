@@ -32,13 +32,13 @@ inline void expand_contour(Image& image, cr<Image> mask) {
 } // expand_contour
 
 inline void _data_to_sprite(Sprite &dst, cr<File> file) {
-  iferror(file.data.empty(), "_data_to_sprite: file is empty");
+  fail_if(file.data.empty(), "_data_to_sprite: file is empty");
   // декодирование:
   int x, y;
   int comp; // сколько цветовых каналов
   stbi_uc *decoded = stbi_load_from_memory( scast<cp<stbi_uc>>(file.data.data()),
     file.data.size(), &x, &y, &comp, STBI_rgb_alpha );
-  iferror( !decoded, "_data_to_image: image data is not decoded. File: \"" << file.get_path() << "\"");
+  fail_if( !decoded, "_data_to_image: image data is not decoded. File: \"" << file.get_path() << "\"");
 // переносим данные в спрайт:
   Image image(x, y);
   Image mask(x, y, Pal8::mask_invisible); // полностью прозрачная маска
@@ -77,7 +77,7 @@ void load(Sprite &dst, cr<Str> name) {
 } // load
 
 void load(cr<File> file, Sprite &dst) {
-  iferror( file.data.empty(), "load sprite(M): file is empty");
+  fail_if( file.data.empty(), "load sprite(M): file is empty");
   _data_to_sprite(dst, file);
 }
 
@@ -103,5 +103,5 @@ void save(cr<Sprite> src, Str file_name) {
   
   auto ok = stbi_write_png(file_name.c_str(), src.X(), src.Y(),
     STBI_rgb_alpha, rgba_p.data(), 0);
-  iferror(!ok, "не удалось сохранить спрайт: \"" << file_name <<"\"");
+  fail_if(!ok, "не удалось сохранить спрайт: \"" << file_name <<"\"");
 } // save

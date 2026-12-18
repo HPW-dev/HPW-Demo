@@ -1,10 +1,10 @@
 #include "pch.hpp"
 #include "config.hpp"
 
+#include "game/replay/replay.hpp"
 #include "util/file/file-io.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/locales.hpp"
-#include "game/core/replays.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/debug.hpp"
@@ -83,17 +83,16 @@ static inline void load_heat_distort_mode(cr<nlohmann::json> config) {
 static inline void save_heat_distort_mode(nlohmann::json& config)
   { config["heat_distort_mode"] = scast<int>(graphic::config.heat_distort_mode); }
 
-static inline void save_nickname() {
+static void save_nickname() {
   static_assert(std::is_same_v<utf32, decltype(hpw::nickname)>);
   static_assert(sizeof(char32_t) == sizeof(decltype(hpw::nickname)::value_type));
 
-  std::uint32_t nick_sz = hpw::nickname.size() * sizeof(char32_t);
+  u32_t nick_sz = hpw::nickname.size() * sizeof(char32_t);
   nick_sz = std::min(nick_sz, hpw::MAX_NICKNAME_SZ);
 
-  if (nick_sz) {
-    File_writer fw(hpw::cur_dir + hpw::nickname_path);
+  File_writer fw(hpw::cur_dir + hpw::nickname_path);
+  if (nick_sz > 0)
     fw.write(cptr2ptr<cp<byte>>(hpw::nickname.data()), nick_sz);
-  }
 }
 
 static inline void load_nickname() {
@@ -219,7 +218,7 @@ void save_config() {
   auto& config = hpw::config;
 
   config["first_start"] = hpw::first_start;
-  config["enable_replay"] = hpw::enable_replay;
+  config["enable_replay"] = replay::enabled;
   config["need_tutorial"] = hpw::need_tutorial;
 
   rauto game_node = make_node(config, "game");
@@ -303,7 +302,7 @@ void load_config() {
 
   crauto config = hpw::config;
   hpw::first_start = config.value<bool>("first_start", true);
-  hpw::enable_replay = config.value<bool>("enable_replay", hpw::enable_replay);
+  replay::enabled = config.value<bool>("enable_replay", replay::enabled);
   hpw::need_tutorial = config.value<bool>("need_tutorial", hpw::need_tutorial);
   
   cauto debug = node_or_empty(config, "debug");

@@ -1,0 +1,34 @@
+Diagnostics:
+  UnusedIncludes: None
+  MissingIncludes: None
+  
+InlayHints:
+  ParameterNames: No
+  DeducedTypes: No # убрать также подсказки типов для auto (как ': time_t' на 61-й строке)
+  
+Documentation:
+  CommentFormat: Doxygen
+
+CompileFlags:
+  Compiler: O:/dev/mingw64-clang/bin/g++.exe
+  Add:
+    - -std=c++26
+    - -nobuiltininc
+    - -isystemO:/dev/mingw64-clang/lib/gcc/x86_64-w64-mingw32/16.2.0/include
+    - -Ie:/HPW-project/01-project/hpw-demo/.
+    - -Ie:/HPW-project/01-project/hpw-demo/src
+    - -Ie:/HPW-project/01-project/hpw-demo/thirdparty/include/_windows_only/GLFW/x64
+    - -fopenmp
+    - -D_DEBUG
+    - -DDEBUG
+    - -DUNICODE
+    - -D_UNICODE
+    - -DWINDOWS
+    - -DCOLLIDER_DEBUG
+    - -DDETAILED_LOG
+    - -DUSE_TESTS
+    - -DUSE_LAN
+    - -D_OPENMP
+    - -DSTABLE_REPLAY
+    - -DPORT_GLFW3
+    - -DGLFW_DLL

@@ -465,7 +465,7 @@ void draw_cross_diagonal(Image& dst, const Vec pos, const Pal8 col,
 uint size) {
   ret_if(size == 0);
   assert(dst);
-  error("draw_cross_diagonal: need impl");
+  fail("draw_cross_diagonal: need impl");
 }
 
 template <blend_pf bf>

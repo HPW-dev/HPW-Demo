@@ -133,12 +133,12 @@ public:
       char ch = signature_ch;
       *this & ch;
       if (!_write_mode && ch != signature_ch)
-        error("Invalid signature");
+        fail("Invalid signature");
     }
   }
 
   void seek_write_begin() {
-    iferror (!_write_mode, "seek_write_begin called in read mode");
+    fail_if (!_write_mode, "seek_write_begin called in read mode");
     _io->seek_write_begin();
   }
 
@@ -152,13 +152,13 @@ private:
   // мне не нужны строки в 400 Мб...
   static void check_sz(size_t sz) {
     if (sz >= 200 * 1024 * 1024)
-      error("bad size (> 200 Mb!)");
+      fail("bad size (> 200 Mb!)");
   }
 
   void safe_read(char* data, std::size_t size) {
     const auto expected = scast<std::streamsize>(size);
     const std::streamsize actual = _io->read(data, expected);
     if (actual != expected)
-      error("unexpected end of file");
+      fail("unexpected end of file");
   }
 };

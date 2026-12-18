@@ -145,7 +145,7 @@ static void error_cb(int error, Cstr description) {
   if (error == 65540)
     addition_desc += ". Maybe need delete config/config.json";
 
-  error("GLFW error: " << error << ": " << description << addition_desc);
+  fail("GLFW error: " << error << ": " << description << addition_desc);
 }
 
 static void init_port(int argc, char** argv) {
@@ -187,10 +187,10 @@ static void init_port(int argc, char** argv) {
 void glfw3_init(int argc, char** argv) {
   log_debug << "GLFW3 port initialization...";
 
-  iferror(g_ctx.window, "не использовать два окна");
+  fail_if(g_ctx.window, "не использовать два окна");
 
   glfwSetErrorCallback(error_cb);
-  iferror(!glfwInit(), "glfwInit error");
+  fail_if(!glfwInit(), "glfwInit error");
 
   reset_keymap();
   clear_keys();

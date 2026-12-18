@@ -28,7 +28,7 @@ void add(cr<Str> name) {
   try {
     add(find_scene(name));
   } catch (...) {
-    error("error while going to scene \"" + name + "\"");
+    fail("error while going to scene \"" + name + "\"");
   }
 }
 

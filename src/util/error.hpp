@@ -23,18 +23,19 @@ public:
 
 } // hpw ns
 
-#define error(msg) { \
+#define fail(msg) do { \
   std::stringstream location; \
   std::stringstream msg_stream; \
   location << __FILE__ << ':' << __LINE__; \
   msg_stream << msg; \
   throw hpw::Error(msg_stream.str(), location.str()); \
-}
+} while (0)
 
-#define iferror(cond, msg) \
-if (cond) { \
-  error(msg) \
-}
+#define fail_if(cond, msg) do { \
+  if (cond) { \
+    fail(msg); \
+  } \
+} while (0)
 
-#define check_p(ptr) iferror( !ptr, #ptr " is null")
-#define hpw_assert(e) iferror( !(e), #e)
+#define check_p(ptr) fail_if(!(ptr), #ptr " is null")
+#define hpw_assert(e) fail_if( !(e), #e)

@@ -42,8 +42,8 @@ public:
   , m_delay {delay}
   , m_delay_start {delay}
   {
-    iferror(delay < 0, "задержка < 0");
-    iferror(cmd_with_args.empty(), "команда пуста");
+    fail_if(delay < 0, "задержка < 0");
+    fail_if(cmd_with_args.empty(), "команда пуста");
   }
 
   inline void update(const Delta_time dt) override {
@@ -56,7 +56,7 @@ public:
 }; // Timed_cmd
 
 void timed(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 3, "в команде timed недостаточно аргументов");
+  fail_if(args.size() < 3, "в команде timed недостаточно аргументов");
   cauto delay = s2n<real>(args[1]);
   // объединить строки в команду для отложенного запуска
   Str cmd_str;
@@ -67,7 +67,7 @@ void timed(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 }
 
 void set_seed(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "в команде seed не задан параметр");
+  fail_if(args.size() < 2, "в команде seed не задан параметр");
   crauto seed = s2n<std::uint32_t>(args[1]);
   set_rnd_seed({.old_seed=seed});
   console.print("новый сид рандома = " + n2s(seed));
@@ -99,7 +99,7 @@ void config_reload(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 }
 
 void enable_render(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "у команды "
+  fail_if(args.size() < 2, "у команды "
     + command.name() + " не задан параметр");
   const bool yesno = s2n<int>(args[1]) == 0 ? false : true;
   graphic::enable_render = yesno;
@@ -107,7 +107,7 @@ void enable_render(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 }
 
 void set_tickrate(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "не указано количество UPS в команде");
+  fail_if(args.size() < 2, "не указано количество UPS в команде");
   cauto new_ups = s2n<int>(args[1]);
   safe_call(Port::set_target_ups, new_ups);
   console.print("тикрейт игры = " + n2s(new_ups, 2));
@@ -139,9 +139,9 @@ public:
   , m_timeout {timeout}
   , m_sample_delay {sample_delay}
   {
-    iferror(fname.empty(), "пустое имя файла");
-    iferror(m_timeout <= 0, "неправильный параметр таймаута");
-    iferror(m_sample_delay <= 0, "неправильный параметр задержки между сохранениями");
+    fail_if(fname.empty(), "пустое имя файла");
+    fail_if(m_timeout <= 0, "неправильный параметр таймаута");
+    fail_if(m_sample_delay <= 0, "неправильный параметр задержки между сохранениями");
 
     m_stats = {
       Stat {.title="'FPS'", .getter=[]{ return n2s(graphic::cur_fps, 2); }},
@@ -164,7 +164,7 @@ public:
 
   inline void on_start() override {
     m_file = open_ofstream(m_fname);
-    iferror(!m_file.is_open(), "не удалось открыть файл \"" << m_fname << "\"");
+    fail_if(!m_file.is_open(), "не удалось открыть файл \"" << m_fname << "\"");
     Str grid_title;
     for (crauto stat: m_stats)
       grid_title += stat.title + separator;
@@ -216,7 +216,7 @@ void end_stat_record(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 }
 
 void start_stat_record(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 4, "в команде stat задано мало параметров");
+  fail_if(args.size() < 4, "в команде stat задано мало параметров");
   crauto filename = args[1];
   crauto seconds = s2n<Delta_time>(args[2]);
   crauto sample_delay = s2n<Delta_time>(args[3]);
@@ -231,11 +231,11 @@ void start_stat_record(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 
 // повторяет команды
 void repeat(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() == 1, "в команде repeat не задано число повторений");
-  iferror(args.size() < 3, "в команде repeat не задана команда для повторения");
+  fail_if(args.size() == 1, "в команде repeat не задано число повторений");
+  fail_if(args.size() < 3, "в команде repeat не задана команда для повторения");
   cauto times = s2n<int>(args[1]);
-  iferror(times < 1, "число повторений не должно быть меньше 1");
-  iferror(times > 4'000'000, "число повторений не должно быть больше 4M");
+  fail_if(times < 1, "число повторений не должно быть меньше 1");
+  fail_if(times > 4'000'000, "число повторений не должно быть больше 4M");
 
   // соединить оставшиеся аргументы в команду чтобы запустить их
   Str cmd_with_args;
@@ -253,14 +253,14 @@ void clear_tasks(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 
 #ifndef NO_GAMEPLAY
 void set_direction(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "в команде direct мало аргументов");
+  fail_if(args.size() < 2, "в команде direct мало аргументов");
   cauto uid_a = s2n<Uid>(args[1]);
   cauto uid_b = s2n<Uid>(args[2]);
 
   auto a = hpw::entity_mgr->find(uid_a);
   auto b = hpw::entity_mgr->find(uid_b);
-  iferror(!a, "не удалось найти объект с UID = " << uid_a);
-  iferror(!b, "не удалось найти объект с UID = " << uid_b);
+  fail_if(!a, "не удалось найти объект с UID = " << uid_a);
+  fail_if(!b, "не удалось найти объект с UID = " << uid_b);
 
   cauto deg = deg_to_target(a->phys.get_pos(), b->phys.get_pos());
   a->phys.set_deg(deg);
@@ -272,13 +272,13 @@ void set_direction(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 }
 
 void set_speed(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "в команде speed мало аргументов");
+  fail_if(args.size() < 2, "в команде speed мало аргументов");
   cauto uid = s2n<Uid>(args[1]);
   auto speed = s2n<real>(args[2]);
   speed = pps(speed);
 
   auto entity = hpw::entity_mgr->find(uid);
-  iferror(!entity, "не удалось найти объект с UID = " << uid);
+  fail_if(!entity, "не удалось найти объект с UID = " << uid);
 
   entity->phys.set_speed(speed);
   console.print("объекту \"" + entity->name()
@@ -286,7 +286,7 @@ void set_speed(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 }
 
 void draw_hitboxes(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "в команде мало аргументов");
+  fail_if(args.size() < 2, "в команде мало аргументов");
   cauto yesno = (args.at(1) == "0" ? false : true);
   #ifdef DEBUG
   graphic::draw_hitboxes = yesno;
@@ -298,7 +298,7 @@ void draw_hitboxes(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 }
 
 void draw_grids(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "в команде мало аргументов");
+  fail_if(args.size() < 2, "в команде мало аргументов");
   cauto yesno = (args.at(1) == "0" ? false : true);
   graphic::show_grids = yesno;
   console.print("режим показа сетки " + Str(yesno ? "включён" : "выключен"));
@@ -317,7 +317,7 @@ static std::unordered_map<Str, Collider_maker> g_colliders {
 };
 
 void set_collider(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "need more parameters for collider command");
+  fail_if(args.size() < 2, "need more parameters for collider command");
   crauto collider_name = args.at(1);
   crauto maker = g_colliders.at(collider_name);
   assert(hpw::entity_mgr);
@@ -348,7 +348,7 @@ Strs set_collider_matches(Cmd_maker& command, Cmd& console, cr<Strs> args) {
 void call_abort(Cmd_maker&, Cmd&, cr<Strs>) { std::abort(); }
 
 void scene_select(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror (args.size() < 2, "need args for scene_select");
+  fail_if (args.size() < 2, "need args for scene_select");
   Str name;
   for (uint i = 1; i < args.size(); ++i)
     name += args[i] + " ";

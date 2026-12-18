@@ -94,7 +94,7 @@ inline Strs split_args_str(cr<Str> cmd_and_args) {
 void Cmd::impl_exec(cr<Str> cmd_and_args) {
   cauto splited = split_args_str(cmd_and_args);
   crauto command = find_command(splited.at(0));
-  iferror(!command, "not finded command \"" << cmd_and_args << "\"");
+  fail_if(!command, "not finded command \"" << cmd_and_args << "\"");
   command->exec(splited);
 }
 

@@ -17,7 +17,7 @@ cp<Hitbox> get_hitbox(cr<Anim_ctx> anim_ctx, real degree, cr<Entity> entity) {
 void update_hitbox(Anim_ctx& anim_ctx, cr<Pool_ptr(Hitbox)> hitbox) {
   // в режакторе можно менять константные вещи
   auto anim = ccast<Anim*>(anim_ctx.get_anim());
-  iferror(!anim, "bad anim ptr");
+  fail_if(!anim, "bad anim ptr");
   anim->update_hitbox(hitbox);
 }
 

@@ -23,7 +23,7 @@ Unique<Bgp> make(cr<Str> name) {
 }
 
 Strs all_names() {
-  iferror(_get_table().empty(), "список фоновых узоров пуст");
+  fail_if(_get_table().empty(), "список фоновых узоров пуст");
 
   Strs ret;
   for (crauto [name, _]: _get_table())

@@ -102,7 +102,7 @@ static auto find_helper (cr<Str> name) {
 
 std::size_t get_id(cr<Str> name) {
   auto [anims, finded] = find_helper(name);
-  iferror(finded == anims.end(), "entity name \"" << name << "\" not found");
+  fail_if(finded == anims.end(), "entity name \"" << name << "\" not found");
   return std::distance(anims.begin(), finded);
 }
 

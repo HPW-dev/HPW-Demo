@@ -18,7 +18,7 @@ inline Uid get_uid(cr<Str> str) {
 }
 
 void spawn(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "не задано имя объекта в команде spawn");
+  fail_if(args.size() < 2, "не задано имя объекта в команде spawn");
   crauto entity_name = args[1];
 
   Vec pos;
@@ -30,7 +30,7 @@ void spawn(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
   }
 
   cauto entity = hpw::entity_mgr->make({}, entity_name, pos);
-  iferror(!entity, "не удалось получить управляющий объект для \"" + entity_name + "\"");
+  fail_if(!entity, "не удалось получить управляющий объект для \"" + entity_name + "\"");
   ::g_last_uid = entity->uid;
   console.print("entity \"" + entity_name
     + "\" spawned at {" + n2s(pos.x, 2) + ", "
@@ -69,7 +69,7 @@ Strs spawn_matches(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void kill(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "недостаточно параметров");
+  fail_if(args.size() < 2, "недостаточно параметров");
   crauto entity_uid = get_uid(args[1]);
   crauto entities = hpw::entity_mgr->get_entities();
   cauto it = std::find_if(entities.begin(), entities.end(),
@@ -84,7 +84,7 @@ void kill(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
     console.print("killed entity \"" + entity->name()
       + "\" uid: " + n2s(entity_uid));
   } else {
-    error("не удалось убить объект с UID = " << n2s(entity_uid));
+    fail("не удалось убить объект с UID = " << n2s(entity_uid));
   }
 } // kill
 
@@ -133,12 +133,12 @@ void print_lives(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void make_copy(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "недостаточно параметров");
+  fail_if(args.size() < 2, "недостаточно параметров");
 
   // найти кого копируем
   cauto uid = get_uid(args[1]);
   cauto src = hpw::entity_mgr->find(uid);
-  iferror(!src, "объект uid=" << uid << " не найден");
+  fail_if(!src, "объект uid=" << uid << " не найден");
   // задать позицию копии
   Vec pos;
   if (args.size() >= 4) {
@@ -162,12 +162,12 @@ void make_copy(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void teleport(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "недостаточно параметров");
+  fail_if(args.size() < 2, "недостаточно параметров");
 
   // найти кого телепортим
   cauto uid = get_uid(args[1]);
   cauto ent = hpw::entity_mgr->find(uid);
-  iferror(!ent, "объект uid=" << uid << " не найден");
+  fail_if(!ent, "объект uid=" << uid << " не найден");
   // задать позицию для телепорта
   Vec pos;
   if (args.size() >= 4) {
@@ -186,15 +186,15 @@ void teleport(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void entity_hp(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "недостаточно параметров");
+  fail_if(args.size() < 2, "недостаточно параметров");
 
   // find raw entity
   cauto uid = get_uid(args[1]);
   auto ent = hpw::entity_mgr->find(uid);
-  iferror(!ent, "объект uid=" << uid << " не найден");
+  fail_if(!ent, "объект uid=" << uid << " не найден");
 
   // cast to collidable
-  iferror(!ent->status.collidable, "у объекта "
+  fail_if(!ent->status.collidable, "у объекта "
     << ent->name() << " нету параметра HP");
   auto collidable = ptr2ptr<Collidable*>(ent);
   cauto hp = collidable->get_hp();
@@ -213,15 +213,15 @@ void entity_hp(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void entity_dmg(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "недостаточно параметров");
+  fail_if(args.size() < 2, "недостаточно параметров");
 
   // find raw entity
   cauto uid = get_uid(args[1]);
   auto ent = hpw::entity_mgr->find(uid);
-  iferror(!ent, "объект uid=" << uid << " не найден");
+  fail_if(!ent, "объект uid=" << uid << " не найден");
 
   // cast to collidable
-  iferror(!ent->status.collidable, "у объекта "
+  fail_if(!ent->status.collidable, "у объекта "
     << ent->name() << " нету параметра DMG");
   auto collidable = ptr2ptr<Collidable*>(ent);
   cauto dmg = collidable->get_dmg();
@@ -240,22 +240,22 @@ void entity_dmg(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void entity_deg(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "недостаточно параметров");
+  fail_if(args.size() < 2, "недостаточно параметров");
   cauto uid = get_uid(args[1]);
   cauto deg = (args.size() >= 3 ? s2n<real>(args[2]) : rndr(0, 360));
   auto ent = hpw::entity_mgr->find(uid);
-  iferror(!ent, "объект uid=" << uid << " не найден");
+  fail_if(!ent, "объект uid=" << uid << " не найден");
   ent->phys.set_deg(deg);
   console.print("объекту \"" + ent->name() + "\" назначен угол "
     + n2s(deg, 2) + " градусов");
 }
 
 void entity_force(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 3, "недостаточно параметров");
+  fail_if(args.size() < 3, "недостаточно параметров");
   cauto uid = get_uid(args[1]);
   cauto force = s2n<real>(args[2]);
   auto ent = hpw::entity_mgr->find(uid);
-  iferror(!ent, "объект uid=" << uid << " не найден");
+  fail_if(!ent, "объект uid=" << uid << " не найден");
   ent->phys.set_force(force);
   console.print("объекту \"" + ent->name() + "\" назначено сопротивление "
     + n2s(force, 2));
@@ -326,10 +326,10 @@ void print_collided(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void print_flags(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "недостаточно параметров");
+  fail_if(args.size() < 2, "недостаточно параметров");
   cauto uid = get_uid(args[1]);
   auto ent = hpw::entity_mgr->find(uid);
-  iferror(!ent, "объект uid=" << uid << " не найден");
+  fail_if(!ent, "объект uid=" << uid << " не найден");
   cauto flags = ent->status;
   console.print("флаги объекта \"" + ent->name() + "\":");
   for (crauto entity_flag: ::g_entity_flags)
@@ -338,13 +338,13 @@ void print_flags(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void set_flag(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 4, "недостаточно параметров");
+  fail_if(args.size() < 4, "недостаточно параметров");
   cauto uid = get_uid(args[1]);
   crauto flag_name = args[2];
   cauto yesno = scast<bool>(args[3] == "0" ? false : true);
 
   auto ent = hpw::entity_mgr->find(uid);
-  iferror(!ent, "объект uid=" << uid << " не найден");
+  fail_if(!ent, "объект uid=" << uid << " не найден");
 
   auto finded_flag = std::find_if (
     ::g_entity_flags.begin(), ::g_entity_flags.end(),
@@ -352,7 +352,7 @@ void set_flag(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
       { return it.name == flag_name; }
   );
 
-  iferror(finded_flag == ::g_entity_flags.end(),
+  fail_if(finded_flag == ::g_entity_flags.end(),
     "не найден флаг с названием \"" + flag_name + "\"");
 
   finded_flag->set(ent->status, yesno);
@@ -381,7 +381,7 @@ Strs set_flag_matches(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
 }
 
 void set_draw_entities(Cmd_maker& ctx, Cmd& console, cr<Strs> args) {
-  iferror(args.size() < 2, "у команды "
+  fail_if(args.size() < 2, "у команды "
     + ctx.name() + " не задан параметр");
   const bool yesno = s2n<int>(args[1]) == 0 ? false : true;
   graphic::draw_entities = yesno;

@@ -2,10 +2,19 @@
 #include "scene-game.hpp"
 
 #include "scene-game-pause.hpp"
-#include "engine/sound/sound-mgr.hpp"
+#include "game/util/post-effect/game-post-effects.hpp"
+#include "game/util/post-effect/post-effects.hpp"
+#include "game/util/virt-joystick.hpp"
+#include "game/util/lag-detector.hpp"
+#include "game/util/score-table.hpp"
+#include "game/util/anim-mgr.hpp"
+#include "game/util/cmd/cmd.hpp"
+#include "game/util/camera.hpp"
+#include "game/util/sync.hpp"
 #include "game/scene/common/scene-loading.hpp"
 #include "game/scene/scene-mgr.hpp"
-#include "port/port.hpp"
+#include "game/replay/replay.hpp"
+#include "game/hud/hud-util.hpp"
 #include "game/core/core.hpp"
 #include "game/core/user.hpp"
 #include "game/core/common.hpp"
@@ -14,32 +23,22 @@
 #include "game/core/graphic.hpp"
 #include "game/core/fonts.hpp"
 #include "game/core/entities.hpp"
-#include "game/core/replays.hpp"
 #include "game/core/huds.hpp"
 #include "game/core/tasks.hpp"
 #include "game/core/debug.hpp"
 #include "game/input/keys.hpp"
-#include "game/hud/hud-util.hpp"
-#include "game/util/post-effect/game-post-effects.hpp"
-#include "game/util/post-effect/post-effects.hpp"
-#include "game/util/virt-joystick.hpp"
-#include "game/util/lag-detector.hpp"
-#include "game/util/replay-check.hpp"
-#include "game/util/score-table.hpp"
-#include "game/util/anim-mgr.hpp"
-#include "game/util/camera.hpp"
-#include "game/util/sync.hpp"
-#include "game/util/cmd/cmd.hpp"
 #include "game/level/level-tutorial.hpp"
 #include "game/level/level-space.hpp"
 #include "game/level/level-mgr.hpp"
 #include "game/entity/player/player-dark.hpp"
-#include "game/entity/util/mem-map.hpp"
-#include "engine/physic/phys.hpp"
-#include "game/entity/util/entity-util.hpp"
 #include "game/entity/collider/collider.hpp"
-#include "engine/graphic/util/util-templ.hpp"
+#include "game/entity/util/entity-util.hpp"
+#include "game/entity/util/mem-map.hpp"
 #include "engine/graphic/util/graphic-util.hpp"
+#include "engine/graphic/util/util-templ.hpp"
+#include "engine/sound/sound-mgr.hpp"
+#include "engine/physic/phys.hpp"
+#include "port/port.hpp"
 
 #ifdef DEBUG
 #include "game/scene/common/scene-debug.hpp"
@@ -111,15 +110,30 @@ struct Scene_game::Impl {
   }
 }; // Impl
 
+static void common_preparations() {
+  // сбросить общий счётчик тиков
+  hpw::global_ticks = 0;
+  
+  // дополнительная подготовка игры:
+  clear_entity_uid();
+  hpw::clear_score();
+
+  // зажатые кнопки отпустить
+  hpw::any_key_pressed = false;
+  clear_keys();
+}
+
 Scene_game::Scene_game(const bool start_tutorial)
 : m_start_tutorial {start_tutorial}
 , m_impl {new_unique<Impl>(*this)}
 {
   level_mgr::tutorial_first = start_tutorial;
 
-  // -------------- [!] ----------------
-  replay_init(); // не перемещать вниз, тут грузится сид
-  // -------------- [!] ----------------
+  common_preparations();
+
+  if (replay::enabled // если реплеи разрешено писать и...
+  && (replay::current_state() != replay::state::playing)) //...если реплей уже не смотрят
+    replay::start_recording(replay::generate_path(), this->name());
 
   init_shared<Effect_mgr>(graphic::post_effects);
   init_entitys();
@@ -145,13 +159,12 @@ Scene_game::~Scene_game() {
   hpw::sound_mgr->shutup();
   if (graphic::get_fast_forward())
     graphic::set_fast_forward(false);
+  replay::stop();
   graphic::post_effects = {};
   hpw::entity_mgr = {};
   graphic::camera = {};
   hpw::hitbox_layer = {};
   level_mgr::clear();
-  if (hpw::enable_replay)
-    save_named_replay();
   anim_mgr::clear();
 } // d-tor
 
@@ -180,13 +193,6 @@ void Scene_game::update(const Delta_time dt) {
   hpw::entity_mgr->update(dt);
   graphic::camera->update(dt);
   graphic::post_effects->update(dt);
-
-  #ifdef STABLE_REPLAY
-    if ((hpw::global_ticks % 72) == 0)
-      replay_stable_log();
-    /*if (hpw::global_ticks >= 6'000)
-      safe_call(Port::soft_exit);*/
-  #endif
 } // update
 
 void Scene_game::draw(Image& dst) const {
@@ -199,8 +205,6 @@ void Scene_game::draw(Image& dst) const {
     graphic::hud->draw(dst);
   post_draw(dst);
 } // draw
-
-
 
 void Scene_game::init_entitys() {
   // для показа хитбоксов
@@ -219,75 +223,11 @@ void Scene_game::post_draw(Image& dst) const {
     draw_virtual_joystick(dst);
   if (hpw::show_entity_mem_map) // память занятая объектами
     draw_entity_mem_map(dst, Vec(5, 5));
-  #ifdef STABLE_REPLAY
-    graphic::font->draw(dst, Vec(5, 5), U"global ticks: " +
-      n2s<utf32>(hpw::global_ticks), &blend_diff);
-  #endif
   m_impl->post_draw(dst);
-} // post_draw
-
-Vec Scene_game::get_level_vel() const {
-  auto player = hpw::entity_mgr->get_player();
-  if (player)
-    return player->phys.get_vel();
-  return {};
 }
 
-void Scene_game::replay_init() {
-  clear_keys();
-  // globals
-  hpw::global_ticks = 0;
-  hpw::any_key_pressed = false;
-  hpw::cur_ups = 0;
-  clear_entity_uid();
-  hpw::clear_score();
-  // random
-  set_rnd_seed({.old_seed = scast<u32_t>(time({}))}); // TODO сид побольше
-  log_debug << "назначен новый сид рандома: " << get_rnd_seed().old_seed;
-
-  Str rep_path;
-  if (hpw::replay_read_mode) {
-    rep_path = hpw::cur_replay_file_name;
-    init_unique(hpw::replay, rep_path, false);
-  } elif (hpw::enable_replay) {
-    rep_path = hpw::cur_dir + hpw::replays_dir + "last_replay.hpw_replay";
-    init_unique(hpw::replay, rep_path, true);
-  }
-  
-  // если есть ошибки, показать их
-  if (cauto warnings = hpw::replay->warnings(); !warnings.empty()) {
-    log_warning << "проблемы с реплеем \"" + rep_path + "\":\n" + utf32_to_8(warnings);
-    hpw::user_warnings += warnings;
-  }
-} // replay_init
-
-void Scene_game::save_named_replay() {
-  assert(hpw::enable_replay);
-  ret_if(!hpw::replay);
-
-  try {
-    // реплей сейвится при закрытии
-    hpw::replay->close();
-    hpw::replay = {};
-
-    if (hpw::save_last_replay) {
-      /*
-      // открыть файл последнего реплея и скопировать в именной файл
-      std::ifstream source(hpw::cur_dir + hpw::replays_dir + "last_replay.hpw_replay", std::ios::binary);
-      auto replay_name = hpw::cur_dir + hpw::replays_dir + get_random_replay_name();
-      conv_sep(replay_name);
-      replay_name = to_safe_fname(replay_name);
-
-      log_info << ("сохранение файла реплея \"" + replay_name + "\"\n");
-      std::ofstream dest(replay_name, std::ios::binary);
-      iferror(!dest.is_open(), "не получилось переименовать реплей");
-      dest << source.rdbuf();
-      */
-      error("need impl"); // TODO
-    }
-  } catch (cr<hpw::Error> err) {
-    hpw::user_warnings = U"ошибка при сохранении реплея: " + utf8_to_32(err.what()) + U"\n";
-  } catch (...) {
-    hpw::user_warnings = U"неизвестная ошибка при сохранении реплея\n";
-  }
+Vec Scene_game::get_level_vel() const {
+  cauto player = hpw::entity_mgr->get_player();
+  ret_if (player, player->phys.get_vel());
+  return {};
 }

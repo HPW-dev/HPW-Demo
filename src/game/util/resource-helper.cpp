@@ -64,7 +64,7 @@ void load_resources() {
   };
   Strs image_names;
   to_vector(image_names, names | std::views::filter(name_filter));
-  iferror(image_names.empty(), "image_names is empty (bad path or empty dir)");
+  fail_if(image_names.empty(), "image_names is empty (bad path or empty dir)");
 
   // загрузка в хранилище
   for (auto &name: image_names) {
@@ -190,7 +190,7 @@ File load_res(cr<Str> name) {
   // попытка загрузить ресурс с архива:
 #if !defined(EDITOR) && !defined(DISABLE_ARCHIVE)
   try {
-    iferror(!hpw::archive, "hpw::archive не инициализирован");
+    fail_if(!hpw::archive, "hpw::archive не инициализирован");
     return hpw::archive->get_file(name);
   } catch(cr<hpw::Error> err) {
     log_debug << "Ошибка при загрузке ресурса \"" + name + "\" из архива: " + err.what();
@@ -208,13 +208,13 @@ File load_res(cr<Str> name) {
 nlohmann::json json_from_res(const Str& name) {
   try {
     cauto res = load_res(name);
-    iferror (!res, "bad file");
+    fail_if (!res, "bad file");
     cauto ret = nlohmann::json::parse(res.data);
     return ret;
   } catch (cr<nlohmann::json::parse_error> e) {
     const Str msg = "error while parsing JSON data from resource \"" + name + "\":\n"
       + "  " + e.what();
-    error(msg);
+    fail(msg);
   }
 }
 

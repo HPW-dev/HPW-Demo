@@ -106,7 +106,7 @@ void Frame::init_quarters() {
 
 cp<Direct> Frame::get_direct(real degree) const {
   accept_degree_offset(degree);
-  iferror (degree < 0 || degree > 360.0, "degree not clamped");
+  fail_if (degree < 0 || degree > 360.0, "degree not clamped");
   ret_if (directions.empty(), nullptr);
   
   // перекрутка, чтобы было удобно выбирать индекс по углу
@@ -114,7 +114,7 @@ cp<Direct> Frame::get_direct(real degree) const {
   degree = ring_deg(degree);
   int i_deg = degree / degree_frag;
 
-  iferror(std::size_t(i_deg) >= directions.size(),
+  fail_if(std::size_t(i_deg) >= directions.size(),
     "get_from_xfrag: i_deg >= _directs.size()");
     
   auto& ret = directions[i_deg];

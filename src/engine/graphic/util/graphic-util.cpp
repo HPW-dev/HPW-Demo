@@ -10,7 +10,7 @@
 
 void insert_fast(Image& dst, cr<Image> src) {
   ret_if(!dst);
-  iferror(dst.size < src.size, "size of image \"" + dst.get_path() +
+  fail_if(dst.size < src.size, "size of image \"" + dst.get_path() +
     "\" smaller than \"" + src.get_path() + "\"");
   assert(dst.size >= src.size);
   memcpy(dst.data(), src.data(), dst.size * sizeof(Pal8));
@@ -288,7 +288,7 @@ int optional) {
 
 void blend(Image& dst, cr<Image> src, const Vec pos, real alpha,
 blend_pf bf, int optional) {
-  error("test it");
+  fail("test it");
   ret_if (!dst || !src);
   ret_if (alpha <= 0);
   if (alpha >= 1) {
@@ -540,7 +540,7 @@ blend_pf find_blend_f(cr<Str> name) {
   try {
     return table.at(name);
   } catch (...) {
-    error("blend_f по имени " + name + " не найден");
+    fail("blend_f по имени " + name + " не найден");
   }
 
   return {};

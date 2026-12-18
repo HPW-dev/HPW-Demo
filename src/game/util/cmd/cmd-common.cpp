@@ -8,7 +8,7 @@
 #include "port/port.hpp"
 
 void Cmd_exit::exec(cr<Strs> cmd_and_args) {
-  iferror(!Port::soft_exit, "Port::soft_exit не инициализирован");
+  fail_if(!Port::soft_exit, "Port::soft_exit не инициализирован");
   safe_call(Port::soft_exit);
 }
 
@@ -23,7 +23,7 @@ void Cmd_error::exec(cr<Strs> cmd_and_args) {
 }
 
 void Cmd_print::exec(cr<Strs> cmd_and_args) {
-  iferror(cmd_and_args.size() < 2, "need more parameters for print command");
+  fail_if(cmd_and_args.size() < 2, "need more parameters for print command");
   Str concated;
   for (std::size_t i = 1; i < cmd_and_args.size(); ++i)
     concated += cmd_and_args[i] + ' ';
@@ -48,7 +48,7 @@ public:
 }; // Alias_helper
 
 void Cmd_alias::exec(cr<Strs> cmd_and_args) {
-  iferror(cmd_and_args.size() < 3, "need more parameters for alias command");
+  fail_if(cmd_and_args.size() < 3, "need more parameters for alias command");
   crauto cmd_name = cmd_and_args.at(1);
   Str cmd_args;
   for (std::size_t i = 2; i < cmd_and_args.size(); ++i)
@@ -82,13 +82,13 @@ Strs Cmd_alias::command_matches(cr<Strs> cmd_and_args) {
 }
 
 void Cmd_log_cnosole::exec(cr<Strs> cmd_and_args) {
-  iferror(cmd_and_args.size() < 2, "need more parameters for log_console command");
+  fail_if(cmd_and_args.size() < 2, "need more parameters for log_console command");
   const bool yesno = s2n<int>(cmd_and_args.at(1)) == 0 ? false : true;
   m_master->enable_log_console(yesno);
 }
 
 void Cmd_log_screen::exec(cr<Strs> cmd_and_args) {
-  iferror(cmd_and_args.size() < 2, "need more parameters for log_screen command");
+  fail_if(cmd_and_args.size() < 2, "need more parameters for log_screen command");
   const bool yesno = s2n<int>(cmd_and_args.at(1)) == 0 ? false : true;
   m_master->enable_log_screen(yesno);
 }
@@ -138,14 +138,14 @@ public:
 }; // Task_drep
 
 void drep(Cmd_maker& command, Cmd& console, cr<Strs> args) {
-  iferror(args.size() == 1, "не задано число повторений");
-  iferror(args.size() == 2, "не задана задержка");
-  iferror(args.size() < 4, "не задана команда для повторения");
+  fail_if(args.size() == 1, "не задано число повторений");
+  fail_if(args.size() == 2, "не задана задержка");
+  fail_if(args.size() < 4, "не задана команда для повторения");
   cauto times = s2n<int>(args[1]);
-  iferror(times < 1, "число повторений не должно быть меньше 1");
-  iferror(times > 4'000'000, "число повторений не должно быть больше 4M");
+  fail_if(times < 1, "число повторений не должно быть меньше 1");
+  fail_if(times > 4'000'000, "число повторений не должно быть больше 4M");
   cauto delay = s2n<Delta_time>(args[2]);
-  iferror(delay < 0, "задержка должна быть положительной");
+  fail_if(delay < 0, "задержка должна быть положительной");
 
   // соединить оставшиеся аргументы в команду чтобы запустить их
   Str cmd_with_args;

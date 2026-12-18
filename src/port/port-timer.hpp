@@ -19,6 +19,6 @@ Str get_timer();
 /** сделать UNIX-время читаемым с учётом пояса
 * @return пример результата '03:19 @ 16.12.2026'.
 Если unix_sec - 0, то вернёт '??' */
-[[nodiscard]] Str format_unix_time_local(u64_t unix_sec);
+[[nodiscard]] Str format_unix_time_local(u64_t unix_sec, char time_separator=':');
 // Узнать разницу между двумя временными метками в формате HH:MM:SS
 [[nodiscard]] Str format_unix_time_duration(u64_t start_ts, u64_t end_ts);

@@ -46,7 +46,7 @@ static void init_icon() {
       rcast<cp<stbi_uc>>(icon_file.data.data()), icon_file.data.size(),
       &icon.width, &icon.height, &channels, 4
     );
-    iferror(channels != 4, "цветовых каналов в изображении " << n2s(channels) << ", а нужно 4");
+    fail_if(channels != 4, "цветовых каналов в изображении " << n2s(channels) << ", а нужно 4");
     glfwSetWindowIcon(g_ctx.window, 1, &icon); 
   } catch (cr<hpw::Error> err) {
     log_error << "не удалось установить иконку для окна: " << err.what();
@@ -240,18 +240,18 @@ void init_window() {
   ); 
   g_ctx.window = glfwCreateWindow(g_ctx.wnd_sz.x, g_ctx.wnd_sz.y,
     get_window_name().c_str(), nullptr, nullptr);
-  iferror(!g_ctx.window, "g_ctx.window is null");
+  fail_if(!g_ctx.window, "g_ctx.window is null");
   glfwSetWindowPos(g_ctx.window, g_ctx.wnd_off.x, g_ctx.wnd_off.y);
   glfwMakeContextCurrent(g_ctx.window);
 
   log_debug << "GLAD2 init...";
   int version = gladLoadGL(glfwGetProcAddress);
-  iferror(version == 0, "GLAD2 init error");
+  fail_if(version == 0, "GLAD2 init error");
   log_debug << "GLAD2 version: " << version;
 
   // подгрузка расширений OGL
   cauto ogl_ver_cstr = glGetString(GL_VERSION);
-  iferror( !ogl_ver_cstr, "не удалось получить версию OpenGL\n");
+  fail_if( !ogl_ver_cstr, "не удалось получить версию OpenGL\n");
   const Str ogl_ver( cptr2ptr<Cstr>(ogl_ver_cstr) );
   log_debug << "OpenGL version: " << ogl_ver;
 
@@ -473,9 +473,9 @@ Vector<float> load_ogl_palette(cr<Str> fname) {
   cauto mem_data = cptr2ptr<cp<stbi_uc>>(mem.data.data());
   auto decoded = stbi_load_from_memory(mem_data, mem.data.size(),
     &x, &y, &comp, STBI_rgb);
-  iferror( !decoded, "image data is not decoded");
-  iferror(x < 256, "ширина картинки должна быть не меньше 256 пикселей");
-  iferror(y < 1, "высота картинки должна быть не меньше 1 пикселя");
+  fail_if( !decoded, "image data is not decoded");
+  fail_if(x < 256, "ширина картинки должна быть не меньше 256 пикселей");
+  fail_if(y < 1, "высота картинки должна быть не меньше 1 пикселя");
 
   // rgb -> palette array
   Vector<GLfloat> ogl_pal;
@@ -538,7 +538,7 @@ void check_max_gltex_sz() {
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &avaliable_max_sz);
   log_debug << "max texture size: " << avaliable_max_sz;
   // если эта ошибка выстрелит, то напиши разбивку на тайлы и их рендери
-  iferror(avaliable_max_sz < max_canvas_sz,
+  fail_if(avaliable_max_sz < max_canvas_sz,
     "GL_MAX_TEXTURE_SIZE < " << n2s(max_canvas_sz));
 }
 
@@ -600,11 +600,11 @@ void compile_program() {
 
 void compile_vertex_shader() {
   auto source_file = load_res("graphic/shaders/default.vert");
-  iferror(!source_file, "empty vertex shader");
+  fail_if(!source_file, "empty vertex shader");
   auto source_text = Str(source_file.data.begin(), source_file.data.end());
   auto source = scast<cp<GLchar>>(source_text.c_str());
   g_ctx.vert_shader = glCreateShader(GL_VERTEX_SHADER);
-  iferror (g_ctx.vert_shader == 0, "Failed to create vertex shader object");
+  fail_if (g_ctx.vert_shader == 0, "Failed to create vertex shader object");
   glShaderSource(g_ctx.vert_shader, 1, &source, 0);
   glCompileShader(g_ctx.vert_shader);
   
@@ -617,7 +617,7 @@ void compile_vertex_shader() {
     Vector<char> info_msg(info_len + 1);
     glGetShaderInfoLog(g_ctx.vert_shader, info_len, {}, info_msg.data());
     const Str info_str(info_msg.begin(), info_msg.end());
-    iferror (result == GL_FALSE, "Vertex shader compilation failed:\n" + info_str);
+    fail_if (result == GL_FALSE, "Vertex shader compilation failed:\n" + info_str);
     if (!info_str.empty())
       log_debug << "Vertex shader info: " << info_str;
   }
@@ -625,11 +625,11 @@ void compile_vertex_shader() {
 
 void compile_fragment_shader() {
   auto source_file = load_res("graphic/shaders/default.frag");
-  iferror(!source_file, "empty fragment shader");
+  fail_if(!source_file, "empty fragment shader");
   auto source_text = Str(source_file.data.begin(), source_file.data.end());
   auto source = scast<cp<GLchar>>(source_text.c_str());
   g_ctx.frag_shader = glCreateShader(GL_FRAGMENT_SHADER);
-  iferror (g_ctx.frag_shader == 0, "Failed to create fragment shader object");
+  fail_if (g_ctx.frag_shader == 0, "Failed to create fragment shader object");
   glShaderSource(g_ctx.frag_shader, 1, &source, 0);
   glCompileShader(g_ctx.frag_shader);
   
@@ -642,7 +642,7 @@ void compile_fragment_shader() {
     Vector<char> info_msg(info_len + 1);
     glGetShaderInfoLog(g_ctx.frag_shader, info_len, {}, info_msg.data());
     const Str info_str(info_msg.begin(), info_msg.end());
-    iferror (result == GL_FALSE, "Fragment shader compilation failed:\n" + info_str);
+    fail_if (result == GL_FALSE, "Fragment shader compilation failed:\n" + info_str);
     if (!info_str.empty())
       log_debug << "Fragment shader info: " << info_str;
   }
