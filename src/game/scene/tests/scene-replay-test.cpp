@@ -60,7 +60,7 @@ struct Scene_replay_test::Impl {
   Simulation sim;
   Delta_time gametime {};
   Str rep_path {};
-  std::expected<replay::Info, std::string> info {};
+  std::expected<replay::Info, std::string> info {std::unexpected("")};
 
   Impl() {
     restart();
@@ -68,9 +68,11 @@ struct Scene_replay_test::Impl {
     rep_path = hpw::cur_dir + hpw::replays_dir + "test" + hpw::replay_ext;
 
     // я сюда попаду через запуск реплея - он пересоздаст эту сцену:
-    cauto info = replay::read_info(rep_path);
-    if (!info)
-      log_error << info.error();
+    if (replay::current_state() == replay::state::playing) {
+      info = replay::read_info(rep_path);
+      if (!info.has_value())
+        log_error << info.error();
+    }
   }
 
   void restart() {
@@ -106,7 +108,7 @@ struct Scene_replay_test::Impl {
   }
 
   void print_replay_info() const {
-    ret_if(!info);
+    ret_if(!info.has_value());
 
     u64_t ticks = replay::current_state() == replay::state::playing ? hpw::global_ticks : 0;
     utf32 info_txt = U"info:";

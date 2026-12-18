@@ -132,6 +132,8 @@ std::expected<Info, std::string> read_info(cr<Str> file_path) {
     if (header.recording_end > header.recording_start)
       info.recording_duration_str = format_unix_time_duration(
         header.recording_start, header.recording_end);
+    else
+      info.recording_duration_str = "??";
     info.ticks = header.ticks;
     info.path = file_path; conv_sep(info.path);
     info.difficulty = header.difficulty;
@@ -140,7 +142,7 @@ std::expected<Info, std::string> read_info(cr<Str> file_path) {
   } catch(cr<std::exception> ex) {
     error_msg = std::format("ошибка при чтении реплея '{}':\n{}", file_path, ex.what());
   } catch(...) {
-    error_msg = std::format("неизсвестная ошибка при чтении реплея '{}'", file_path);
+    error_msg = std::format("неизвестная ошибка при чтении реплея '{}'", file_path);
   }
 
   return std::unexpected(error_msg);
