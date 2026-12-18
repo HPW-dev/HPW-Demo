@@ -134,7 +134,7 @@ struct Scene_replay_test::Impl {
 
   void replay_record() {
     message::add(U"Запись...");
-    replay::start_recording(rep_path);
+    replay::start_recording(rep_path, Scene_replay_test::NAME);
     restart();
   }
 

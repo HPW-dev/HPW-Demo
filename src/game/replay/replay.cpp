@@ -81,7 +81,7 @@ static void common_preparations() {
 }
 
 // действия перед началом записи + заполнение хедера
-static void prepare_header() {
+static void prepare_header(cr<Str> scene_name) {
   // перезапускаем генераторы рандома
   auto seed = get_rnd_seed();
   seed.old_seed ^= scast<u32_t>(std::time(nullptr)); // TODO надо перегенерацию нормальную
@@ -92,15 +92,11 @@ static void prepare_header() {
   // запоминаем сложность игры
   g_header.difficulty = hpw::difficulty;
 
-  // запомнить на какой сцене запущен реплей
-  cauto scene_name = scene_mgr::current_scene_name();
-  assert(scene_name);
-
   // заполнение хедера:
   g_header.seed = seed;
   g_header.recording_start = get_unix_time();
   g_header.nickname = hpw::nickname;
-  g_header.scene_name = *scene_name;
+  g_header.scene_name = scene_name;
 }
 
 // Применяет данные из хедера. перед этим должен быть вызван play
@@ -150,7 +146,7 @@ std::expected<Info, std::string> read_info(cr<Str> file_path) {
   return std::unexpected(error_msg);
 }
 
-void start_recording(cr<Str> file_path) {
+void start_recording(cr<Str> file_path, cr<Str> scene_name) {
   // перед новой записью стопаем текущую
   if (g_state != state::idle)
     stop();
@@ -159,7 +155,7 @@ void start_recording(cr<Str> file_path) {
 
     log_debug << std::format("recording replay to file '{}'...", file_path);
     g_state = state::recording;
-    prepare_header();
+    prepare_header(scene_name);
     
     // создаём файл для записи
     g_ser = new_unique<Serializator>(file_path, true);

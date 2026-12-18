@@ -133,7 +133,7 @@ Scene_game::Scene_game(const bool start_tutorial)
 
   // если реплеи разрешено писать - начинаем:
   if (replay::enabled)
-    replay::start_recording(replay::generate_path());
+    replay::start_recording(replay::generate_path(), this->name());
 
   init_shared<Effect_mgr>(graphic::post_effects);
   init_entitys();

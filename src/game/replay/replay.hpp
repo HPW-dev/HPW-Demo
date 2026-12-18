@@ -40,8 +40,9 @@ inline bool disable_non_game_keys {true}; // TODO добавить настро�
 state current_state();
 // запустить файл реплея
 void play(cr<Str> file_path);
-// начать запись реплея
-void start_recording(cr<Str> file_path);
+/** начать запись реплея
+* @param scene_name сцена, с которой начали запись реплея. Потом откроется именно эта */
+void start_recording(cr<Str> file_path, cr<Str> scene_name);
 // завершить запись файла реплея или воспроизведение
 void stop();
 // прочитать инфу из реплея
