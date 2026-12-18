@@ -13,8 +13,12 @@
 
 namespace replay {
 
-constx std::string_view SIGNATURE = "H.P.W:REPLAY\r\n\x1A\n"; // сигнатура формата
-constx u16_t CURRENT_VERSION = 5; // текущая версия формата
+// сигнатура формата
+constx std::string_view SIGNATURE = "H.P.W:REPLAY\r\n\x1A\n";
+// текущая версия формата
+constx u16_t CURRENT_VERSION = 5;
+// через сколько тиков (минимум) можно начать сейвить данные синхронизации
+constx u64_t MIN_SYNC_PACKET_STEPS = 240 * 10;
 
 struct Header {
   u16_t version = CURRENT_VERSION; // версия формата
@@ -37,6 +41,13 @@ struct Header {
     ar & scene_name;
     ar & nickname;
   }
+};
+
+enum class Packet_tag : byte {
+  unknown = 0, // вылет
+  keys,        // delta нажатий
+  sync,        // данные для сверки
+  eof,         // явный конец реплея
 };
 
 static state g_state {state::idle};   // текущий статус записи реплея
@@ -215,6 +226,10 @@ void process_input(hpw::Keys& input) {
       case state::recording:
       case state::playing: {
         ++g_header.ticks;
+
+        Packet_tag tag = Packet_tag::keys;
+        *g_ser & tag;
+
         auto compressed = compress_input(input);
         clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
         assert(g_ser);
