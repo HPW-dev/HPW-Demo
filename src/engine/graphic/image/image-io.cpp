@@ -12,13 +12,13 @@
 #include "util/file/file-io.hpp"
 
 inline void _data_to_image(Image& dst, cr<Bytes> mem) {
-  iferror(mem.empty(), "_data_to_image: mem.empty");
+  raise_if(mem.empty(), "_data_to_image: mem.empty");
   // декодирование:
   int x, y;
   int comp; // сколько цветовых каналов
   auto decoded = stbi_load_from_memory( scast<cp<stbi_uc>>(mem.data()),
     mem.size(), &x, &y, &comp, STBI_rgb);
-  iferror( !decoded, "_data_to_image: image data is not decoded");
+  raise_if( !decoded, "_data_to_image: image data is not decoded");
 // переносим данные на растр:
   dst.init(x, y);
   // сконвертировать цвета
@@ -65,8 +65,8 @@ void save(cr<Image> src, Str name) {
   
   int mem_sz {};
   cauto file_mem = stbi_write_png_to_mem(rgb24_p.data(), 0, src.X, src.Y, STBI_rgb, &mem_sz);
-  iferror(!file_mem || mem_sz <= 0, "не удалось сохранить картинку \"" << name <<"\" в память");
-  iferror(mem_sz >= 1024 * 1024 * 200, "почему скриншот больше 200 мб?!");
+  raise_if(!file_mem || mem_sz <= 0, "не удалось сохранить картинку \"" << name <<"\" в память");
+  raise_if(mem_sz >= 1024 * 1024 * 200, "почему скриншот больше 200 мб?!");
 
   Bytes image_file_mem(mem_sz);
   std::memcpy(rcast<void*>(image_file_mem.data()), rcast<cp<void>>(file_mem), mem_sz);

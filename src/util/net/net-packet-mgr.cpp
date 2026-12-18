@@ -54,17 +54,17 @@ struct Packet_mgr::Impl {
   }
 
   inline void update() {
-    iferror(!_status.active, "not initialized");
+    raise_if(!_status.active, "not initialized");
     constexpr auto TIMEOUT = std::chrono::seconds(1);
     _io_udp.run_for(TIMEOUT);
     _io_tcp.run_for(TIMEOUT);
   }
 
   inline void send(cr<Packet> src, cr<Target_info> target) {
-    iferror(!_status.active, "not initialized");
-    iferror(!target.broadcast && target.ip_v4.empty(), "target ip v4 is empty");
-    iferror(src.bytes.empty(), "packet data is empty");
-    iferror(src.bytes.size() >= (target.udp_mode ? net::MAX_UDP_PACKET : net::MAX_TCP_PACKET), "packet data >= MAX_PACKET");
+    raise_if(!_status.active, "not initialized");
+    raise_if(!target.broadcast && target.ip_v4.empty(), "target ip v4 is empty");
+    raise_if(src.bytes.empty(), "packet data is empty");
+    raise_if(src.bytes.size() >= (target.udp_mode ? net::MAX_UDP_PACKET : net::MAX_TCP_PACKET), "packet data >= MAX_PACKET");
     if (target.port != 0 && target.port < 1024)
       hpw_warning("target port < 1024");
 
@@ -110,13 +110,13 @@ struct Packet_mgr::Impl {
         _packets_to_send.pop_back(); // хвост отправили сразу, он уже не нужен
       }
     } else { // TCP mode
-      iferror(_last_binded_addr.address().to_v4().to_string() != target.ip_v4,
+      raise_if(_last_binded_addr.address().to_v4().to_string() != target.ip_v4,
         "last connected address and target ip v4 is not equal");
       if (target.async) {
         _socket_tcp->async_send(asio::buffer(for_delete->bytes), handler);
       } else {
         cauto sended = _socket_tcp->send(asio::buffer(for_delete->bytes));
-        iferror(sended == 0, "данные не отправлены");
+        raise_if(sended == 0, "данные не отправлены");
         
         hpw_debug("отправлено " + n2s(sended) + " байт\n");
         ++_status.sended_packets;
@@ -130,7 +130,7 @@ struct Packet_mgr::Impl {
   }
 
   inline Packets unload_all() {
-    iferror(!_status.active, "not initialized");
+    raise_if(!_status.active, "not initialized");
     Packets ret;
     for (rauto packet: _loaded_packets)
       ret.emplace_back(std::move(packet));
@@ -140,7 +140,7 @@ struct Packet_mgr::Impl {
   }
 
   inline Target_info wait_connection() {
-    iferror(!_status.active, "not initialized")
+    raise_if(!_status.active, "not initialized")
     _socket_tcp->close();
     const ip_tcp::endpoint ep(asio::ip::address_v4::from_string(_status.ip_v4), _status.port_tcp);
     ip_tcp::acceptor acceptor(_io_tcp, ep);
@@ -157,8 +157,8 @@ struct Packet_mgr::Impl {
   }
 
   inline void connect_to(cr<Target_info> target) {
-    iferror(!_status.active, "not initialized")
-    iferror(target.ip_v4.empty(), "target ip v4 is empty");
+    raise_if(!_status.active, "not initialized")
+    raise_if(target.ip_v4.empty(), "target ip v4 is empty");
     ip_tcp::endpoint ep(asio::ip::address_v4::from_string(target.ip_v4), target.port);
     
     if (ep == _last_binded_addr) {
@@ -177,9 +177,9 @@ struct Packet_mgr::Impl {
   inline ~Impl() { disconnect(); }
 
   inline void _check_config(cr<Packet_mgr::Config> cfg) {
-    iferror (cfg.port_udp != 0 && cfg.port_udp < 1024, "use UDP port > 1024");
-    iferror (cfg.port_tcp != 0 && cfg.port_tcp < 1024, "use TCP port > 1024");
-    iferror (cfg.ip_v4.empty(), "ip v4 is empty");
+    raise_if (cfg.port_udp != 0 && cfg.port_udp < 1024, "use UDP port > 1024");
+    raise_if (cfg.port_tcp != 0 && cfg.port_tcp < 1024, "use TCP port > 1024");
+    raise_if (cfg.ip_v4.empty(), "ip v4 is empty");
   }
 
   inline void _init_udp(cr<Config> cfg) {
@@ -205,7 +205,7 @@ struct Packet_mgr::Impl {
 
   inline void _start_waiting_packets(bool udp_mode) {
     ret_if(!udp_mode && !_status.connected);
-    iferror(!_status.active, "not initialized");
+    raise_if(!_status.active, "not initialized");
 
     // размер пакета изначально больше чем принимаемые данные
     _input_packet = {};
@@ -228,7 +228,7 @@ struct Packet_mgr::Impl {
           _input_packet.ip_v4 = _input_udp_addr.address().to_v4().to_string();
           _input_packet.port = _input_udp_addr.port();
         } else {
-          iferror(!_status.connected, "address not connected");
+          raise_if(!_status.connected, "address not connected");
           _input_packet.by_udp = false;
           _input_packet.ip_v4 = _last_binded_addr.address().to_v4().to_string();
           _input_packet.port = _last_binded_addr.port();

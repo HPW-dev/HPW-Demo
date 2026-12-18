@@ -73,9 +73,9 @@ void load_locale(cr<Str> user_path) {
   } catch (cr<nlohmann::json::parse_error> e) {
     const Str msg = "error while parsing JSON data from \"" + path + "\":\n"
       + "  " + e.what();
-    error(msg);
+    raise(msg);
   } catch (...) {
-    error("unknown error while parsing locale-JSON (" + path + ")");
+    raise("unknown error while parsing locale-JSON (" + path + ")");
   }
 
   log_debug << "перевод загружен";

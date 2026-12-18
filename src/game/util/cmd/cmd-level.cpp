@@ -37,10 +37,10 @@ static inline void reload_resources() {
 }
 
 void Cmd_level::exec(cr<Strs> cmd_and_args) {
-  iferror(cmd_and_args.size() < 2, "need more arguments in level command");
+  raise_if(cmd_and_args.size() < 2, "need more arguments in level command");
   crauto level_name = str_tolower( cmd_and_args.at(1) );
   crauto level_maker = g_game_levels.at(level_name);
-  iferror(!level_maker, "level_maker is null");
+  raise_if(!level_maker, "level_maker is null");
   level_mgr::set(level_maker);
   m_master->print("Level \"" + level_name + "\" selected");
 }
@@ -72,7 +72,7 @@ void Cmd_restart::exec(cr<Strs> cmd_and_args) {
   // рестарт текущего уровня
   cauto level_name = str_tolower( level_mgr::level_name() );
   crauto level_maker = g_game_levels.at(level_name);
-  iferror(!level_maker, "level_maker is null");
+  raise_if(!level_maker, "level_maker is null");
   level_mgr::set(level_maker);
   m_master->print("Level \"" + level_name + "\" restarted");
 }

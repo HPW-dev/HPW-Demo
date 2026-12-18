@@ -12,7 +12,7 @@ Text_menu::Text_menu(cr<Menu_items> _items, const Vec _draw_pos, cr<Text_menu_co
   _font = _config.font_mono
     ? graphic::system_mono.get()
     : graphic::font.get();
-  iferror(!_font, "empty font");
+  raise_if(!_font, "empty font");
 }
 
 inline static utf32 _process_text(cr<Text_menu> tm) {

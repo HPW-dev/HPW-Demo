@@ -88,13 +88,13 @@ public:
 }; // Exec_script_instant
 
 void Cmd_script::exec(cr<Strs> cmd_and_args) {
-  iferror(cmd_and_args.size() < 2, "need more parameters in script command");
+  raise_if(cmd_and_args.size() < 2, "need more parameters in script command");
   cauto fname = cmd_and_args.at(1);
   hpw::task_mgr.add( new_shared<Exec_script>(fname) );
 }
 
 void Cmd_script_instant::exec(cr<Strs> cmd_and_args) {
-  iferror(cmd_and_args.size() < 2, "need more parameters in script_instant command");
+  raise_if(cmd_and_args.size() < 2, "need more parameters in script_instant command");
   cauto fname = cmd_and_args.at(1);
   hpw::task_mgr.add( new_shared<Exec_script_instant>(fname) );
 }

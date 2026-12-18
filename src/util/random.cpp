@@ -543,7 +543,7 @@ Stl_rnd make_rnd_gen(cr<Str> name) {
   try {
     return Stl_rnd{.gen = std::move(_table.at(name)())};
   } catch (...) {
-    error("error while making random generator (" << name << ")");
+    raise("error while making random generator (" << name << ")");
   }
 
   return {}; // заглушка для анализатора

@@ -16,14 +16,14 @@ static const Vector<Id_and_name> g_id_and_names {
 Str get_name(Ability_id id) {
   cauto find_f = [id](cr<Id_and_name> it)->bool { return it.id == id; };
   cauto ret = std::find_if(g_id_and_names.begin(), g_id_and_names.end(), find_f);
-  iferror(ret == g_id_and_names.end(), "не удалось найти имя способности с id = " << scast<int>(id));
+  raise_if(ret == g_id_and_names.end(), "не удалось найти имя способности с id = " << scast<int>(id));
   return ret->name;
 }
 
 Ability_id get_id(cr<Str> name) {
   cauto find_f = [name](cr<Id_and_name> it)->bool { return it.name == name; };
   cauto ret = std::find_if(g_id_and_names.begin(), g_id_and_names.end(), find_f);
-  iferror(ret == g_id_and_names.end(), "не удалось найти id способности с именем \"" << name << "\"");
+  raise_if(ret == g_id_and_names.end(), "не удалось найти id способности с именем \"" << name << "\"");
   return ret->id;
 }
 
@@ -40,7 +40,7 @@ Unique<Ability> make_ability(Ability_id id, const uint lvl) {
 
   switch (id) {
     case Ability_id::dummy: ret = new_unique<Ability_dummy>(); break;
-    default: error("незарегистрированный id способности (" << scast<int>(id) << ")");
+    default: raise("незарегистрированный id способности (" << scast<int>(id) << ")");
   }
 
   // докрутить до нужного уровня

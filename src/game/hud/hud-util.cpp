@@ -13,9 +13,9 @@ sconst std::map<Str, Hud_maker> g_huds {
   {"ASCI", []{ return new_unique<Hud_asci>(); }},
   {"HEX", []{ return new_unique<Hud_hex>(); }},
   {"ROMAN I", []{ return new_unique<Hud_roman>(); }},
-  //{"ROMAN II", []{ error("need impl for Roman II HUD"); return Unique<Hud>{}; }}, // TODO
-  //{"BRAILLE", []{ error("need impl for Braille HUD"); return Unique<Hud>{}; }}, // TODO
-  //{"MINIMAL", []{ error("need impl for Minimal HUD"); return Unique<Hud>{}; /*return new_unique<Hud_minimal>();*/ }}, // TODO
+  //{"ROMAN II", []{ raise("need impl for Roman II HUD"); return Unique<Hud>{}; }}, // TODO
+  //{"BRAILLE", []{ raise("need impl for Braille HUD"); return Unique<Hud>{}; }}, // TODO
+  //{"MINIMAL", []{ raise("need impl for Minimal HUD"); return Unique<Hud>{}; /*return new_unique<Hud_minimal>();*/ }}, // TODO
   {"NONE", []{ return new_unique<Hud_none>(); }},
 };
 

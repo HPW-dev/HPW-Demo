@@ -356,7 +356,7 @@ Sound_attached::Sound_attached(Entity& ent, cr<Str> sound_name, bool repeat, rea
     to_sound_vel(_entity.phys.get_vel()),
     gain, repeat
   );
-  iferror(_audio_id == BAD_AUDIO, "не удалось воспроизвести звук \"" + sound_name + "\"");
+  raise_if(_audio_id == BAD_AUDIO, "не удалось воспроизвести звук \"" + sound_name + "\"");
   // при смерти выключить звук
   cauto local_id = _audio_id;
   ent.add_remove_cb([=](Entity& _){

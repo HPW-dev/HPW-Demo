@@ -37,14 +37,14 @@ void Task_mgr::process_killed() {
 }
 
 Shared<Task> Task_mgr::add(cr<Shared<Task>> task) {
-  iferror(!task, "bad task ptr");
+  raise_if(!task, "bad task ptr");
   m_tasks.push_back(task);
   task->on_start();
   return task;
 }
 
 Shared<Task> Task_mgr::add(Shared<Task>&& task) {
-  iferror(!task, "bad task ptr");
+  raise_if(!task, "bad task ptr");
   rauto ret = m_tasks.emplace_back( std::move(task) );
   ret->on_start();
   return ret;

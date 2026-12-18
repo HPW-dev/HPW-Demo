@@ -60,7 +60,7 @@ struct Scene_replay_select::Impl {
     for (crauto replay_info: _replay_info_table) {
       ret.emplace_back( new_shared<Menu_item_table_row>(
         [replay_info] { // запуск файла реплея
-          iferror(replay_info.path.empty(), "отсутствует строка пути к файлу реплея");
+          raise_if(replay_info.path.empty(), "отсутствует строка пути к файлу реплея");
           scene_mgr::add(new_shared<Scene_loading>( [replay_info]{
             replay::play(replay_info.path);
           } ));
@@ -84,7 +84,7 @@ struct Scene_replay_select::Impl {
       if (info)
         _replay_info_table.push_back(*info);
       else
-        log_error << std::format("не удалось загрузить один из реплеев:\n{}", info.error());
+        log_error << std::format("не удалось загрузить один из реплеев:\n{}", info.raise());
     }
   }
 

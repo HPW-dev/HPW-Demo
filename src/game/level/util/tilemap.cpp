@@ -70,7 +70,7 @@ struct Tilemap::Impl {
         sprite = hpw::sprites.find(sprite_fname);
       }
 
-      iferror(!sprite, "sprite \"" << sprite_fname << "\" not founded in sprite_store");
+      raise_if(!sprite, "sprite \"" << sprite_fname << "\" not founded in sprite_store");
       m_tiles.emplace_back( std::move( Tile{
         .sprite = sprite,
         .offset = offset
@@ -91,7 +91,7 @@ struct Tilemap::Impl {
     } catch (cr<nlohmann::json::parse_error> e) {
       const Str msg = Str("error while parsing JSON data from \"") + config_fname + "\":\n"
         + "  " + e.what();
-      error(msg);
+      raise(msg);
     }
   }
 
@@ -104,7 +104,7 @@ struct Tilemap::Impl {
 
     #pragma omp parallel for schedule(dynamic)
     for (crauto tile: m_tiles) {
-      iferror(tile.sprite.expired(), "tile.sprite bad ptr");
+      raise_if(tile.sprite.expired(), "tile.sprite bad ptr");
       // TODO не рисовать за экраном
       insert(dst, *tile.sprite.lock(), pos + tile.offset, bf, optional);
     }

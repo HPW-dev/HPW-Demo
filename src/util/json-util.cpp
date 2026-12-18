@@ -20,7 +20,7 @@ void save(cr<nlohmann::json> src, cr<Str> path_, bool readable) {
   conv_sep(path);
 
   auto file = open_ofstream(path);
-  iferror (!file.is_open(), "error while saving JSON-file \"" + path + "\"");
+  raise_if (!file.is_open(), "error while saving JSON-file \"" + path + "\"");
   
   log_debug << "saving to JSON-file \"" << path << "\"...";
   if (readable)
@@ -44,13 +44,13 @@ void load(nlohmann::json& dst, cr<Str> path_, bool make_if_not_exist) {
       file.close();
       log_info << "creating empty JSON-file...";
       auto ofile = open_ofstream(path);
-      iferror(!ofile.is_open(),
+      raise_if(!ofile.is_open(),
         "error while creating empty JSON-file \"" << path << "\"");
       ofile << "{}\n";
       ofile.close();
       file = open_ifstream(path);
     } else {
-      error("JSON-file \"" << path << "\" not loaded");
+      raise("JSON-file \"" << path << "\" not loaded");
     }
   }
 
@@ -59,7 +59,7 @@ void load(nlohmann::json& dst, cr<Str> path_, bool make_if_not_exist) {
   } catch (cr<nlohmann::json::parse_error> e) {
     const Str msg = "error while parsing JSON data from \"" + path + "\":\n"
       + "  " + e.what();
-    error(msg);
+    raise(msg);
   }
 }
 
@@ -77,7 +77,7 @@ String_table_utf32& table, cr<Str> key, cr<nlohmann::json> value) {
     for (crauto [k, v]: value.items())
       _get_string_table_utf32(table, key + "." + k, v);
   } else {
-    error("WTF?");
+    raise("WTF?");
   }
 }
 

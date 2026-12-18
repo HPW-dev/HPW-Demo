@@ -160,7 +160,7 @@ void Anim_ctx::set_anim(cp<Anim> new_anim) {
 
 void Anim_ctx::set_contour(cp<Anim> val) {
   assert(val);
-  iferror(!m_anim, "m_anim не задан, поэтому контур "
+  raise_if(!m_anim, "m_anim не задан, поэтому контур "
     "может быть удалён при set_anim");
   m_contour = val;
 }

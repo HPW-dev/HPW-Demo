@@ -47,7 +47,7 @@ struct Packet_decoder_flac::Impl {
         return ret;
       }
       default:
-        error("unknown FLAC sample format");
+        raise("unknown FLAC sample format");
     } // switch format
     return {};
   } // decode

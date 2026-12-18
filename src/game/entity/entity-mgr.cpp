@@ -211,7 +211,7 @@ struct Entity_mgr::Impl {
     try {
       return table.at(type)(config);
     } catch (cr<std::out_of_range> ex) {
-      error("тип загрузчика объекта \"" << type << "\" не зарегистрирован\n" << ex.what());
+      raise("тип загрузчика объекта \"" << type << "\" не зарегистрирован\n" << ex.what());
     }
 
     return {};
@@ -243,7 +243,7 @@ struct Entity_mgr::Impl {
       cauto ptr = m_entity_loaders.at(name);
       loader = ptr.get();
     } catch (cr<std::out_of_range> ex) {
-      error("нет инициализатора для \"" << name << "\"");
+      raise("нет инициализатора для \"" << name << "\"");
     }
 
     assert(loader);
@@ -255,7 +255,7 @@ struct Entity_mgr::Impl {
       return load_unknown_entity(master, name, pos);
     #endif
 
-    iferror(m_entity_loaders.empty(),
+    raise_if(m_entity_loaders.empty(),
       "вызови register_types для заполнения m_entity_loaders");
 
     try {
@@ -269,7 +269,7 @@ struct Entity_mgr::Impl {
       //#ifdef ECOMEM
         return load_unknown_entity(master, name, pos);
       //#else
-        //error("нет инициализатора для \"" << name << "\"");
+        //raise("нет инициализатора для \"" << name << "\"");
       //#endif
     }
     
