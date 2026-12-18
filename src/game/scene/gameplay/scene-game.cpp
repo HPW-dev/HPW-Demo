@@ -131,8 +131,8 @@ Scene_game::Scene_game(const bool start_tutorial)
 
   common_preparations();
 
-  // если реплеи разрешено писать - начинаем:
-  if (replay::enabled)
+  if (replay::enabled // если реплеи разрешено писать и...
+  && (replay::current_state() != replay::state::playing)) //...если реплей уже не смотрят
     replay::start_recording(replay::generate_path(), this->name());
 
   init_shared<Effect_mgr>(graphic::post_effects);
