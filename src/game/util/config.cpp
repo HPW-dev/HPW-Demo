@@ -83,17 +83,16 @@ static inline void load_heat_distort_mode(cr<nlohmann::json> config) {
 static inline void save_heat_distort_mode(nlohmann::json& config)
   { config["heat_distort_mode"] = scast<int>(graphic::config.heat_distort_mode); }
 
-static inline void save_nickname() {
+static void save_nickname() {
   static_assert(std::is_same_v<utf32, decltype(hpw::nickname)>);
   static_assert(sizeof(char32_t) == sizeof(decltype(hpw::nickname)::value_type));
 
-  std::uint32_t nick_sz = hpw::nickname.size() * sizeof(char32_t);
+  u32_t nick_sz = hpw::nickname.size() * sizeof(char32_t);
   nick_sz = std::min(nick_sz, hpw::MAX_NICKNAME_SZ);
 
-  if (nick_sz) {
-    File_writer fw(hpw::cur_dir + hpw::nickname_path);
+  File_writer fw(hpw::cur_dir + hpw::nickname_path);
+  if (nick_sz > 0)
     fw.write(cptr2ptr<cp<byte>>(hpw::nickname.data()), nick_sz);
-  }
 }
 
 static inline void load_nickname() {
