@@ -59,7 +59,7 @@ Str sanitize_filename(std::string_view input) {
   };
 
   if (filename.empty() || is_win_reserved(filename))
-    filename = "noname";
+    filename = "~";
 
   return filename;
 }
