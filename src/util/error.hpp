@@ -37,5 +37,5 @@ public:
   } \
 } while (0)
 
-#define check_p(ptr) fail_if( !ptr, #ptr " is null")
+#define check_p(ptr) fail_if(!(ptr), #ptr " is null")
 #define hpw_assert(e) fail_if( !(e), #e)

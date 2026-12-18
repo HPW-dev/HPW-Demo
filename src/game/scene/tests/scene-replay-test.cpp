@@ -60,7 +60,7 @@ struct Scene_replay_test::Impl {
   Simulation sim;
   Delta_time gametime {};
   Str rep_path {};
-  std::optional<replay::Info> info {};
+  std::expected<replay::Info, std::string> info {};
 
   Impl() {
     restart();
@@ -68,7 +68,9 @@ struct Scene_replay_test::Impl {
     rep_path = hpw::cur_dir + hpw::replays_dir + "test" + hpw::replay_ext;
 
     // я сюда попаду через запуск реплея - он пересоздаст эту сцену:
-    info = replay::read_info(rep_path);
+    cauto info = replay::read_info(rep_path);
+    if (!info)
+      log_error << info.error();
   }
 
   void restart() {
