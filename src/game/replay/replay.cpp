@@ -258,6 +258,7 @@ void process_input(hpw::Keys& input) {
         *g_ser & tag;
 
         auto compressed = compress_input(input);
+        if (g_state == state::playing && disable_non_game_keys)
         clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
         assert(g_ser);
         *g_ser & compressed; // одинаковая сериализация для чтения/записи
