@@ -13,17 +13,17 @@
 
 namespace replay {
 
-constx std::string_view SIGNATURE = "H.P.W::Replay\r\n"; // сигнатура формата
-constx byte CURRENT_VERSION = 4; // текущая версия формата
+constx std::string_view SIGNATURE = "H.P.W:REPLAY\r\n\x1A\n"; // сигнатура формата
+constx u16_t CURRENT_VERSION = 5; // текущая версия формата
 
 struct Header {
-  byte version = CURRENT_VERSION; // версия формата
-  Seed seed {};                   // сид рандома
-  u64_t recording_start {};       // время начала записи
-  u64_t recording_end {};         // время завершения записи
-  u64_t ticks {};                 // сколько раз сейвились кнопки за весь реплей
-  Str scene_name {};              // сцена, с которой начали запись реплея
-  utf32 nickname {};              // ник того, кто записывал реплей
+  u16_t version = CURRENT_VERSION; // версия формата
+  Seed seed {};                    // сид рандома
+  u64_t recording_start {};        // время начала записи
+  u64_t recording_end {};          // время завершения записи
+  u64_t ticks {};                  // сколько раз сейвились кнопки за весь реплей
+  Str scene_name {};               // сцена, с которой начали запись реплея
+  utf32 nickname {};               // ник того, кто записывал реплей
 
   void serialize(Serializator& ar) {
     ar.magic(SIGNATURE);

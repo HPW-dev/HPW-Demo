@@ -23,7 +23,7 @@ inline Priority process_priority {Priority::normal};
 inline Str game_dir = "./../"; // корневая папка игры
 inline Str screenshots_dir = game_dir + "screenshots/";
 inline Str replays_dir = game_dir + "replays/";
-constexpr static const Str replay_ext = ".HPWRep";      // расширение для файлов реплея
+constexpr static const Str replay_ext = ".HPW-REPLAY";  // расширение для файлов реплея
 inline Str data_path = game_dir + "resources.zip";
 inline Str config_dir = game_dir + "configs/";          // папка с конфигами (настройки игрока, ники)
 inline Str config_path = config_dir + "config.json";    // файл настроек
