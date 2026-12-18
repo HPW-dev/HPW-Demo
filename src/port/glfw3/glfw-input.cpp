@@ -158,8 +158,8 @@ int action, int mods) {
   }
 
   // проверить нажатия на игровые клавиши
-  for (crauto [hpw_key, key]: keymap_table) {
-    if (key.scancode == scancode) {
+  for (crauto [hpw_key, glfw_key]: keymap_table) {
+    if (glfw_key.scancode == scancode) {
       if (action == GLFW_PRESS || action == GLFW_REPEAT)
         press(hpw_key);
       else // GLFW_RELEASE

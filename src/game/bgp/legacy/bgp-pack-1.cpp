@@ -1043,8 +1043,8 @@ void bgp_unicode_red(Image& dst, const int bg_state) {
 void bgp_glsl_spheres(Image& dst, const int bg_state) {
   // порт glsl шейдера с светящимися сферами (https://glslsandbox.com/e#109700.0)
   constexpr cauto process = [](const Vec uv, const int state)->real {
-    constexpr cauto circle = [](const Vec pos, const real size, const real color, const Vec uv)->real {
-      return color * size / distance(pos, uv);
+    constexpr cauto circle = [](const Vec pos, const real size, const real color, const Vec uv2)->real {
+      return color * size / distance(pos, uv2);
     };
 
     constexpr int N = 7;

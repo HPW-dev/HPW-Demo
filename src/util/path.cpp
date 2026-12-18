@@ -13,9 +13,9 @@ Str get_fileext(cr<Str> str) {
 Str get_filedir(cr<Str> str)
   { return str.substr(0, str.find_last_of(SEPARATOR)); }
 
-Strs files_in_dir(cr<Str> path, const bool recusive) {
+Strs files_in_dir(cr<Str> src_path, const bool recusive) {
   Strs ret = {};
-  for (crauto entry : std::filesystem::directory_iterator(path)) {
+  for (crauto entry : std::filesystem::directory_iterator(src_path)) {
     cauto path = entry.path().string();
     ret.push_back(path);
     

@@ -55,11 +55,11 @@
     "defines": "RELEASE"
   },
   "debug-x32": {
-    "c++ opts": "m32 O0 g",
+    "c++ opts": "m32 O0 g Wshadow",
     "defines": "DEBUG"
   },
   "debug-x64": {
-    "c++ opts": "m64 O0 g",
+    "c++ opts": "m64 O0 g Wshadow",
     "defines": "DEBUG"
   }
 }

@@ -84,17 +84,17 @@ void Scene_main_menu::init_logo() {
   // случайный выбор логотипа из списка
   cauto idx = rndu_fast(m_logo_names.size()-1);
   cauto logo_name = m_logo_names.at(idx);
-  logo = prepare_logo(logo_name);
+  _logo = prepare_logo(logo_name);
 
   // нарисовать логотип по центру меню
-  const Vec logo_sz(logo->X(), logo->Y());
+  const Vec logo_sz(_logo->X(), _logo->Y());
   const Vec menu_sz(graphic::canvas.X, 160);
   logo_pos = center_point(menu_sz, logo_sz);
   logo_pos.y += 50;
 } // init_logo
 
 void Scene_main_menu::draw_logo(Image& dst) const noexcept {
-  insert<&blend_diff>(dst, *logo, logo_pos);
+  insert<&blend_diff>(dst, *_logo, logo_pos);
 }
 
 void Scene_main_menu::draw_wnd(Image& dst) const noexcept {
