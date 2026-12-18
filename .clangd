@@ -5,6 +5,7 @@ CompileFlags:
   Compiler: O:/dev/mingw64-clang/bin/g++.exe
   Add:
     - -std=c++26
+    - -nobuiltininc
     - -isystemO:/dev/mingw64-clang/lib/gcc/x86_64-w64-mingw32/16.2.0/include
     - -Ie:/HPW-project/01-project/hpw-demo/.
     - -Ie:/HPW-project/01-project/hpw-demo/src
