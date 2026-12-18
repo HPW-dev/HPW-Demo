@@ -5,13 +5,14 @@
 #include "game/util/vec-helper.hpp"
 #include "game/util/message.hpp"
 #include "game/util/locale.hpp"
+#include "game/util/version.hpp"
 #include "game/replay/replay.hpp"
 #include "game/vvcard/vvcard.hpp"
+#include "game/input/keys.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/common.hpp"
 #include "game/core/user.hpp"
 #include "game/core/core.hpp"
-#include "game/input/keys.hpp"
 
 
 /* простой тест - игрок в виде крестика бегает

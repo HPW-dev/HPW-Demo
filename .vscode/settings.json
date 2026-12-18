@@ -1,6 +1,7 @@
 {
   "C_Cpp.default.cppStandard": "c++26",
   "C_Cpp.default.cStandard": "c23",
+  "C_Cpp.intelliSenseEngine": "disabled",
   "files.eol": "\n",
   "files.watcherExclude": {
     ".git/objects/**": true,
@@ -14,5 +15,6 @@
   "editor.insertSpaces": true,
   "editor.unicodeHighlight.ambiguousCharacters": false,
   "editor.unicodeHighlight.nonBasicASCII": false,
-  "editor.rulers": [80, 120]
+  "editor.rulers": [80, 120],
+  "clangd.path": "O:/dev/mingw64-clang/bin/clangd.exe"
 }
