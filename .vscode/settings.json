@@ -16,5 +16,8 @@
   "editor.unicodeHighlight.ambiguousCharacters": false,
   "editor.unicodeHighlight.nonBasicASCII": false,
   "editor.rulers": [80, 120],
-  "clangd.path": "O:/dev/mingw64-clang/bin/clangd.exe"
+  "clangd.path": "O:/dev/mingw64-clang/bin/clangd.exe",
+  "clangd.arguments": [
+    "--query-driver=O:/dev/mingw64-clang/bin/*"
+  ]
 }
