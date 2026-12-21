@@ -68,7 +68,7 @@ struct Scene_replay_test::Impl {
     rep_path = hpw::cur_dir + hpw::replays_dir + "test" + hpw::replay_ext;
 
     // я сюда попаду через запуск реплея - он пересоздаст эту сцену:
-    if (replay::current_state() == replay::state::playing) {
+    if (replay::current_state() == replay::State::playing) {
       info = replay::read_info(rep_path);
       if (!info.has_value())
         log_error << info.error();
@@ -99,10 +99,10 @@ struct Scene_replay_test::Impl {
   }
 
   cr<utf32> state_name() const {
-    static const std::unordered_map<replay::state, utf32> table {
-      {replay::state::idle,      U"idle"},
-      {replay::state::playing,   U"playing"},
-      {replay::state::recording, U"recording"},
+    static const std::unordered_map<replay::State, utf32> table {
+      {replay::State::idle,      U"idle"},
+      {replay::State::playing,   U"playing"},
+      {replay::State::recording, U"recording"},
     };
     return table.at(replay::current_state());
   }
@@ -110,7 +110,7 @@ struct Scene_replay_test::Impl {
   void print_replay_info() const {
     ret_if(!info.has_value());
 
-    u64_t ticks = replay::current_state() == replay::state::playing ? hpw::global_ticks : 0;
+    u64_t ticks = replay::current_state() == replay::State::playing ? hpw::global_ticks : 0;
     utf32 info_txt = U"info:";
     info_txt += U"\n  nickname : " + info->nickname;
     info_txt += U"\n  created : " + utf8_to_32(info->recording_start_str);

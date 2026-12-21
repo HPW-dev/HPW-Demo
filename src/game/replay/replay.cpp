@@ -1,6 +1,6 @@
 #include "pch.hpp"
 #include "replay.hpp"
-#include "replay-state.hpp"
+#include "replay-State.hpp"
 
 #include "game/entity/util/entity-util.hpp"
 #include "game/scene/scene-mgr.hpp"
@@ -18,7 +18,6 @@ namespace replay {
 static void common_preparations() {
   // сбросить общий счётчик тиков
   hpw::global_ticks = 0;
-  g_serialized_keys = 0;
   
   // дополнительная подготовка игры:
   clear_entity_uid();
@@ -70,13 +69,13 @@ static void accept_header() {
 
 void start_recording(cr<Str> file_path, cr<Str> scene_name) {
   // перед новой записью стопаем текущую
-  if (g_state != state::idle)
+  if (g_state != State::idle)
     stop();
 
   try {
 
     log_debug << std::format("recording replay to file '{}'...", file_path);
-    g_state = state::recording;
+    g_state = State::recording;
     prepare_header(scene_name);
     
     // создаём файл для записи
@@ -97,13 +96,13 @@ void start_recording(cr<Str> file_path, cr<Str> scene_name) {
 
 void play(cr<Str> file_path) {
   // если чё-то записывали, стопаем и пишем новое
-  if (g_state == state::recording)
+  if (g_state == State::recording)
     stop();
 
   try {
 
     log_debug << std::format("playing replay from file '{}'...", file_path);
-    g_state = state::playing;
+    g_state = State::playing;
 
     // создаём файл для чтения
     g_ser = new_unique<Serializator>(file_path, false);
@@ -125,13 +124,13 @@ void play(cr<Str> file_path) {
 
 void stop() {
   // ничё не делать, если ничего не пишется/проигрывается
-  ret_if (g_state == state::idle);
+  ret_if (g_state == State::idle);
 
   // сохраняем время останова
   g_header.recording_end = get_unix_time();
 
   // пытаемся перезаписать обновлённый хедер
-  if (g_state == state::recording && g_ser) {
+  if (g_state == State::recording && g_ser) {
     try {
       g_ser->seek_write_begin();
       *g_ser & g_header;
@@ -141,7 +140,7 @@ void stop() {
   }
 
   log_debug << "stop recording/playing...";
-  g_state = state::idle;
+  g_state = State::idle;
 
   // грузим обратно свой ник
   if (!hpw::oldnick.empty()) {
@@ -154,8 +153,30 @@ void stop() {
   g_ser = {};    // дестроктуоры допишут файл и закроют
 }
 
+// сейвим сжатые кнопки
+static void process_keys(hpw::Keys& input, State state) {
+  // тег
+  Packet_tag tag = Packet_tag::keys;
+  *g_ser & tag;
+
+  // номер пакета кнопок
+  Packet_keys pak;
+  pak.number = g_header.ticks;
+  *g_ser & pak.number;
+
+  // пакуем кнопки
+  if (state == State::recording)
+    pak.keys = compress_input(input);
+  if (state == State::playing && disable_non_game_keys)
+    clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
+  assert(g_ser);
+  *g_ser & pak.keys; // одинаковая сериализация для чтения/записи
+  if (state == State::playing)
+    decompress_input(pak.keys, input);
+}
+
 void process_input(hpw::Keys& input) {
-  ret_if(g_state == state::idle);
+  ret_if(g_state == State::idle);
 
   if (g_ser && g_ser->eof()) {
     log_debug << "конец файла реплея";
@@ -164,35 +185,15 @@ void process_input(hpw::Keys& input) {
   }
 
   try {
-
     switch (g_state) {
-      case state::idle: break; // игнор
-
-      case state::recording:
-      case state::playing: {
+      case State::idle: break; // игнор
+      case State::recording:
+      case State::playing: {
         ++g_header.ticks;
-
-        // сейвим сжатые кнопки
-        Packet_tag tag = Packet_tag::keys;
-        *g_ser & tag;
-
-        Packet_keys pak;
-        pak.number = ++g_serialized_keys;
-        *g_ser & pak.number;
-
-        if (g_state == state::recording)
-          pak.keys = compress_input(input);
-        if (g_state == state::playing && disable_non_game_keys)
-          clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
-        assert(g_ser);
-        *g_ser & pak.keys; // одинаковая сериализация для чтения/записи
-        if (g_state == state::playing)
-          decompress_input(pak.keys, input);
-
+        process_keys(input, g_state);
         break;
       }
     }
-
   } catch (cr<std::exception> ex) {
     hpw::user_warnings = get_locale_str("replay.error.while_playing") + U":\n"
       + utf8_to_32(Str(ex.what()));
@@ -204,7 +205,7 @@ void process_input(hpw::Keys& input) {
   }
 }
 
-state current_state() { return g_state; }
+State current_state() { return g_state; }
 
 Str generate_path() {
   cauto replay_dir = hpw::cur_dir + hpw::replays_dir;

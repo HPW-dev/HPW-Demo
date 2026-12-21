@@ -7,7 +7,7 @@
 namespace replay {
 
 // состояние реплея
-enum class state {
+enum class State {
   idle,      // ничего не делать, игнор
   playing,   // воспроизведение
   recording, // запись реплея
@@ -20,7 +20,7 @@ inline bool disable_non_game_keys {true}; // TODO добавить настро�
 
 
 // узнать идёт ли сейчас запись и т.д
-state current_state();
+State current_state();
 // запустить файл реплея
 void play(cr<Str> file_path);
 /** начать запись реплея

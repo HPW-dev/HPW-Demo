@@ -61,7 +61,7 @@ struct Packet_keys {
 };
 #pragma pack(pop)
 
-inline state g_state {state::idle};   // текущий статус записи реплея
+inline State g_state {State::idle};   // текущий статус записи реплея
 inline Unique<Serializator> g_ser {}; // сериализатор
 inline Header g_header {};            // заголовок файла реплея для чтения/записи
 inline u64_t g_serialized_keys {};    // сколько паков кнопок прочитали/записали
