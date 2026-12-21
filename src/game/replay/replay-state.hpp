@@ -1,9 +1,8 @@
 #pragma once
-#include "pch.hpp"
 #include "replay.hpp"
 
 #include "util/file/serializator.hpp"
-#include "input-compressor.hpp"
+#include "util/random.hpp"
 
 
 namespace replay {
@@ -47,23 +46,8 @@ struct Header {
   }
 };
 
-enum class Packet_tag : byte {
-  unknown = 0, // вылет
-  keys,        // delta нажатий
-  sync,        // данные для сверки
-  eof,         // явный конец реплея
-};
-
-#pragma pack(push, 1)
-struct Packet_keys {
-  u64_t number {}; // связан с g_serialized_keys
-  Compressed_input keys {};
-};
-#pragma pack(pop)
-
 inline State g_state {State::idle};   // текущий статус записи реплея
 inline Unique<Serializator> g_ser {}; // сериализатор
 inline Header g_header {};            // заголовок файла реплея для чтения/записи
-inline u64_t g_serialized_keys {};    // сколько паков кнопок прочитали/записали
 
 } // replay ns
