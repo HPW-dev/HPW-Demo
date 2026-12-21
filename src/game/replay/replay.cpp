@@ -1,79 +1,18 @@
 #include "pch.hpp"
 #include "replay.hpp"
+#include "replay-state.hpp"
 
 #include "game/entity/util/entity-util.hpp"
-#include "util/file/file.hpp"
-#include "util/file/serializator.hpp"
 #include "game/scene/scene-mgr.hpp"
-#include "game/util/locale.hpp"
 #include "game/util/version.hpp"
-#include "game/input/keys.hpp"
-#include "input-compressor.hpp"
+#include "game/util/locale.hpp"
+#include "port/port-timer.hpp"
 #include "game/core/common.hpp"
 #include "game/core/user.hpp"
 #include "game/core/core.hpp"
-#include "port/port-timer.hpp"
 
 
 namespace replay {
-
-// сигнатура формата
-constx std::string_view SIGNATURE = "H.P.W:REPLAY\r\n\x1A\n";
-// текущая версия формата
-constx u16_t CURRENT_VERSION = 7;
-// через сколько тиков (минимум) можно начать сейвить данные синхронизации
-constx u64_t MIN_SYNC_PACKET_STEPS = 240 * 10;
-
-struct Header {
-  u16_t version = CURRENT_VERSION; // версия формата
-  Seed seed {};             // сид рандома
-  u64_t recording_start {}; // время начала записи
-  u64_t recording_end {};   // время завершения записи
-  u64_t ticks {};           // сколько раз сейвились кнопки за весь реплей
-  Difficulty difficulty {}; // сложность, на которой играли при записи
-  hpw::Score_out score {};  // сколько очков набрали
-// переменный размер данных:
-  Str scene_name {}; // сцена с которой начали запись реплея
-  Str build_name {}; // название билда (stable, 2010)
-  Str game_ver {};
-  utf32 nickname {}; // ник того, кто записывал реплей
-
-  void serialize(Serializator& ar) {
-    ar.magic(SIGNATURE);
-
-    ar & version;
-    fail_if(version != CURRENT_VERSION, "replay format version != CURRENT_VERSION");
-
-    ar & seed;
-    ar & recording_start & recording_end;
-    ar & ticks;
-    ar & difficulty;
-    ar & score;
-// переменный размер данных:
-    ar & scene_name;
-    ar & build_name & game_ver;
-    ar & nickname;
-  }
-};
-
-enum class Packet_tag : byte {
-  unknown = 0, // вылет
-  keys,        // delta нажатий
-  sync,        // данные для сверки
-  eof,         // явный конец реплея
-};
-
-#pragma pack(push, 1)
-struct Packet_keys {
-  u64_t number {}; // связан с g_serialized_keys
-  Compressed_input keys {};
-};
-#pragma pack(pop)
-
-static state g_state {state::idle};   // текущий статус записи реплея
-static Unique<Serializator> g_ser {}; // сериализатор
-static Header g_header {};            // заголовок файла реплея для чтения/записи
-static u64_t g_serialized_keys {};    // сколько паков кнопок прочитали/записали
 
 // общая подготовка игры при чтении/записи реплея
 static void common_preparations() {
@@ -99,7 +38,6 @@ static void prepare_header(cr<Str> scene_name) {
 
   common_preparations();
 
-  
   // заполнение хедера:
   g_header.seed = seed;
   g_header.recording_start = get_unix_time();
@@ -128,52 +66,6 @@ static void accept_header() {
   // меняемся никами
   hpw::oldnick = hpw::nickname;
   hpw::nickname = g_header.nickname;
-}
-
-std::expected<Info, std::string> read_info(cr<Str> file_path) {
-  Str error_msg;
-  try {
-    Info info;
-
-    // читаем хедер:
-    Serializator ar(file_path, false);
-    Header header;
-    ar & header;
-
-    // режем ник:
-    info.nickname = strip_nickname(header.nickname, 20);
-    // оформляем временные метки:
-    info.recording_start = header.recording_start;
-    info.recording_end = header.recording_end;
-    info.recording_start_str = format_unix_time_local(header.recording_start);
-    if (header.recording_end > header.recording_start) {
-      info.recording_duration_str = format_unix_time_duration(
-        header.recording_start, header.recording_end);
-    } else {
-      info.recording_duration_str = "??";
-      info.problems.uncompleted = true;
-    }
-    // sync:
-    info.ticks = header.ticks;
-    // путь нужен для открытия через меню:
-    info.path = file_path; conv_sep(info.path);
-    // сложность:
-    info.difficulty = header.difficulty;
-    // очки
-    info.score = header.score;
-    // чекаем версию игру
-    info.gamever_and_build = header.game_ver + header.build_name;
-    info.problems.diff_gamever = (header.game_ver != get_game_version());
-    info.problems.diff_build = (header.build_name != get_game_build_preset());
-    
-    return info;
-  } catch(cr<std::exception> ex) {
-    error_msg = std::format("ошибка при чтении реплея '{}':\n{}", file_path, ex.what());
-  } catch(...) {
-    error_msg = std::format("неизвестная ошибка при чтении реплея '{}'", file_path);
-  }
-
-  return std::unexpected(error_msg);
 }
 
 void start_recording(cr<Str> file_path, cr<Str> scene_name) {
