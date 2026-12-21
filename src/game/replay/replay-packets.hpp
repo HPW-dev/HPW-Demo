@@ -12,12 +12,10 @@ enum class Packet_tag : byte {
   eof,         // явный конец реплея
 };
 
-#pragma pack(push, 1)
-struct Packet_keys {
+struct [[gnu::packed]] Packet_keys {
   u64_t number {}; // связан с g_serialized_keys
   Compressed_input keys {};
 };
-#pragma pack(pop)
 
 
 // сейвим сжатые кнопки

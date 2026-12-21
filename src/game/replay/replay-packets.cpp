@@ -13,7 +13,6 @@ void serialize_keys(hpw::Keys& input, State state) {
   // номер пакета кнопок
   Packet_keys pak;
   pak.number = g_header.ticks;
-  *g_ser & pak.number;
 
   // пакуем кнопки
   if (state == State::recording)
@@ -21,7 +20,9 @@ void serialize_keys(hpw::Keys& input, State state) {
   if (state == State::playing && disable_non_game_keys)
     clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
   assert(g_ser);
-  *g_ser & pak.keys; // одинаковая сериализация для чтения/записи
+
+  *g_ser & pak; // одинаковая сериализация для чтения/записи
+
   if (state == State::playing)
     decompress_input(pak.keys, input);
 }
