@@ -9,7 +9,9 @@
     ".hg/store/**": true,
     "*/.git/objects/**": true,
     "*/.git/subtree-cache/**": true,
-    "*/.hg/store/**": true
+    "*/.hg/store/**": true,
+    "**/build/**": true,
+    "**/out/**": true
   },
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
@@ -18,6 +20,11 @@
   "editor.rulers": [80, 120],
   "clangd.path": "O:/dev/mingw64-clang/bin/clangd.exe",
   "clangd.arguments": [
-    "--query-driver=O:/dev/mingw64-clang/bin/*"
-  ]
+    "--query-driver=O:/dev/mingw64-clang/bin/*",
+    "--pch-storage=disk",
+    "--background-index=false",
+    "-j=6"
+  ],
+  "typescript.disableAutomaticTypeAcquisition": true,
+  "search.followSymlinks": false
 }

@@ -19,6 +19,11 @@ enum class state {
 
 // данные о реплее
 struct Info {
+  struct Problems { // TODO перед запуском сделать менюшку с просмотром проблем
+    bool uncompleted  : 1 {}; // реплей не был дописан до конца (нет времени завершения)
+    bool diff_build   : 1 {}; // разный тип сборки (ОС + 2010/stable)
+    bool diff_gamever : 1 {}; // разные версии игры
+  } problems {};
   u64_t recording_start {};
   u64_t recording_end {};
   utf32 nickname {};
@@ -27,6 +32,7 @@ struct Info {
   u64_t ticks {};                // Число тиков с сохранениями клавишь
   Difficulty difficulty {};      // сложность, на которой играли при записи
   hpw::Score_out score {};       // сколько очков набрали
+  Str gamever_and_build {};      // версия игры + инфа о пресете билда
   Str path {}; // путь до файла реплея, чтоб открывать его через менюшки
 };
 
