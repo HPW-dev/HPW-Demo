@@ -20,7 +20,7 @@ namespace replay {
 // сигнатура формата
 constx std::string_view SIGNATURE = "H.P.W:REPLAY\r\n\x1A\n";
 // текущая версия формата
-constx u16_t CURRENT_VERSION = 6;
+constx u16_t CURRENT_VERSION = 7;
 // через сколько тиков (минимум) можно начать сейвить данные синхронизации
 constx u64_t MIN_SYNC_PACKET_STEPS = 240 * 10;
 
@@ -63,15 +63,23 @@ enum class Packet_tag : byte {
   eof,         // явный конец реплея
 };
 
+#pragma pack(push, 1)
+struct Packet_keys {
+  u64_t number {}; // связан с g_serialized_keys
+  Compressed_input keys {};
+};
+#pragma pack(pop)
+
 static state g_state {state::idle};   // текущий статус записи реплея
 static Unique<Serializator> g_ser {}; // сериализатор
 static Header g_header {};            // заголовок файла реплея для чтения/записи
-
+static u64_t g_serialized_keys {};    // сколько паков кнопок прочитали/записали
 
 // общая подготовка игры при чтении/записи реплея
 static void common_preparations() {
   // сбросить общий счётчик тиков
   hpw::global_ticks = 0;
+  g_serialized_keys = 0;
   
   // дополнительная подготовка игры:
   clear_entity_uid();
@@ -272,15 +280,23 @@ void process_input(hpw::Keys& input) {
       case state::playing: {
         ++g_header.ticks;
 
+        // сейвим сжатые кнопки
         Packet_tag tag = Packet_tag::keys;
         *g_ser & tag;
 
-        auto compressed = compress_input(input);
+        Packet_keys pak;
+        pak.number = ++g_serialized_keys;
+        *g_ser & pak.number;
+
+        if (g_state == state::recording)
+          pak.keys = compress_input(input);
         if (g_state == state::playing && disable_non_game_keys)
-        clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
+          clear_keys(); // сбросить остальные кнопки, чтобы не жать всякие коносли в реплее
         assert(g_ser);
-        *g_ser & compressed; // одинаковая сериализация для чтения/записи
-        decompress_input(compressed, input);
+        *g_ser & pak.keys; // одинаковая сериализация для чтения/записи
+        if (g_state == state::playing)
+          decompress_input(pak.keys, input);
+
         break;
       }
     }
