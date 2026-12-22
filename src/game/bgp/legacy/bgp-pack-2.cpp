@@ -23,7 +23,7 @@ uint prng(uint& state) {
 
 void bgp_warabimochi(Image& dst, const int bg_state) {
   // фон с тачкой
-  cauto warabimochi = hpw::sprites.find("graphic/images/loading screens/warabimochi.png");
+  cauto warabimochi = hpw::sprites.find("graphic/images/loading screens/cursed/warabimochi.png");
   assert(warabimochi);
   insert_fast(dst, warabimochi->image());
   // размыть и затенить фон
@@ -317,7 +317,7 @@ void bgp_fast_lines_red(Image& dst, const int bg_state) {
 
 void bgp_skyline(Image& dst, const int bg_state) {
   cauto skyline = hpw::sprites.find(
-    "graphic/images/loading screens/skyline.png");
+    "graphic/images/loading screens/cursed/skyline.png");
   assert(skyline);
   insert_fast(dst, skyline->image());
 }
