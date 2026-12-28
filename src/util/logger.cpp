@@ -52,7 +52,7 @@ get_level_info(Level lvl) {
   case Level::Debug:
     return {"[DEBUG]", "\033[36m"};
   case Level::Info:
-    return {"[INFO] ", "\033[32m"};
+    return {"[INFO] ", "\033[92m"};
   case Level::Warning:
     return {"[WARN] ", "\033[33m"};
   case Level::Error:
