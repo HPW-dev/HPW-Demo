@@ -24,6 +24,9 @@ def compile_game(tgt: Target, ctx: Context, host: Host):
   if tgt.use_openmp:
     tgt.options.append('fopenmp')
 
+  # for std::print
+  tgt.linked_libs.append('-lstdc++exp')
+
   if host.system == Sys_name.windows:
     if ctx.static_linking:
       tgt.defines.append('AL_LIBTYPE_STATIC') # для статического OpenAL-soft
