@@ -1,7 +1,15 @@
 #include "pch.hpp"
 #include "logger.hpp"
 
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <ctime>
+#include <filesystem>
+#include <mutex>
 #include <print>
+#include <string>
+#include <utility>
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -10,6 +18,8 @@
 
 
 namespace logger {
+
+std::atomic<bool> g_alive{false};
 
 namespace {
 
@@ -33,9 +43,11 @@ struct State {
       }
     }
 #endif
+    g_alive.store(true, std::memory_order_release);
   }
 
   ~State() {
+    g_alive.store(false, std::memory_order_release);
     if (file) {
       std::fclose(file);
       file = nullptr;
@@ -66,39 +78,67 @@ std::string_view extract_filename(std::string_view path) {
   return (pos == std::string_view::npos) ? path : path.substr(pos + 1);
 }
 
+// Кроссплатформенное потокобезопасное получение локального времени
+std::tm get_local_tm() {
+  const auto now = std::chrono::system_clock::now();
+  const std::time_t t = std::chrono::system_clock::to_time_t(now);
+  std::tm tm_buf{};
+#ifdef _WIN32
+  localtime_s(&tm_buf, &t);
+#else
+  localtime_r(&t, &tm_buf);
+#endif
+  return tm_buf;
+}
+
 } // noname ns
 
 namespace detail {
 
 bool should_log(Level lvl) {
+  if (!g_alive.load(std::memory_order_acquire)) {
+    // Разрешаем инициализацию при первом обращении, но блокируем после ~State()
+    static bool initialized = []() {
+      (void)get_state();
+      return true;
+    }();
+    if (!initialized || !g_alive.load(std::memory_order_acquire)) {
+      return false;
+    }
+  }
   return lvl >= get_state().min_level.load(std::memory_order_relaxed);
 }
 
 void log_impl(Level lvl, std::source_location loc, std::string_view fmt, std::format_args args) {
   if (!should_log(lvl)) return;
 
-  auto &state = get_state();
+  auto& state = get_state();
   std::lock_guard lock(state.mtx);
+
+  // Повторная проверка под мьютексом на случай гонки при завершении программы
+  if (!g_alive.load(std::memory_order_acquire)) return;
 
   std::string message = std::vformat(fmt, args);
   std::string_view filename = extract_filename(loc.file_name());
 
-  FILE *console_out = (lvl == Level::Error) ? stderr : stdout;
+  std::FILE* console_out = (lvl == Level::Error) ? stderr : stdout;
   auto [lvl_str, color] = get_level_info(lvl);
   constexpr std::string_view reset_color = "\033[0m";
 
   if (state.show_metadata) {
-    auto now = std::chrono::current_zone()->to_local(
-        std::chrono::floor<std::chrono::seconds>(
-            std::chrono::system_clock::now()));
+    std::tm tm = get_local_tm();
 
     // Выводим в формате: 2026-12-28 13:49:00 [INFO]  [main.cpp:42] Сообщение
-    std::println(console_out, "{:%Y-%m-%d %H:%M:%S} {}{}{} {}:{}: {}", 
-                 now, color, lvl_str, reset_color, filename, loc.line(), message);
+    std::println(console_out, "{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} {}{}{} {}:{}: {}",
+      tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
+      tm.tm_hour, tm.tm_min, tm.tm_sec,
+      color, lvl_str, reset_color, filename, loc.line(), message);
 
     if (state.file) {
-      std::println(state.file, "{:%Y-%m-%d %H:%M:%S} {} {}:{}: {}", 
-                   now, lvl_str, filename, loc.line(), message);
+      std::println(state.file, "{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} {} {}:{}: {}",
+        tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
+        tm.tm_hour, tm.tm_min, tm.tm_sec,
+        lvl_str, filename, loc.line(), message);
       std::fflush(state.file);
     }
   } else {
@@ -113,8 +153,8 @@ void log_impl(Level lvl, std::source_location loc, std::string_view fmt, std::fo
 
 } // namespace detail
 
-bool set_log_file(const char *filename) {
-  auto &state = get_state();
+bool set_log_file(const char* filename) {
+  auto& state = get_state();
   std::lock_guard lock(state.mtx);
 
   if (state.file) {
@@ -123,11 +163,15 @@ bool set_log_file(const char *filename) {
   }
 
   if (filename && filename[0] != '\0') {
-#ifdef _WIN32
-    fopen_s(&state.file, filename, "a");
-#else
-    state.file = std::fopen(filename, "a");
-#endif
+    // Конвертация UTF-8 строки в системный путь (wchar_t на Windows, char на POSIX)
+    std::u8string_view u8_view(reinterpret_cast<const char8_t*>(filename));
+    std::filesystem::path filepath(u8_view);
+
+  #ifdef _WIN32
+    _wfopen_s(&state.file, filepath.c_str(), L"a");
+  #else
+    state.file = std::fopen(filepath.c_str(), "a");
+  #endif
     return state.file != nullptr;
   }
   return true;
