@@ -94,7 +94,7 @@ static void finalize_platform() {
 // для предупреждения о двух окнах игры
 static void init_app_mutex() {
   #ifdef WINDOWS
-    g_app_mutex = ::CreateMutex(NULL, TRUE, L"HPW: Double window mutex");
+    g_app_mutex = ::CreateMutex(NULL, TRUE, TEXT("HPW: Double window mutex"));
     if (::GetLastError() == ERROR_ALREADY_EXISTS) {
       hpw::multiple_apps = true;
       ::CloseHandle(g_app_mutex);

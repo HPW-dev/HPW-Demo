@@ -16,6 +16,7 @@
 #include "game/core/graphic.hpp"
 #include "game/core/user.hpp"
 #include "port/port.hpp"
+#include "util/logger.hpp"
 
 
 static Str get_window_name() {
@@ -304,15 +305,9 @@ void init_window() {
 void reshape_cb(GLFWwindow* _, int w, int h) { reshape(w, h); }
 
 void print_logo() {
-  cauto print_source = hpw::logger.config.print_source;
-  cauto print_stream_name = hpw::logger.config.print_stream_name;
-  hpw::logger.config.print_source = false;
-  hpw::logger.config.print_stream_name = false;
-
+  logger::set_show_metadata(false);
   log_info("{}", get_random_logo());
-
-  hpw::logger.config.print_source = print_source;
-  hpw::logger.config.print_stream_name = print_stream_name;
+  logger::set_show_metadata(true);
 }
 
 void toggle_mouse_visible(bool enable) {
