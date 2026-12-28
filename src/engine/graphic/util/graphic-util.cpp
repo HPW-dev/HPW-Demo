@@ -604,11 +604,10 @@ const uint quality) {
 
 void draw_line(Image& dst, Vec _p1, const Vec _p2,
 const Pal8 color, const blend_pf bf) {
-  struct Veci { int x {}, y {}; };
   auto floored_p1 = floor(_p1);
-  Veci p1 {.x = scast<int>(floored_p1.x), .y = scast<int>(floored_p1.y)};
+  Veci p1(scast<int>(floored_p1.x), scast<int>(floored_p1.y));
   auto floored_p2 = floor(_p2);
-  Veci p2 {.x = scast<int>(floored_p2.x), .y = scast<int>(floored_p2.y)};
+  Veci p2(scast<int>(floored_p2.x), scast<int>(floored_p2.y));
   
   // EFLA Variation E (Addition Fixed Point PreCalc)
   ret_if( !dst);
