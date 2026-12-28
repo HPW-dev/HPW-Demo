@@ -28,7 +28,7 @@ def game_version(ctx: Context):
   
   except Exception:
     print(to_red('Ошибка при получении версии игры'), file=stderr)
-    return '> v0.273.1.0', '> 21.10.2026', '> 23:52'
+    return '> v0.281.0.0', '> 28.12.2026', '> 13:55'
 
 def generate_game_version_file(ctx: Context, tgt: Target=None):
   '''Сгенерировать код для получения версии игры в самой игре'''

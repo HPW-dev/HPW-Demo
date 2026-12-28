@@ -173,10 +173,10 @@ public:
   }
 
   inline void update(const Delta_time dt) override {
-    using Seconds = std::chrono::duration<Delta_time, std::ratio<1, 1>>;
+    using std_seconds = std::chrono::duration<Delta_time, std::ratio<1, 1>>;
     // проверить таймер выхода
     cauto timeout_timediff = std::chrono::steady_clock::now() - m_time_start;
-    if (std::chrono::duration_cast<Seconds>(timeout_timediff).count()
+    if (std::chrono::duration_cast<std_seconds>(timeout_timediff).count()
     >= m_timeout) {
       kill();
       return;
@@ -185,7 +185,7 @@ public:
     // каждую секунду сейвить инфу о игре
     cauto sample_delay_timediff = std::chrono::steady_clock::now()
       - m_sample_delay_start;
-    if (std::chrono::duration_cast<Seconds>(sample_delay_timediff).count()
+    if (std::chrono::duration_cast<std_seconds>(sample_delay_timediff).count()
     >= m_sample_delay) {
       for (crauto stat: m_stats)
         m_file << stat.getter() + separator;

@@ -119,8 +119,8 @@ Strs Cmd::command_matches(cr<Str> cmd_and_args) {
   cauto args = split(cmd_and_args, ' ');
   cauto cmd_name = str_tolower( args.at(0) );
   auto ret = find_cmd_name_matches(cmd_name);
-  for (rauto cmd_name: ret)
-    cmd_name += ' ';
+  for (rauto name: ret)
+    name += ' ';
 
   // если команда введена не до конца, то показать только совпадения
   auto cmd = find_command(cmd_name);

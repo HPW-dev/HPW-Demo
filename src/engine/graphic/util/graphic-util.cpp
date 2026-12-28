@@ -553,9 +553,9 @@ void apply_contrast(Image& dst, real contrast) noexcept {
   cfor (i, dst.size) {
     auto& pix = dst[i];
     cauto is_red = pix.is_red();
-    auto dst = (pix.to_real() - 0.5f) * contrast;
-    dst += 0.5f;
-    pix = Pal8::from_real(dst, is_red);
+    auto dst_pix = (pix.to_real() - 0.5f) * contrast;
+    dst_pix += 0.5f;
+    pix = Pal8::from_real(dst_pix, is_red);
   }
 }
 

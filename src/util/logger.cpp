@@ -93,19 +93,19 @@ void log_impl(Level lvl, std::source_location loc, std::string_view fmt, std::fo
             std::chrono::system_clock::now()));
 
     // Выводим в формате: 2026-12-28 13:49:00 [INFO]  [main.cpp:42] Сообщение
-    std::println(console_out, "{:%Y-%m-%d %H:%M:%S} {}{}{} [{}:{}] {}", 
+    std::println(console_out, "{:%Y-%m-%d %H:%M:%S} {}{}{} {}:{}: {}", 
                  now, color, lvl_str, reset_color, filename, loc.line(), message);
 
     if (state.file) {
-      std::println(state.file, "{:%Y-%m-%d %H:%M:%S} {} [{}:{}] {}", 
+      std::println(state.file, "{:%Y-%m-%d %H:%M:%S} {} {}:{}: {}", 
                    now, lvl_str, filename, loc.line(), message);
       std::fflush(state.file);
     }
   } else {
-    std::println(console_out, "{}{}{} [{}:{}]", color, message, reset_color, filename, loc.line());
+    std::println(console_out, "{}{}{} {}:{}:", color, message, reset_color, filename, loc.line());
 
     if (state.file) {
-      std::println(state.file, "{} [{}:{}]", message, filename, loc.line());
+      std::println(state.file, "{} {}:{}:", message, filename, loc.line());
       std::fflush(state.file);
     }
   }
