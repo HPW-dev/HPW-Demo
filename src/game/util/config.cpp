@@ -29,13 +29,15 @@ namespace hpw {
 nlohmann::json config {};
 }
 
-NLOHMANN_JSON_SERIALIZE_ENUM(logger::Level, {
-  {logger::Level::Debug,   "Debug"},
-  {logger::Level::Info,    "Info"},
-  {logger::Level::Warning, "Warning"},
-  {logger::Level::Error,   "Error"},
-  {logger::Level::None,    "None"}
+namespace logger {
+NLOHMANN_JSON_SERIALIZE_ENUM(Level, {
+  {Level::Debug,   "Debug"},
+  {Level::Info,    "Info"},
+  {Level::Warning, "Warning"},
+  {Level::Error,   "Error"},
+  {Level::None,    "None"}
 })
+}
 
 
 int get_scancode(const hpw::keycode keycode) {
