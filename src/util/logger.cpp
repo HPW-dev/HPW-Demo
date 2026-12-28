@@ -1,19 +1,21 @@
 #include "pch.hpp"
 #include "logger.hpp"
 
+#include <filesystem>
+#include <utility>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <string>
 #include <ctime>
-#include <filesystem>
 #include <mutex>
 #include <print>
-#include <string>
-#include <utility>
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <cstdint>
+#include <io.h>
 #endif
 
 
@@ -91,6 +93,18 @@ std::tm get_local_tm() {
   return tm_buf;
 }
 
+bool is_stream_valid(std::FILE* stream) {
+  if (!stream) return false;
+#ifdef _WIN32
+  const int fd = _fileno(stream);
+  if (fd < 0) return false;
+  const intptr_t handle = _get_osfhandle(fd);
+  return handle != 0 && handle != -1;
+#else
+  return true;
+#endif
+}
+
 } // noname ns
 
 namespace detail {
@@ -115,41 +129,50 @@ void log_impl(Level lvl, std::source_location loc, std::string_view fmt, std::fo
   auto& state = get_state();
   std::lock_guard lock(state.mtx);
 
-  // Повторная проверка под мьютексом на случай гонки при завершении программы
   if (!g_alive.load(std::memory_order_acquire)) return;
 
   std::string message = std::vformat(fmt, args);
-  std::string_view filename = extract_filename(loc.file_name());
-
   std::FILE* console_out = (lvl == Level::Error) ? stderr : stdout;
-  auto [lvl_str, color] = get_level_info(lvl);
-  constexpr std::string_view reset_color = "\033[0m";
+  const bool can_write_console = is_stream_valid(console_out);
 
   if (state.show_metadata) {
+    std::string_view filename = extract_filename(loc.file_name());
+    auto [lvl_str, color] = get_level_info(lvl);
+    constexpr std::string_view reset_color = "\033[0m";
     std::tm tm = get_local_tm();
 
-    // Выводим в формате: 2026-12-28 13:49:00 [INFO]  [main.cpp:42] Сообщение
-    std::println(console_out, "{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} {}{}{} {}:{}: {}",
-      tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
-      tm.tm_hour, tm.tm_min, tm.tm_sec,
-      color, lvl_str, reset_color, filename, loc.line(), message);
+    if (can_write_console) {
+      auto line = std::format("{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} {}{}{} {}:{}: {}\n",
+        tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
+        tm.tm_hour, tm.tm_min, tm.tm_sec,
+        color, lvl_str, reset_color, filename, loc.line(), message);
+      std::fwrite(line.data(), 1, line.size(), console_out);
+    }
 
     if (state.file) {
-      std::println(state.file, "{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} {} {}:{}: {}",
+      auto line = std::format("{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} {} {}:{}: {}\n",
         tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
         tm.tm_hour, tm.tm_min, tm.tm_sec,
         lvl_str, filename, loc.line(), message);
+      std::fwrite(line.data(), 1, line.size(), state.file);
       std::fflush(state.file);
     }
   } else {
-    std::println(console_out, "{}{}{}", color, message, reset_color);
+    if (can_write_console) {
+      constexpr std::string_view reset_color = "\033[0m";
+      auto [lvl_str, color] = get_level_info(lvl);
+      auto line = std::format("{}{}{}\n", color, message, reset_color);
+      std::fwrite(line.data(), 1, line.size(), console_out);
+    }
 
     if (state.file) {
-      std::println(state.file, "{}", message);
+      message.push_back('\n');
+      std::fwrite(message.data(), 1, message.size(), state.file);
       std::fflush(state.file);
     }
   }
 }
+
 
 } // namespace detail
 

@@ -52,27 +52,33 @@ static uint g_fps {}; // сколько кадров в секунду
 static void draw_error_window(cr<Str> msg) {
 #ifdef WINDOWS
   std::wstring msg_wstr;
-  msg_wstr.resize(msg.size());
-  std::mbstowcs(msg_wstr.data(), msg.data(), msg.size());
-  ::MessageBoxW(NULL, msg_wstr.c_str(), L"Error", MB_ICONERROR | MB_OK);
-#else // Linux
-  const Str title = "Error";
-// буду перебирать все конструкторы окон пока не найду рабочий:
-  // zenity:
-  Str cmd = "zenity --error --title=\"" + title + "\" --text=\"" + msg + "\" 2>/dev/null";
-  int result = std::system(cmd.c_str());
-  // kdialog (KDE):
-  if (result != 0) {
-    cmd = "kdialog --error \"" + msg + "\" --title \"" + title + "\" 2>/dev/null";
-    result = std::system(cmd.c_str());
+  if (!msg.empty()) {
+    const int wlen = ::MultiByteToWideChar(
+        CP_UTF8, 0, msg.data(), static_cast<int>(msg.size()), nullptr, 0);
+    if (wlen > 0) {
+      msg_wstr.resize(wlen);
+      ::MultiByteToWideChar(
+          CP_UTF8, 0, msg.data(), static_cast<int>(msg.size()), msg_wstr.data(), wlen);
+    }
   }
-  // xmessage (X11):
-  if (result != 0) {
-    cmd = "xmessage -center \"" + title + ": " + msg + "\" 2>/dev/null";
-    std::system(cmd.c_str());
+  ::MessageBoxW(nullptr, msg_wstr.c_str(), L"Error", MB_ICONERROR | MB_OK);
+#else // Linux
+  // Экранируем кавычки в msg, чтобы bash не сломался на сообщении об ошибке
+  Str safe_msg = msg;
+  replace_all(safe_msg, "\"", "\\\"");
+
+  const Str title = "Error";
+  Str cmd = "zenity --error --title=\"" + title + "\" --text=\"" + safe_msg + "\" 2>/dev/null";
+  if (std::system(cmd.c_str()) != 0) {
+    cmd = "kdialog --error \"" + safe_msg + "\" --title \"" + title + "\" 2>/dev/null";
+    if (std::system(cmd.c_str()) != 0) {
+      cmd = "xmessage -center \"" + title + ": " + safe_msg + "\" 2>/dev/null";
+      std::system(cmd.c_str());
+    }
   }
 #endif
 }
+
 
 static void init_platform() {
   log_info("platform initialization...");

@@ -194,8 +194,9 @@ File load_res(cr<Str> name) {
     if (!hpw::archive) {
       log_warning("hpw::archive не инициализирован. Попытка загрузиться...");
       init_archive();
+      if (hpw::archive)
+        return hpw::archive->get_file(name);
     }
-    return hpw::archive->get_file(name);
   } catch(cr<hpw::Error> err) {
     log_debug("Ошибка при загрузке ресурса '{}' из архива: {}", name, err.what());
   } catch(...) {

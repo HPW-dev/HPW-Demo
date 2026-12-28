@@ -32,7 +32,7 @@ struct Tilemap::Impl {
     }
   }
 
-  inline void load(cr<nlohmann::json> config, cr<Str> config_path, std::optional<cp<Archive>> archive = {}) {
+  inline void load(cr<nlohmann::json> config, cr<Str> config_path, std::optional<Archive*> archive = {}) {
     auto tilemap_node = config["tilemap"];
 
     m_source_config = config_path;
@@ -81,7 +81,7 @@ struct Tilemap::Impl {
   // случай, когда все тайлы заархивированы
   inline void load_from_archive(cr<Str> fname) {
     auto tiles_archived = load_res(fname);
-    const Archive archive(std::move(tiles_archived));
+    Archive archive(std::move(tiles_archived));
     cauto config_fname = "tilemap.json";
     cauto config_file = archive.get_file(config_fname);
     

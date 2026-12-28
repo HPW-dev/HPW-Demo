@@ -35,7 +35,7 @@
     "defines": "RELEASE NDEBUG"
   },
   "2010": {
-    "c++ opts": "m64 s Ofast march=x86-64-v2 mtune=generic flto",
+    "c++ opts": "m64 g O0 march=x86-64-v2 mtune=generic",
     "defines": "RELEASE NDEBUG"
   },
   "2015": {

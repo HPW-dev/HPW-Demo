@@ -20,7 +20,7 @@ public:
   explicit Archive(File&& file_mem);
   ~Archive();
   // получить файл из архива в виде RAW данных
-  File get_file(Str fname) const;
+  File get_file(Str fname);
   // все имена файлов в архиве
   Strs get_all_names(bool with_folders=true) const;
 }; // Archive

@@ -36,7 +36,7 @@ Archive::Archive(File&& file_mem) {
 
 Archive::~Archive() { zip_close(zip); }
 
-File Archive::get_file(Str fname) const {
+File Archive::get_file(Str fname) {
   replace_all(fname, '\\', '/');
   replace_all(fname, "//", "/");
   delete_all(fname, "./");
@@ -48,6 +48,7 @@ File Archive::get_file(Str fname) const {
   auto out_size = zip_entry_size(zip);
   if (out_size < 1) {
     log_warning("ARHV: file '{}' is empty", fname);
+    zip_entry_close(zip);
     return {};
   }
   
