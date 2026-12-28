@@ -19,6 +19,7 @@ struct State {
   std::mutex mtx;
   FILE* file = nullptr;
   bool show_metadata = true;
+  std::atomic<Level> min_level{Level::Info};
 
   State() {
 #ifdef _WIN32
@@ -55,6 +56,7 @@ get_level_info(Level lvl) {
     case Level::Info:    return {"[INFO] ", "\033[92m"};
     case Level::Warning: return {"[WARN] ", "\033[33m"};
     case Level::Error:   return {"[ERROR]", "\033[31m"};
+    case Level::None:    break;
   }
   return                        {"[LOG]  ", "\033[0m"};
 }
@@ -63,7 +65,14 @@ get_level_info(Level lvl) {
 
 namespace detail {
 
+bool should_log(Level lvl) {
+  return lvl >= get_state().min_level.load(std::memory_order_relaxed);
+}
+
 void log_impl(Level lvl, std::string_view fmt, std::format_args args) {
+  // Дополнительная защита на случай прямого вызова log_impl
+  if (!should_log(lvl)) return;
+
   auto &state = get_state();
   std::lock_guard lock(state.mtx);
 
@@ -122,6 +131,10 @@ void set_show_metadata(bool show) {
   auto &state = get_state();
   std::lock_guard lock(state.mtx);
   state.show_metadata = show;
+}
+
+void set_level(Level min_level) {
+  get_state().min_level.store(min_level, std::memory_order_relaxed);
 }
 
 } // namespace logger
