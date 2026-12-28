@@ -55,7 +55,7 @@ Str get_pc_name() {
 }
 
 Str get_launch_dir() {
-   Str fallback = Str(".") + SEPARATOR;
+  Str fallback = Str(".") + SEPARATOR;
 
 #ifdef WINDOWS
   std::vector<wchar_t> wbuf(MAX_PATH);

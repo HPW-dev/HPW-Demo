@@ -154,8 +154,6 @@ static void init_port(int argc, char** argv) {
   std::signal(SIGINT, signal_handler); // для закрытия через Ctrl+C 
 
   process_args(argc, argv); // парс аргументов <--------------------------------
-  hpw::cur_dir = get_launch_dir(); // узнать в какой папке игра запущена
-  log_debug("launch directory: {}", hpw::cur_dir);
 
   init_random();
   print_logo();

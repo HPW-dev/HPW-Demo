@@ -149,6 +149,10 @@ static void fps_process() {
 //------------------------------------------------------------------------------
 
 void init(int argc, char** argv) {
+  hpw::cur_dir = get_launch_dir(); // узнать в какой папке игра запущена
+  logger::set_log_file((hpw::cur_dir + hpw::log_file_path).c_str());
+  log_debug("launch directory: {}", hpw::cur_dir);
+  
   init_platform();
   init_app_mutex();
   glfw3_init(argc, argv);

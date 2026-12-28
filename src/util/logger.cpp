@@ -8,6 +8,7 @@
 #include <windows.h>
 #endif
 
+
 namespace logger {
 
 namespace {
@@ -16,7 +17,7 @@ namespace {
 // связывание)
 struct State {
   std::mutex mtx;
-  FILE *file = nullptr;
+  FILE* file = nullptr;
   bool show_metadata = true;
 
   State() {
@@ -37,6 +38,7 @@ struct State {
   ~State() {
     if (file) {
       std::fclose(file);
+      file = nullptr;
     }
   }
 };
