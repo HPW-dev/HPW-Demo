@@ -49,16 +49,12 @@ State &get_state() {
 constexpr std::pair<std::string_view, std::string_view>
 get_level_info(Level lvl) {
   switch (lvl) {
-  case Level::Debug:
-    return {"[DEBUG]", "\033[36m"};
-  case Level::Info:
-    return {"[INFO] ", "\033[92m"};
-  case Level::Warning:
-    return {"[WARN] ", "\033[33m"};
-  case Level::Error:
-    return {"[ERROR]", "\033[31m"};
+    case Level::Debug:   return {"[DEBUG]", "\033[36m"};
+    case Level::Info:    return {"[INFO] ", "\033[92m"};
+    case Level::Warning: return {"[WARN] ", "\033[33m"};
+    case Level::Error:   return {"[ERROR]", "\033[31m"};
   }
-  return {"[LOG]  ", "\033[0m"};
+  return                        {"[LOG]  ", "\033[0m"};
 }
 
 } // namespace
