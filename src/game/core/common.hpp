@@ -1,7 +1,10 @@
 #pragma once
 /** @file общие игровые переменные */
-#include "util/str.hpp"
+
 #include "util/platform.hpp"
+#include "util/logger.hpp"
+#include "util/str.hpp"
+
 
 namespace hpw {
 
@@ -31,5 +34,6 @@ inline Str nickname_path = config_dir + "nickname.dat"; // файл с никн�
 inline Str avatar_path = config_dir + "miniature.dat";  // файл с миниатюркой игрока
 inline Str log_file_path = game_dir + "log.txt";
 inline Str os_resources_dir = game_dir + "../resources/"; // отсюда брать файлы, если их нет в resources.zip
+inline logger::Level log_level = logger::Level::Info;
 
 } // hpw ns

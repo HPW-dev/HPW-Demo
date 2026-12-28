@@ -14,6 +14,7 @@
 #include "game/core/user.hpp"
 #include "game/core/core.hpp"
 #include "port/port.hpp"
+#include "util/logger.hpp"
 
 #ifndef DISABLE_CONFIG
   #include "game/util/game-archive.hpp"
@@ -108,10 +109,10 @@ static void process_args(int argc, char** argv) {
     {{"-f", "--fullscreen"}, "enable fullscreen mode", [](cr<Str> val){
       g_ctx.start_fullscreen = true;
     }},
-    /*{{"-d", "--debug"}, "enable debug log stream", [](cr<Str> _){
-      hpw::logger.config.use_stream_debug = true;
-      hpw::forced_debug_log = true;
-    }}, TODO */
+    {{"-d", "--debug"}, "enable debug log stream", [](cr<Str> _){
+      hpw::log_level = logger::Level::Debug;
+      logger::set_level(hpw::log_level);
+    }},
     {{"-h", "--help", "--info"}, "print this help and exit", [&](cr<Str> val){
       ret.print_info();
       std::exit(EXIT_SUCCESS);
