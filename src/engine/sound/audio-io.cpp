@@ -1,4 +1,5 @@
 #include "pch.hpp"
+
 #include <dr_libs/dr_flac.h>
 #include "audio-io.hpp"
 #include "audio.hpp"
@@ -7,6 +8,7 @@
 
 #define STB_VORBIS_HEADER_ONLY
 #include <stb/stb_vorbis.c>
+
 
 // угадать формат файла по имени
 [[nodiscard]] Audio::Compression quess_format(cr<Str> file_name) {
@@ -63,14 +65,9 @@ Audio load_flac(cr<Bytes> mem, cr<Str> path) {
   ret.compression = Audio::Compression::flac;
   drflac_free(flac_info, {});
 
-  log_debug
-    <<   "chans:"   << ret.channels
-    //<< ", compr:"   << scast<int>(ret.compression)
-    //<< ", format:"  << scast<int>(ret.format)
-    << ", freq:"    << ret.frequency
-    << ", bytes:"   << ret.data.size()
-    << ", samp's':" << ret.samples
-    << '\n';
+  log_debug(
+    "chans:{}, freq:{}, bytes:{}, samp's':{}\n", ret.channels, ret.frequency,
+      ret.data.size(), ret.samples);
   return ret;
 }
 
@@ -100,12 +97,12 @@ Audio load_vorbis(cr<Bytes> mem, cr<Str> path) {
   ret.frequency = vorbis_info.sample_rate;
   ret.data = std::move(mem);
   ret.samples = stream_length_in_samples;
-  log_debug << "channels: "    << ret.channels;
-  log_debug << "compression: " << scast<int>(ret.compression);
-  log_debug << "format: "      << scast<int>(ret.format);
-  log_debug << "frequency: "   << ret.frequency;
-  log_debug << "data.sz: "     << ret.data.size();
-  log_debug << "samples: "     << ret.samples;
+  log_debug("channels: {}"   , ret.channels);
+  log_debug("compression: {}", scast<int>(ret.compression));
+  log_debug("format: {}"     , scast<int>(ret.format));
+  log_debug("frequency: {}"  , ret.frequency);
+  log_debug("data.sz: {}"    , ret.data.size());
+  log_debug("samples: {}"    , ret.samples);
   return ret;
 } // load_vorbis
 

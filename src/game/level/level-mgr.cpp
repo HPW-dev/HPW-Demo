@@ -25,7 +25,7 @@ static Vec g_player_pos_from_prev_level {}; // чтобы между уровн�
 void init(Makers&& _makers) {
   g_makers = std::move(_makers);
   if (g_makers.empty())
-    log_warning << "Генераторы уровней не заданы";
+    log_debug("Генераторы уровней не заданы");
 }
 
 static void accept_maker() {
@@ -45,9 +45,8 @@ static void level_order_update() {
   ret_if (g_level);
   accept_maker(); 
   
-  if (cauto name = level_name(); !name.empty()) {
-    log_debug << "выбран уровень: \"" << name << "\"";
-  }
+  if (cauto name = level_name(); !name.empty())
+    log_debug("выбран уровень: '{}'", name);
 }
 
 static void on_end_level() {
@@ -111,7 +110,7 @@ void set_player_prev_pos(const Vec pos)
 
 Str level_name() {
   ret_if (g_level, g_level->level_name());
-  log_debug << "empty g_level";
+  log_debug("empty g_level");
   return {};
 }
 

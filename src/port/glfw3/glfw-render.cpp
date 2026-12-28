@@ -3,7 +3,7 @@
 #include "glfw-context.hpp"
 
 #include <type_traits>
-#include "stb/stb_image.h"
+#include <stb/stb_image.h>
 #include "glfw-include.hpp"
 
 #include "engine/graphic/image/color-convert.hpp"
@@ -49,9 +49,9 @@ static void init_icon() {
     fail_if(channels != 4, "цветовых каналов в изображении " << n2s(channels) << ", а нужно 4");
     glfwSetWindowIcon(g_ctx.window, 1, &icon); 
   } catch (cr<hpw::Error> err) {
-    log_error << "не удалось установить иконку для окна: " << err.what();
+    log_error("не удалось установить иконку для окна: {}", err.what());
   } catch (...) {
-    log_error << "не удалось установить иконку для окна. Неизвестная ошибка";
+    log_error("не удалось установить иконку для окна. Неизвестная ошибка");
   }
 
   stbi_image_free(icon.pixels);
@@ -201,7 +201,7 @@ void draw_startup_screen() {
 }
 
 void init_window() {
-  log_info << "создание окна игры...";
+  log_info("создание окна игры...");
   if (g_ctx.window) { // на случай реинита
     cleanup_opengl();
     glfwDestroyWindow(g_ctx.window);
@@ -244,16 +244,16 @@ void init_window() {
   glfwSetWindowPos(g_ctx.window, g_ctx.wnd_off.x, g_ctx.wnd_off.y);
   glfwMakeContextCurrent(g_ctx.window);
 
-  log_debug << "GLAD2 init...";
+  log_debug("GLAD2 init...");
   int version = gladLoadGL(glfwGetProcAddress);
   fail_if(version == 0, "GLAD2 init error");
-  log_debug << "GLAD2 version: " << version;
+  log_debug("GLAD2 version: {}", version);
 
   // подгрузка расширений OGL
   cauto ogl_ver_cstr = glGetString(GL_VERSION);
   fail_if( !ogl_ver_cstr, "не удалось получить версию OpenGL\n");
   const Str ogl_ver( cptr2ptr<Cstr>(ogl_ver_cstr) );
-  log_debug << "OpenGL version: " << ogl_ver;
+  log_debug("OpenGL version: {}", ogl_ver);
 
   // заливка окна
   glClearColor(0, 0, 0, 0);
@@ -309,7 +309,7 @@ void print_logo() {
   hpw::logger.config.print_source = false;
   hpw::logger.config.print_stream_name = false;
 
-  log_info << get_random_logo();
+  log_info("{}", get_random_logo());
 
   hpw::logger.config.print_source = print_source;
   hpw::logger.config.print_stream_name = print_stream_name;
@@ -325,7 +325,7 @@ void toggle_mouse_visible(bool enable) {
 }
 
 void toggle_fullscreen(bool enable) {
-  log_debug << "new fullscreen mode: " << yn2s(enable);
+  log_debug("new fullscreen mode: {}", yn2s(enable));
   graphic::config.fullscreen = enable;
   ret_if (!g_ctx.window);
 
@@ -348,7 +348,7 @@ void toggle_fullscreen(bool enable) {
 }
 
 void toggle_double_buffering(bool enable) {
-  log_debug << "new double-buffering mode: " << yn2s(enable);
+  log_debug("new double-buffering mode: {}", yn2s(enable));
   graphic::config.double_buffering = enable;
 
   // забываем чё жали, а-то окно будет дёргаться вечно
@@ -374,8 +374,8 @@ void update_viewport() {
       g_ctx.wnd_game_area.size.y
     );
 
-  log_debug << "window size: " << g_ctx.wnd_sz.x << ", " << g_ctx.wnd_sz.y
-    << " (area: " << to_str(g_ctx.wnd_game_area.pos) << ", " << to_str(g_ctx.wnd_game_area.size) << ")";
+  log_debug("window size: {}, {} (area: {}, {})", g_ctx.wnd_sz.x, g_ctx.wnd_sz.y,
+    to_str(g_ctx.wnd_game_area.pos), to_str(g_ctx.wnd_game_area.size));
 }
 
 void reshape(int w, int h) {
@@ -416,7 +416,7 @@ void init_opengl() {
 }
 
 void set_resize_mode(Resize_mode mode) {
-  log_debug << "new resize mode: " << scast<int>(mode);
+  log_debug("new resize mode: {}", scast<int>(mode));
   graphic::config.resize_mode = mode;
   update_viewport();
 }
@@ -433,15 +433,15 @@ void toggle_vsync(bool enable) {
   if (g_ctx.window) {
     // VSync нормально ставится только в фулскрине
     const bool use_vsync = enable && graphic::config.fullscreen;
-    log_debug << "V-Sync: " << yn2s(use_vsync);
+    log_debug("V-Sync: {}", yn2s(use_vsync));
     glfwSwapInterval(use_vsync ? 1 : 0);
   } else {
-    log_debug << "Ignore V-Sync modification - window is not created";
+    log_debug("Ignore V-Sync modification - window is not created");
   }
 };
 
 void init_rgb_pal() {
-  log_debug << "init rgb (float) palette for OGL...";
+  log_debug("init rgb (float) palette for OGL...");
   cauto default_pal = get_default_palette();
   g_ctx.pal_rgb.resize(default_pal.size() * 3);
 
@@ -520,8 +520,8 @@ void set_palette(cr<Str> fname) {
   } catch (...) {
     // если палитру не удастся получить, то сгенерировать её
     if (!fname.empty()) {
-      log_warning << "не удалось загрузить файл палитры \"" <<
-        fname << "\". Будет выбрана стандартная палитра";
+      log_warning("не удалось загрузить файл палитры '{}'."
+        " Будет выбрана стандартная палитра", fname);
       graphic::current_palette_file = graphic::DEFAULT_PALETTE_FILE;
     }
     init_rgb_pal();
@@ -536,7 +536,7 @@ void check_max_gltex_sz() {
   auto max_canvas_sz = std::max(graphic::width, graphic::height);
   GLint avaliable_max_sz = -1;
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &avaliable_max_sz);
-  log_debug << "max texture size: " << avaliable_max_sz;
+  log_debug("max texture size: {}", avaliable_max_sz);
   // если эта ошибка выстрелит, то напиши разбивку на тайлы и их рендери
   fail_if(avaliable_max_sz < max_canvas_sz,
     "GL_MAX_TEXTURE_SIZE < " << n2s(max_canvas_sz));
@@ -594,7 +594,7 @@ void compile_program() {
   if (info_len > 0) {
     Vector<char> info_msg(info_len + 1);
     glGetProgramInfoLog(g_ctx.shader_prog, info_len, {}, info_msg.data());
-    log_debug << "Shader program info: " << Str(info_msg.begin(), info_msg.end());
+    log_debug("Shader program info: {}", Str(info_msg.begin(), info_msg.end()));
   }
 }
 
@@ -619,13 +619,13 @@ void compile_vertex_shader() {
     const Str info_str(info_msg.begin(), info_msg.end());
     fail_if (result == GL_FALSE, "Vertex shader compilation failed:\n" + info_str);
     if (!info_str.empty())
-      log_debug << "Vertex shader info: " << info_str;
+      log_debug("Vertex shader info: {}", info_str);
   }
 }
 
 void compile_fragment_shader() {
   auto source_file = load_res("graphic/shaders/default.frag");
-  fail_if(!source_file, "empty fragment shader");
+  fail_if (!source_file, "empty fragment shader");
   auto source_text = Str(source_file.data.begin(), source_file.data.end());
   auto source = scast<cp<GLchar>>(source_text.c_str());
   g_ctx.frag_shader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -644,7 +644,7 @@ void compile_fragment_shader() {
     const Str info_str(info_msg.begin(), info_msg.end());
     fail_if (result == GL_FALSE, "Fragment shader compilation failed:\n" + info_str);
     if (!info_str.empty())
-      log_debug << "Fragment shader info: " << info_str;
+      log_debug("Fragment shader info: {}", info_str);
   }
 }
 

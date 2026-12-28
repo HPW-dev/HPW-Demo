@@ -23,7 +23,7 @@ void Frame::reinit_directions_by_source() {
   clear_directions();
   ret_if (source_ctx.max_directions == 0);
   if (source_ctx.direct_0.sprite.expired()) {
-    log_warning << "ctx sprite is empty";
+    log_warning("ctx sprite is empty");
     return;
   }
   assert(source_ctx.max_directions <= 360);

@@ -7,7 +7,7 @@
 #include "engine/graphic/font/microfont-mono.hpp"
 
 void load_fonts() {
-  log_info << "загрузка шрифтов...";
+  log_info("загрузка шрифтов...");
   auto mem = load_res("graphic/fonts/unifont-13.0.06.ttf");
   init_unique<Unifont>(graphic::font, mem, 16, true);
   init_unique<Unifont>(graphic::font_shop, mem, 32, true);

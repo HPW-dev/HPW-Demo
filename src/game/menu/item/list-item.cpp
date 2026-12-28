@@ -44,7 +44,7 @@ void Menu_list_item::update(const Delta_time dt) {
     if (overrided_idx < m_items.size()) {
       m_selected = overrided_idx;
     } else {
-      log_warning << "WARNING: неверный id переопределённого элемента (" + n2s(overrided_idx) + ")";
+      log_warning("WARNING: неверный id переопределённого элемента ({})", n2s(overrided_idx));
       m_selected = overrided_idx % m_items.size();
     }
 

@@ -50,7 +50,7 @@ struct Scene_locale_select::Impl {
         info.author = utf8_to_32(info_node["author"].get<Str>());
         _locale_infos.emplace_back(std::move(info));
       } catch (...) {
-        log_info << "проблемы при загрузке локализации в \"" + path + "\"";
+        log_info("проблемы при загрузке локализации в '{}'", path);
       }
     }
   } // load_locale_info

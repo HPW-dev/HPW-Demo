@@ -126,7 +126,7 @@ struct Entity_mgr::Impl {
   }
 
   inline void clear() {
-    log_debug << "Entity_mgr.clear";
+    log_debug("Entity_mgr.clear");
     m_collision_resolver = {};
     clear_entities();
   }

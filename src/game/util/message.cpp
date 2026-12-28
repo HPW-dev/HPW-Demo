@@ -23,7 +23,7 @@ static void test_message(cr<Msg> msg) {
   assert(msg.lifetime > 0);
 
   if (msg.color != Pal8::white)
-    log_error << "Message_mgr: need impl for other colors";
+    log_error("Message_mgr: need impl for other colors");
 }
 
 void add(utf32 txt) { add( Msg {.text = txt, .bf = &blend_diff} ); }
@@ -35,8 +35,8 @@ void add(Msg&& msg) {
   test_message(msg);
 
   // в консоль тоже показать сообщение
-  log_debug << "[MSG] " << utf32_to_8(msg.text +
-    U" " + (msg.text_gen ? msg.text_gen() : U""));
+  log_debug("[MSG] {}", utf32_to_8(
+    msg.text + U" " + (msg.text_gen ? msg.text_gen() : U"")));
 
   // показывать только определённое число сообщений на экране и не показывать старые
   if (g_messages.size() >= LINE_LIMIT)

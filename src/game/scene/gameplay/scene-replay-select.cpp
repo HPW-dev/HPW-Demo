@@ -84,7 +84,7 @@ struct Scene_replay_select::Impl {
       if (info)
         _replay_info_table.push_back(*info);
       else
-        log_error << std::format("не удалось загрузить один из реплеев:\n{}", info.error());
+        log_error("не удалось загрузить один из реплеев:\n{}", info.error());
     }
   }
 

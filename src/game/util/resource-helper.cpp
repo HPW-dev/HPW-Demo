@@ -22,7 +22,7 @@ static inline Shared<Sprite> sprite_loader(cr<Str> name) {
     load(load_res(name), *spr);
     return spr;
   } catch (...) {
-    log_error << "не удалось найти спрайт с имененм \"" + name + "\"";
+    log_error("не удалось найти спрайт с имененм '{}'", name);
   }
   
   return {};
@@ -32,7 +32,7 @@ static inline decltype(hpw::sprites)::Velue find_err_cb(cr<Str> _name) {
   auto name {_name};
   cauto spr = sprite_loader(name);
   if (!spr)
-    log_error << "sprite \"" + name + "\" not finded";
+    log_error("sprite '{}' not founded", name);
   // закинуть недостающий ресурс в банк
   if (spr)
     hpw::sprites.push(name, spr);
@@ -40,7 +40,7 @@ static inline decltype(hpw::sprites)::Velue find_err_cb(cr<Str> _name) {
 }
 
 void load_resources() {
-  log_info << "загрузка ресурсов...";
+  log_info("загрузка ресурсов...");
   hpw::sprites.clear();
   auto names = get_all_res_names();
 
@@ -193,9 +193,9 @@ File load_res(cr<Str> name) {
     fail_if(!hpw::archive, "hpw::archive не инициализирован");
     return hpw::archive->get_file(name);
   } catch(cr<hpw::Error> err) {
-    log_debug << "Ошибка при загрузке ресурса \"" + name + "\" из архива: " + err.what();
+    log_debug("Ошибка при загрузке ресурса '{}' из архива: {}", name, err.what());
   } catch(...) {
-    log_error << "не удалось загрузить ресурс \"" + name + "\" из архива";
+    log_error("не удалось загрузить ресурс '{}' из архива", name);
   }
 #endif
 
@@ -223,8 +223,8 @@ Strs get_all_res_names(const bool with_folders) {
   ret_if (hpw::archive, hpw::archive->get_all_names(with_folders));
   #endif
 
-  log_warning << "не удалось получить все имена ресурсов из архива.\n"
-    "Попытка получить их из ОС...";
+  log_warning("не удалось получить все имена ресурсов из архива.\n"
+    "Попытка получить их из ОС...");
 
   auto ret = files_in_dir(hpw::cur_dir + hpw::os_resources_dir, true);
   for (rauto fname: ret)

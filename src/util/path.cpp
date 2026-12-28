@@ -45,7 +45,7 @@ void make_dir_if_not_exist(cr<Str> _dir) {
   try {
     return fs::exists(path);
   } catch (...) {
-    log_warning << "не удалось определить, существует ли файл \"" + fname + "\"";
+    log_warning("не удалось определить, существует ли файл '{}'", fname);
   }
 
   return false;

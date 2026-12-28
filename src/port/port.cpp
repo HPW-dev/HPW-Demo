@@ -8,6 +8,7 @@
 #include "game/core/core.hpp"
 #include "game/util/lag-detector.hpp"
 #include "game/util/sync.hpp"
+#include "util/logger.hpp"
 
 #ifdef WINDOWS
   #ifndef NOMINMAX
@@ -19,8 +20,6 @@
   #include <windows.h>
   #include <timeapi.h>
 
-  #include <iostream>
-  #include <clocale>
   #include <cstdlib>
   #include <string>
 #else // Linux
@@ -52,7 +51,6 @@ static uint g_fps {}; // сколько кадров в секунду
 // выводит окно с ошибкой
 static void draw_error_window(cr<Str> msg) {
 #ifdef WINDOWS
-  std::setlocale(LC_ALL, "en_US.utf8");
   std::wstring msg_wstr;
   msg_wstr.resize(msg.size());
   std::mbstowcs(msg_wstr.data(), msg.data(), msg.size());
@@ -77,21 +75,9 @@ static void draw_error_window(cr<Str> msg) {
 }
 
 static void init_platform() {
-  log_info << "platform initialization...";
-  std::setlocale(LC_ALL, "C"); // чтобы нормально парсить дробные числа
+  log_info("platform initialization...");
 
 #ifdef WINDOWS
-  // переключить консоль винды в UTF8
-  ::SetConsoleOutputCP(CP_UTF8);
-  ::SetConsoleCP(CP_UTF8);
-
-  auto hOut = ::GetStdHandle(STD_OUTPUT_HANDLE);
-  if (hOut != INVALID_HANDLE_VALUE) {
-    DWORD mode = 0;
-    if (::GetConsoleMode(hOut, &mode))
-      ::SetConsoleMode(hOut, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
-  }
-
   ::timeBeginPeriod(1); // Повысит точность таймера Windows до 1 мс
 
   // не предлагать краш-дампы и зависшее окно "Не отвечает"
@@ -108,18 +94,18 @@ static void finalize_platform() {
 // для предупреждения о двух окнах игры
 static void init_app_mutex() {
   #ifdef WINDOWS
-    g_app_mutex = ::CreateMutex(NULL, TRUE, "HPW: Double window mutex");
+    g_app_mutex = ::CreateMutex(NULL, TRUE, L"HPW: Double window mutex");
     if (::GetLastError() == ERROR_ALREADY_EXISTS) {
       hpw::multiple_apps = true;
       ::CloseHandle(g_app_mutex);
       g_app_mutex = nullptr;
-      log_warning << "Запущено больше двух экземпляров игры";
+      log_warning("Запущено больше двух экземпляров игры");
     }
   #else // Linux
     // Создаём или открываем lock-файл в /tmp (O_CLOEXEC чтобы не передавать дочерним процессам)
     g_app_lock_fd = ::open("/tmp/hpw_double_window.lock", O_CREAT | O_RDWR | O_CLOEXEC, 0666);
     if (g_app_lock_fd == -1) {
-      log_warning << "Не удалось открыть lock-файл для проверки копий игры";
+      log_warning("Не удалось открыть lock-файл для проверки копий игры");
       return;
     }
 
@@ -127,7 +113,7 @@ static void init_app_mutex() {
     if (::flock(g_app_lock_fd, LOCK_EX | LOCK_NB) == -1) {
       if (errno == EWOULDBLOCK) {
         hpw::multiple_apps = true;
-        log_warning << "Запущено больше двух экземпляров игры";
+        log_warning("Запущено больше двух экземпляров игры");
       }
       ::close(g_app_lock_fd);
       g_app_lock_fd = -1;
@@ -209,16 +195,13 @@ void finalize() {
   finalize_platform();
   glfw3_finalize();
   free_app_mutex();
-  log_info << "Корректное завершение";
+  log_info("Корректное завершение");
 }
 
 void process_error(cr<Str> error) {
-  std::cerr << error << std::endl;
-
-  bool print_source_bak = hpw::logger.config.print_source;
-  hpw::logger.config.print_source = false;
-  log_error << error;
-  hpw::logger.config.print_source = print_source_bak;
+  logger::set_show_metadata(false);
+  log_error("{}", error);
+  logger::set_show_metadata(true);
 
   draw_error_window(error);
 }

@@ -74,7 +74,7 @@ void start_recording(cr<Str> file_path, cr<Str> scene_name) {
 
   try {
 
-    log_debug << std::format("recording replay to file '{}'...", file_path);
+    log_debug("recording replay to file '{}'...", file_path);
     g_state = State::recording;
     prepare_header(scene_name);
     
@@ -101,7 +101,7 @@ void play(cr<Str> file_path) {
 
   try {
 
-    log_debug << std::format("playing replay from file '{}'...", file_path);
+    log_debug("playing replay from file '{}'...", file_path);
     g_state = State::playing;
 
     // создаём файл для чтения
@@ -135,11 +135,11 @@ void stop() {
       g_ser->seek_write_begin();
       *g_ser & g_header;
     } catch (...) {
-      log_error << "не удалось перезаписать заголовок реплея";
+      log_error("не удалось перезаписать заголовок реплея");
     }
   }
 
-  log_debug << "stop recording/playing...";
+  log_debug("stop recording/playing...");
   g_state = State::idle;
 
   // грузим обратно свой ник
@@ -157,7 +157,7 @@ void process_input(hpw::Keys& input) {
   ret_if(g_state == State::idle);
 
   if (g_ser && g_ser->eof()) {
-    log_debug << "конец файла реплея";
+    log_debug("конец файла реплея");
     stop();
     return;
   }

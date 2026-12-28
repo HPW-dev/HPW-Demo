@@ -19,7 +19,7 @@ Unifont::Unifont(cr<File> file, int height, bool mono) {
 }
 
 void Unifont::init(cr<File> file, int height, bool mono) {
-  log_debug << "loading font \"" + file.get_path() + "\"";
+  log_debug("loading font '{}'", file.get_path());
   mono_ = mono;
   font_file_mem_ = file.data;
   h_ = height;
@@ -112,7 +112,7 @@ Shared<Unifont::Glyph> Unifont::_load_glyph(char32_t ch) const {
   if ( !bitmap) {
     std::stringstream ss;
     ss << "stbtt_GetCodepointBitmap error (" << std::hex << int(ch) << ")\n";
-    log_debug << ss.str();
+    log_debug("{}", ss.str());
     return {};
   }
 

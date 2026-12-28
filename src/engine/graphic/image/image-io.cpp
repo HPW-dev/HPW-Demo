@@ -3,9 +3,9 @@
 #include "palette.hpp"
 
 #define STB_IMAGE_IMPLEMENTATION
-#include "stb/stb_image.h"
+#include <stb/stb_image.h>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "stb/stb_image_write.h"
+#include <stb/stb_image_write.h>
 
 #include "image.hpp"
 #include "engine/graphic/image/color-convert.hpp"
@@ -35,12 +35,12 @@ inline void _data_to_image(Image& dst, cr<Bytes> mem) {
 } // _data_to_image
 
 void load(Image& dst, cr<Bytes> mem) {
-  log_debug << "Image.load_file(M)";
+  log_debug("Image.load_file(M)");
   _data_to_image(dst, mem);
 } // load
 
 void load(Image& dst, cr<Str> name) {
-  log_debug << "Image.load_file(F) \"" + name + "\"";
+  log_debug("Image.load_file(F) '{}'", name);
   auto mem = mem_from_file(name);
   _data_to_image(dst, mem);
   dst.set_path(name);
@@ -51,7 +51,7 @@ void save(cr<Image> src, Str name) {
   assert( !name.empty());
   
   conv_sep(name);
-  log_info << "сохранение картинки \"" + name + "\"";
+  log_info("сохранение картинки '{}'", name);
   // pal8 to rgb24
   constexpr uint comp = 3;
   auto rgb24_p = Vector<uint8_t>(src.size * comp);

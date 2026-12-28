@@ -79,7 +79,7 @@ cr<Table> get_table(Dither type) {
   try {
     return map.at(type);
   } catch (...) {
-    log_error << "need impl for other tables";
+    log_error("need impl for other tables");
     return null_table;
   }
 } // get_table

@@ -4,7 +4,7 @@
 
 #ifdef DEBUG
   #include <source_location>
-  #include "log.hpp"
+  #include "logger.hpp"
 #endif
 
 template <typename F, typename... Args>
@@ -16,9 +16,8 @@ inline auto safe_call_impl(const std::source_location& loc, F&& func, Args&&... 
   if constexpr (std::is_constructible_v<bool, F>) {
     if (!func) {
       #ifdef DEBUG
-        log_error << "safe_call - func is null at " 
-                  << loc.file_name() << ":" << loc.line() 
-                  << " (" << loc.function_name() << ")";
+        log_error("safe_call - func is null at {}: {} ({})",
+          loc.file_name(), loc.line(), loc.function_name());
       #endif
             
       if constexpr (std::is_void_v<RET>) {

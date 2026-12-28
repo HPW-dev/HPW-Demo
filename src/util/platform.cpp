@@ -9,7 +9,7 @@
 #endif
 
 void set_priority(Priority mode) {
-  log_debug << "set process priority " << scast<int>(mode);
+  log_debug("set process priority {}", scast<int>(mode));
 
 #ifdef WINDOWS
   static const std::unordered_map<Priority, ::DWORD> priority_classez {
@@ -28,14 +28,14 @@ void set_priority(Priority mode) {
 
   auto ret = ::SetPriorityClass(::GetCurrentProcess(), priority_classez.at(mode));
   if (!ret)
-    log_error << "ошибка при смене приоритета процесса";
+    log_error("ошибка при смене приоритета процесса");
     
   ret = ::SetThreadPriority(::GetCurrentThread(), thread_priority_classez.at(mode));
   if (!ret)
-    log_error << "ошибка при смене приоритета потока";
+    log_error("ошибка при смене приоритета потока");
 #else // LINUX
   #pragma message("need impl for set_priority in Linux")
-  log_error << "need impl for set_priority in Linux";
+  log_error("need impl for set_priority in Linux");
 #endif
 }
 

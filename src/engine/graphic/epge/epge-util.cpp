@@ -85,8 +85,8 @@ void load_epges(cr<nlohmann::json> config) {
       if (param_title == param_node.value("title_id", Str{})) {
         param->set_value(param_node.value("value", Str{}));
       } else {
-        log_warning << "Несовпадение параметра \"" << param_title << "\" эффекта \"" <<
-          epge_name << "\". Параметр проигнорирован";
+        log_warning("Несовпадение параметра '{}' эффекта '{}'."
+          " Параметр проигнорирован", param_title, epge_name);
       }
     } // params
   } // epges
@@ -111,7 +111,7 @@ Unique<epge::Base> make_epge(cr<Str> name) {
     return epge::get_makers().at(name) (); // создать EPGE
   } catch (...) {}
 
-  log_error << "не удалось загрузить EPGE эффект \"" + name + "\"";
+  log_error("не удалось загрузить EPGE эффект '{}'", name);
   return {};
 }
 

@@ -25,8 +25,8 @@ Unique<Hud> make_hud(cr<Str> name) {
   try {
     return ::g_huds.at(str_toupper(name)) ();
   } catch (...) {
-    log_warning << "не удалось создать интерфейс с именем \"" + name +
-      "\". Будет создан Hud_asci по умолчанию";
+    log_warning("не удалось создать интерфейс с именем '{}'.",
+      " Будет создан Hud_asci по умолчанию", name);
   }
 
   return new_unique<Hud_asci>();

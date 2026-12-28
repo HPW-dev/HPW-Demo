@@ -87,7 +87,7 @@ static void startup_script() {
   #ifdef DEBUG
     hpw::cmd.exec("script " + hpw::cur_dir + hpw::start_script);
   #else
-    log_warning << "startup scripts allowed in DEBUG mode!";
+    log_warning("startup scripts allowed in DEBUG mode!");
   #endif
   }
 }
@@ -122,7 +122,7 @@ static void check_errors() {
 
   // предупреждение при мультиоконном запуске
   if (hpw::multiple_apps) {
-    log_warning << "multiwindow start";
+    log_warning("multiwindow start");
     hpw::multiple_apps = false;
     scene_mgr::add(new_shared<Scene_msgbox_enter>(
       get_locale_str("warning.multiapp"),
@@ -141,7 +141,7 @@ static void check_errors() {
 
 // настройка стартовых сцен
 static void startup_scene() {
-  log_info << "настройка игровых сцен...";
+  log_info("настройка игровых сцен...");
 
   #ifndef DEBUG
     hpw::empty_level_first = false;
@@ -154,7 +154,7 @@ static void startup_scene() {
   #endif
 
   if (hpw::empty_level_first) {
-    log_info << "start debug level...";
+    log_info("start debug level...");
     scene_mgr::add("Scene_game");
   } else {
     scene_mgr::add("Scene_epiwarn"); // отсюда в глав. меню попадаем
@@ -164,7 +164,7 @@ static void startup_scene() {
 namespace Game { //-------------------------------------------------------------
 
 void init() {
-  log_info << "Game core initialization...";
+  log_info("Game core initialization...");
 
   #ifdef RELEASE
     cauto build_preset = Str(get_game_build_preset());
@@ -203,7 +203,7 @@ void init() {
   перерисовывается, будет отображать эту надпись */
   graphic::canvas.fill(Pal8::black);
 
-  log_info << "загрузка игры завершена";
+  log_info("загрузка игры завершена");
 }
 
 void update(Delta_time dt) {
@@ -223,7 +223,7 @@ void update(Delta_time dt) {
   if (need_update) {
 
     if ( !scene_mgr::update(dt) ) {
-      log_debug << "scenes are over, call soft_exit";
+      log_debug("scenes are over, call soft_exit");
       safe_call(Port::soft_exit);
     }
 
@@ -251,7 +251,7 @@ void render_canvas() {
 }
 
 void finalize() {
-  log_debug << "Game finalization...";
+  log_debug("Game finalization...");
   
 #ifndef DISABLE_CONFIG
   save_config();

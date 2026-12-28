@@ -185,7 +185,7 @@ void Scene_game::update(const Delta_time dt) {
   level_mgr::update(get_level_vel(), dt);
   if (level_mgr::end_of_levels) {
     scene_mgr::back(3); // cur->loading screen->diffuculty->main menu
-    log_debug << "уровни кончились, выход из сцены игры";
+    log_debug( "уровни кончились, выход из сцены игры");
   }
 
   if (graphic::hud)

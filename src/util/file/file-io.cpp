@@ -57,7 +57,7 @@ struct File_reader::Impl {
     fail_if(fname.empty(), "file name is empty");
 
     try {
-      log_debug << "load \"" << fname << "\"";
+      log_debug("load '{}'", fname);
       _file = open_ifstream(fname, std::ios_base::binary);
 
       if (!operator bool())

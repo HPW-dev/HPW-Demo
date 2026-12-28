@@ -152,8 +152,8 @@ struct Shop_task::Impl {
     for (crauto item: _shopping_items) {
       if (item.solded) {
         // TODO назначить игроку способность
-        log_debug << "куплена способность \"" + utf32_to_8(item.name) + "\" за "
-          + n2s(item.price) + " (нужна реализация покупки)";
+        log_debug("куплена способность '{}' (TODO нужна реализация покупки)",
+          utf32_to_8(item.name));
         hpw::add_score_normalized(-item.price);
         _master.kill();
       }

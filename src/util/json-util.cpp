@@ -22,7 +22,7 @@ void save(cr<nlohmann::json> src, cr<Str> path_, bool readable) {
   auto file = open_ofstream(path);
   fail_if (!file.is_open(), "error while saving JSON-file \"" + path + "\"");
   
-  log_debug << "saving to JSON-file \"" << path << "\"...";
+  log_debug("saving to JSON-file '{}'...", path);
   if (readable)
     file << src.dump(2);
   else
@@ -37,12 +37,12 @@ void load(nlohmann::json& dst, cr<Str> path_, bool make_if_not_exist) {
 
   // если файл не вышло открыть, пытаться его создать:
   if (file.is_open()) {
-    log_debug << "loaded JSON-file \"" << path << "\"";
+    log_debug("loaded JSON-file '{}'", path);
   } else {
     if (make_if_not_exist) {
-      log_warning << "JSON-file \"" << path << "\" not loaded";
+      log_warning("JSON-file '{}' not loaded", path);
       file.close();
-      log_info << "creating empty JSON-file...";
+      log_info("creating empty JSON-file...");
       auto ofile = open_ofstream(path);
       fail_if(!ofile.is_open(),
         "error while creating empty JSON-file \"" << path << "\"");

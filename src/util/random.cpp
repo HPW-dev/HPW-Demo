@@ -410,7 +410,7 @@ void set_rnd_seed(Seed s) {
   {
     auto seed = s.old_seed;
     if (seed == 0) {
-      log_warning << "Seed 0 is bad, using seed 97997...";
+      log_warning("Seed 0 is bad, using seed 97997...");
       main_seed.old_seed = seed = 97'997u;
     }
     main_seed = s;

@@ -36,7 +36,7 @@ inline void _data_to_sprite(Sprite &dst, cr<File> file) {
   // декодирование:
   int x, y;
   int comp; // сколько цветовых каналов
-  stbi_uc *decoded = stbi_load_from_memory( scast<cp<stbi_uc>>(file.data.data()),
+  auto* decoded = stbi_load_from_memory( scast<cp<stbi_uc>>(file.data.data()),
     file.data.size(), &x, &y, &comp, STBI_rgb_alpha );
   fail_if( !decoded, "_data_to_image: image data is not decoded. File: \"" << file.get_path() << "\"");
 // переносим данные в спрайт:
@@ -67,12 +67,12 @@ inline void _data_to_sprite(Sprite &dst, cr<File> file) {
 } // _data_to_sprite
 
 void load(Sprite &dst, cr<File> file) {
-  log_debug << "Sprite.load_file \"" + file.get_path() + "\"";
+  log_debug("Sprite.load_file '{}'", file.get_path());
   _data_to_sprite(dst, file);
 } // load
 
 void load(Sprite &dst, cr<Str> name) {
-  log_debug << "Sprite.load_file(F) \"" + name + "\"";
+  log_debug("Sprite.load_file(F) '{}'", name);
   _data_to_sprite(dst, file_load(name));
 } // load
 
@@ -86,7 +86,7 @@ void save(cr<Sprite> src, Str file_name) {
   assert(!file_name.empty());
   
   conv_sep(file_name);
-  log_info << "сохранение спрайта \"" + file_name + "\"";
+  log_info("сохранение спрайта '{}'", file_name);
 
   // pal8 to rgb24
   constexpr uint comp = 4;

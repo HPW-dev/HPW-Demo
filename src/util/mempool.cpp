@@ -50,8 +50,8 @@ void Mem_pool::sub_used_bytes(std::size_t sz) {
 
 void Mem_pool::print_used_bytes() {
 #ifndef ECOMEM
-  const auto max_bytes = mem_pool_max_bytes_used.load(std::memory_order_relaxed);
-  log_debug << "max mem usage in pool: " << max_bytes << " (" <<
-    n2s(scast<real>(max_bytes) / (1024 * 1024), 3) << " mb)";
+  cauto max_bytes = mem_pool_max_bytes_used.load(std::memory_order_relaxed);
+  log_debug("max mem usage in pool: {} ({} Mb)",
+    max_bytes, n2s(scast<real>(max_bytes) / (1024 * 1024), 3));
 #endif
 }

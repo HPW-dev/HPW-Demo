@@ -17,6 +17,8 @@
 #include "game/util/sync.hpp"
 #include "game/bgp/bgp.hpp"
 #include "port/port.hpp"
+#include "util/logger.hpp"
+#include <cmath>
 
 #ifndef NO_EPGE
 #include "engine/graphic/epge/epge-util.hpp"
@@ -25,30 +27,6 @@
 
 namespace hpw {
 nlohmann::json config {};
-}
-
-static inline void load_log_config(cr<nlohmann::json> config) {
-  hpw::log_file_path = config.value<Str>("file_name", hpw::log_file_path);
-  hpw::reopen_log_file(hpw::cur_dir + hpw::log_file_path);
-
-  auto streams_node = node_or_empty(config, "streams");
-  rauto cfg = hpw::logger.config;
-  cfg.use_terminal       = streams_node.value<bool>("terminal", cfg.use_terminal);
-  cfg.use_stream_info    = streams_node.value<bool>("info",     cfg.use_stream_info);
-  cfg.use_stream_warning = streams_node.value<bool>("warning",  cfg.use_stream_warning);
-  cfg.use_stream_debug   = streams_node.value<bool>("debug",    cfg.use_stream_debug);
-  cfg.use_stream_error   = streams_node.value<bool>("error",    cfg.use_stream_error);
-}
-
-static inline void save_log_config(nlohmann::json& config) {
-  config["file_name"] = hpw::log_file_path;
-  
-  rauto streams_node = make_node(config, "streams");
-  streams_node["terminal"] = hpw::logger.config.use_terminal;
-  streams_node["info"] = hpw::logger.config.use_stream_info;
-  streams_node["warning"] = hpw::logger.config.use_stream_warning;
-  streams_node["debug"] = hpw::logger.config.use_stream_debug;
-  streams_node["error"] = hpw::logger.config.use_stream_error;
 }
 
 int get_scancode(const hpw::keycode keycode) {
@@ -113,15 +91,14 @@ static inline void load_nickname() {
     assert(hpw::nickname.size() == nick_sz / sizeof(char32_t));
     fr.read(ptr2ptr<byte*>(hpw::nickname.data()), nick_sz);
   } catch (...) {
-    log_debug << "не удалось загрузить файл с никнеймом игрока. Ник будет пустым";
+    log_debug("не удалось загрузить файл с никнеймом игрока. Ник будет пустым");
     hpw::nickname = {};
   }
 }
 
 static inline void node_check(cr<nlohmann::json> config) {
   if (config.empty())
-    log_warning << "не удалось загрузить конфиг. " <<
-      "Будут загружены значения по умолчанию";
+    log_warning("не удалось загрузить конфиг. Будут загружены значения по умолчанию");
 }
 
 static inline void save_game_config(nlohmann::json& config) {
@@ -149,7 +126,7 @@ void load_config_game(cr<nlohmann::json> config) {
     hpw::locale_path = config.value<Str>("locale", hpw::locale_path);
     load_locale(hpw::locale_path);
   } catch (...) {
-    log_error << "не удалось загрузить файл локализации \"" + hpw::locale_path + "\"";
+    log_error("не удалось загрузить файл локализации '{}'", hpw::locale_path);
   }
 }
 
@@ -261,9 +238,6 @@ void save_config() {
   save_epges(epge_node);
   #endif
 
-  rauto log_node = make_node(config, "log");
-  save_log_config(log_node);
-
   rauto sync_node = make_node(graphic_node, "sync");
   sync_node["vsync"] = graphic::get_vsync();
   sync_node["target_fps"] = graphic::get_target_fps();
@@ -290,14 +264,14 @@ void save_config() {
 }
 
 void load_config() {
-  log_info << "чтение конфига...";
+  log_info("чтение конфига...");
   
   // сделать папки под конфиги, если нету
   make_dir_if_not_exist(hpw::cur_dir + hpw::config_dir);
 
   Str config_path = hpw::cur_dir + hpw::config_path;
   conv_sep(config_path);
-  log_info << "файл конфига: \"" + config_path + "\"";
+  log_info("файл конфига: '{}'", config_path);
   load(hpw::config, config_path, true);
 
   crauto config = hpw::config;
@@ -322,9 +296,6 @@ void load_config() {
 
   cauto graphic_node = node_or_empty(config, "graphic");
   load_config_graphic(graphic_node);
-
-  cauto log_node = node_or_empty(config, "log");
-  load_log_config(log_node);
 
   cauto game_node = node_or_empty(config, "game");
   load_config_game(game_node);

@@ -35,6 +35,6 @@ void init_validation_info() {
   mem = mem_from_file(path);
   hpw::data_sha512 = calc_sum( scast<cp<void>>(mem.data()), mem.size() );
 
-  log_info << "game executable SHA256: " + hpw::exe_sha512;
-  log_info << "game resources.zip SHA256: " + hpw::data_sha512;
+  log_info("game executable SHA256: {}", hpw::exe_sha512);
+  log_info("game resources.zip SHA256: {}", hpw::data_sha512);
 }

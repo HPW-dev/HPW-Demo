@@ -135,9 +135,9 @@ Strs Cmd::command_matches(cr<Str> cmd_and_args) {
 void Cmd::print_to_console(cr<Str> text, bool is_error) const {
   ret_if(!m_log_console);
   if (is_error)
-    log_error << text;
+    log_error("{}", text);
   else
-    log_info << text;
+    log_info("{}", text);
 }
 
 void Cmd::print_to_screen(cr<Str> text) const {

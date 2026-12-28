@@ -18,7 +18,7 @@ Unique<Bgp> make(cr<Str> name) {
     return _get_table().at(name)();
   } catch (...) {}
 
-  log_error << "не удалось найти фон с именем \"" + name + "\", будет выбран случайный фон";
+  log_error("не удалось найти фон с именем '{}', будет выбран случайный фон", name);
   return make(random_name());
 }
 
@@ -35,7 +35,7 @@ void registrate(cr<Str> name, Maker maker) {
   assert(!name.empty());
   assert(maker);
   _get_table()[name] = maker;
-  log_debug << "Добавлен фоновой узор \"" << name << "\"";
+  log_debug("Добавлен фоновой узор '{}'", name);
 }
 
 } // bgp ns

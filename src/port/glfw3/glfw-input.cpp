@@ -123,7 +123,7 @@ int key, int scancode, int action, int mods) {
 
   // выключить реплей (Alt + Esc)
   if (action == GLFW_PRESS && key == GLFW_KEY_R && mods == GLFW_MOD_ALT) {
-    log_debug << "остановка реплея через хоткей";
+    log_debug("остановка реплея через хоткей");
     replay::stop();
   }
 }
@@ -190,7 +190,7 @@ void rebind_key_by_scancode(hpw::keycode hpw_key, int scancode) {
 };
   
 void reset_keymap() {
-  log_debug << "reseting keymap...";
+  log_debug("reseting keymap...");
   g_ctx.key_mapper.reset();
   hpw::keys_info = g_ctx.key_mapper.get_info();
 };

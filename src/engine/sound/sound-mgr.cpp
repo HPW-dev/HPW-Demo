@@ -92,7 +92,7 @@ struct Sound_mgr_oal::Impl {
     ret_if (amplify <= 0, BAD_AUDIO);
 
     if (m_audio_infos.size() >= m_config.sounds) {
-      log_debug << "no more OAL buffer/source";
+      log_debug("no more OAL buffer/source");
       return BAD_AUDIO;
     }
 
@@ -150,7 +150,7 @@ struct Sound_mgr_oal::Impl {
   inline void make_update_thread() {
     m_update_thread_live = true;
     m_update_thread = std::thread( [this] {
-      log_debug << "Sound_mgr_oal: start update thread";
+      log_debug("Sound_mgr_oal: start update thread");
 
       while (true) {
         ret_if (!m_update_thread_live);
@@ -164,7 +164,7 @@ struct Sound_mgr_oal::Impl {
         std::this_thread::sleep_for(50ms);
       }
       
-      log_debug << "Sound_mgr_oal: end of update thread";
+      log_debug("Sound_mgr_oal: end of update thread");
     } );
   }
 
@@ -195,7 +195,8 @@ struct Sound_mgr_oal::Impl {
 
   inline void stop(const Audio_id sound_id) {
     if ( !is_playing(sound_id)) {
-      log_warning << "attempt to stop a sound that is no longer playing (ID: " + n2s(sound_id) + ")";
+      log_warning("attempt to stop a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
       return;
     }
 
@@ -238,8 +239,8 @@ struct Sound_mgr_oal::Impl {
 
   inline void set_amplify(const Audio_id sound_id, const real amplify) {
     if ( !is_playing(sound_id)) {
-      log_warning << "attempt to stop a sound that is no longer playing (ID: "
-        + n2s(sound_id) + ")";
+      log_warning("attempt to stop a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
       return;
     }
 
@@ -249,8 +250,8 @@ struct Sound_mgr_oal::Impl {
 
   inline void set_position(const Audio_id sound_id, const Vec3 new_pos) {
     if ( !is_playing(sound_id)) {
-      log_warning << "attempt to change the position of a sound that is no longer playing (ID: "
-        + n2s(sound_id) + ")";
+      log_warning("attempt to change the position of a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
       return;
     }
     std::lock_guard lock(m_mutex);
@@ -263,8 +264,8 @@ struct Sound_mgr_oal::Impl {
 
   inline void set_velocity(const Audio_id sound_id, const Vec3 new_vel) {
     if ( !is_playing(sound_id)) {
-      log_warning << "attempt to change the speed of a sound that is no longer playing (ID: "
-        + n2s(sound_id) + ")";
+      log_warning("attempt to change the speed of a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
       return;
     }
     std::lock_guard lock(m_mutex);
@@ -289,8 +290,8 @@ struct Sound_mgr_oal::Impl {
 
   void set_pitch(const Audio_id sound_id, const real pitch) {
     if ( !is_playing(sound_id)) {
-      log_warning << "an attempt to change the tone of a sound that is no longer playing (ID: "
-        + n2s(sound_id) + ")";
+      log_warning("an attempt to change the tone of a sound that is no longer playing (ID: {})",
+        + n2s(sound_id));
     }
     std::lock_guard lock(m_mutex);
     auto finded_audio_info = m_audio_infos.find(sound_id);
@@ -330,7 +331,7 @@ struct Sound_mgr_oal::Impl {
   }
 
   inline void init_openal() {
-    log_debug << "init OpenAL";
+    log_debug("init OpenAL");
     // открыть аудио устройство по умолчанию (TODO сделать выбор)
     auto oal_device = alcOpenDevice({});
     fail_if(!oal_device, "alcOpenDevice error " + decode_oal_error(alGetError()));
@@ -338,12 +339,12 @@ struct Sound_mgr_oal::Impl {
     alcMakeContextCurrent(oal_context);
     // Check for EAX 2.0 support
     m_eax_2_0_compat = alIsExtensionPresent("EAX2.0"); 
-    log_debug << Str("EAX 2.0 support: ") + s2yn(m_eax_2_0_compat);
+    log_debug("EAX 2.0 support: {}", s2yn(m_eax_2_0_compat));
     alGetError(); // clear error code 
   } // init_openal
 
   inline void close_oal() {
-    log_debug << "disable OpenAL\n";
+    log_debug("disable OpenAL\n");
     for (crauto audio_info: m_audio_infos) {
       disable(audio_info.first);
       alDeleteSources(1, &audio_info.second.oal_source_id);
@@ -537,7 +538,7 @@ Strs parse_raw_list(Cstr raw_list) {
     }
     return ret;
   } catch (...) {
-    log_info << ("audio devices not finded");
+    log_info("audio devices not finded");
   }
   return {};
 } // get_audio_devices

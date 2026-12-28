@@ -71,7 +71,7 @@ struct Scene_replay_test::Impl {
     if (replay::current_state() == replay::State::playing) {
       info = replay::read_info(rep_path);
       if (!info.has_value())
-        log_error << info.error();
+        log_error("{}", info.error());
     }
   }
 
