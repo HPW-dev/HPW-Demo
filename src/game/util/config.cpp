@@ -29,6 +29,15 @@ namespace hpw {
 nlohmann::json config {};
 }
 
+NLOHMANN_JSON_SERIALIZE_ENUM(logger::Level, {
+  {logger::Level::Debug,   "Debug"},
+  {logger::Level::Info,    "Info"},
+  {logger::Level::Warning, "Warning"},
+  {logger::Level::Error,   "Error"},
+  {logger::Level::None,    "None"}
+})
+
+
 int get_scancode(const hpw::keycode keycode) {
   if(hpw::keys_info.keys.empty())
     return -1;
@@ -197,6 +206,7 @@ void save_config() {
   config["first_start"] = hpw::first_start;
   config["enable_replay"] = replay::enabled;
   config["need_tutorial"] = hpw::need_tutorial;
+  config["log_level"] = hpw::log_level; 
 
   rauto game_node = make_node(config, "game");
   save_game_config(game_node);
@@ -278,6 +288,9 @@ void load_config() {
   hpw::first_start = config.value<bool>("first_start", true);
   replay::enabled = config.value<bool>("enable_replay", replay::enabled);
   hpw::need_tutorial = config.value<bool>("need_tutorial", hpw::need_tutorial);
+
+  hpw::log_level = config.value("log_level", logger::Level::Info);
+  logger::set_level(hpw::forced_debug_level ? logger::Level::Debug : hpw::log_level);
   
   cauto debug = node_or_empty(config, "debug");
   hpw::empty_level_first = debug.value<bool>("empty_level_first", hpw::empty_level_first);

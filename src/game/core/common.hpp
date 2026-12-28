@@ -35,5 +35,6 @@ inline Str avatar_path = config_dir + "miniature.dat";  // файл с мини�
 inline Str log_file_path = game_dir + "log.txt";
 inline Str os_resources_dir = game_dir + "../resources/"; // отсюда брать файлы, если их нет в resources.zip
 inline logger::Level log_level = logger::Level::Info;
+inline bool forced_debug_level = false;
 
 } // hpw ns

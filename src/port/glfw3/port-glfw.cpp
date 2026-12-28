@@ -111,6 +111,7 @@ static void process_args(int argc, char** argv) {
     }},
     {{"-d", "--debug"}, "enable debug log stream", [](cr<Str> _){
       hpw::log_level = logger::Level::Debug;
+      hpw::forced_debug_level = true;
       logger::set_level(hpw::log_level);
     }},
     {{"-h", "--help", "--info"}, "print this help and exit", [&](cr<Str> val){
