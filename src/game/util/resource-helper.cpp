@@ -3,6 +3,7 @@
 #include "util/file/file-io.hpp"
 #include "game/core/common.hpp"
 #include "game/util/resource-helper.hpp"
+#include "util/logger.hpp"
 
 #ifndef DISABLE_ARCHIVE
 #include "game/util/game-archive.hpp"
@@ -190,7 +191,10 @@ File load_res(cr<Str> name) {
   // попытка загрузить ресурс с архива:
 #if !defined(EDITOR) && !defined(DISABLE_ARCHIVE)
   try {
-    fail_if(!hpw::archive, "hpw::archive не инициализирован");
+    if (!hpw::archive) {
+      log_warning("hpw::archive не инициализирован. Попытка загрузиться...");
+      init_archive();
+    }
     return hpw::archive->get_file(name);
   } catch(cr<hpw::Error> err) {
     log_debug("Ошибка при загрузке ресурса '{}' из архива: {}", name, err.what());
