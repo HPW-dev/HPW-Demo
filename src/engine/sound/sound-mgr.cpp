@@ -291,7 +291,7 @@ struct Sound_mgr_oal::Impl {
   void set_pitch(const Audio_id sound_id, const real pitch) {
     if ( !is_playing(sound_id)) {
       log_warning("an attempt to change the tone of a sound that is no longer playing (ID: {})",
-        + n2s(sound_id));
+        n2s(sound_id));
     }
     std::lock_guard lock(m_mutex);
     auto finded_audio_info = m_audio_infos.find(sound_id);
