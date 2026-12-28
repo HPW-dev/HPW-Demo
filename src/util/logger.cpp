@@ -102,10 +102,10 @@ void log_impl(Level lvl, std::source_location loc, std::string_view fmt, std::fo
       std::fflush(state.file);
     }
   } else {
-    std::println(console_out, "{}{}{} {}:{}:", color, message, reset_color, filename, loc.line());
+    std::println(console_out, "{}{}{}", color, message, reset_color);
 
     if (state.file) {
-      std::println(state.file, "{} {}:{}:", message, filename, loc.line());
+      std::println(state.file, "{}", message);
       std::fflush(state.file);
     }
   }
