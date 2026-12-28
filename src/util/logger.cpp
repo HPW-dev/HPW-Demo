@@ -13,8 +13,7 @@ namespace logger {
 
 namespace {
 
-// Анонимный namespace скрывает State от остальной программы (внутреннее
-// связывание)
+// Анонимный namespace скрывает State от остальной программы (внутреннее связывание)
 struct State {
   std::mutex mtx;
   FILE* file = nullptr;
@@ -61,7 +60,13 @@ get_level_info(Level lvl) {
   return                        {"[LOG]  ", "\033[0m"};
 }
 
-} // namespace
+// Вспомогательная функция для получения только имени файла (без C:\Users\...)
+std::string_view extract_filename(std::string_view path) {
+  auto pos = path.find_last_of("/\\");
+  return (pos == std::string_view::npos) ? path : path.substr(pos + 1);
+}
+
+} // noname ns
 
 namespace detail {
 
@@ -69,14 +74,14 @@ bool should_log(Level lvl) {
   return lvl >= get_state().min_level.load(std::memory_order_relaxed);
 }
 
-void log_impl(Level lvl, std::string_view fmt, std::format_args args) {
-  // Дополнительная защита на случай прямого вызова log_impl
+void log_impl(Level lvl, std::source_location loc, std::string_view fmt, std::format_args args) {
   if (!should_log(lvl)) return;
 
   auto &state = get_state();
   std::lock_guard lock(state.mtx);
 
   std::string message = std::vformat(fmt, args);
+  std::string_view filename = extract_filename(loc.file_name());
 
   FILE *console_out = (lvl == Level::Error) ? stderr : stdout;
   auto [lvl_str, color] = get_level_info(lvl);
@@ -87,19 +92,20 @@ void log_impl(Level lvl, std::string_view fmt, std::format_args args) {
         std::chrono::floor<std::chrono::seconds>(
             std::chrono::system_clock::now()));
 
-    std::println(console_out, "{:%Y-%m-%d %H:%M:%S} {}{}{} {}", now, color,
-                 lvl_str, reset_color, message);
+    // Выводим в формате: 2026-12-28 13:49:00 [INFO]  [main.cpp:42] Сообщение
+    std::println(console_out, "{:%Y-%m-%d %H:%M:%S} {}{}{} [{}:{}] {}", 
+                 now, color, lvl_str, reset_color, filename, loc.line(), message);
 
     if (state.file) {
-      std::println(state.file, "{:%Y-%m-%d %H:%M:%S} {} {}", now, lvl_str,
-                   message);
+      std::println(state.file, "{:%Y-%m-%d %H:%M:%S} {} [{}:{}] {}", 
+                   now, lvl_str, filename, loc.line(), message);
       std::fflush(state.file);
     }
   } else {
-    std::println(console_out, "{}{}{}", color, message, reset_color);
+    std::println(console_out, "{}{}{} [{}:{}]", color, message, reset_color, filename, loc.line());
 
     if (state.file) {
-      std::println(state.file, "{}", message);
+      std::println(state.file, "{} [{}:{}]", message, filename, loc.line());
       std::fflush(state.file);
     }
   }
