@@ -1,12 +1,13 @@
 #include "pch.hpp"
 #include "game-archive.hpp"
+
 #include "game/core/common.hpp"
 #include "game/util/config.hpp"
 #include "util/logger.hpp"
 
+
 void init_archive() {
 #ifndef DISABLE_ARCHIVE
-  
   try {
     cauto data_path = hpw::config.value(
       nlohmann::json::json_pointer("/path/resources"), hpw::cur_dir + hpw::data_path);
@@ -22,5 +23,5 @@ void init_archive() {
   }
 #endif
 
-  log_info("...не вышло. Ресурсы будут грузиться с диска из '{}'", hpw::os_resources_dir);
+  log_info("Ресурсы будут грузиться с диска из '{}'", hpw::os_resources_dir);
 }
