@@ -173,7 +173,7 @@ def check_diffs(tgt: Target, db_path: str, header_map: dict, ctx: Context) -> Re
         
       for lchhp, lchpp_cnt in local_content['headers'].items():
         if lchhp not in loaded_content['headers'] or lchpp_cnt['hash'] != loaded_content['headers'][lchhp]['hash']:
-          print(to_green(f'в файле "{cxx_path}" обнаружены изменения in "{lchhp}"'))
+          print(to_green(f'в файле "{cxx_path}" обнаружены изменения из "{lchhp}"'))
           info.modified_files.append(cxx_path)
           info.rebuild_needed = True  
           break 
