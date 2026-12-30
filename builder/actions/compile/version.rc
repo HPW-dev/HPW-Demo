@@ -22,7 +22,7 @@ BEGIN
             VALUE "FileDescription",  "Игра H.P.W"
             VALUE "FileVersion",      "1.0.0.0"
             VALUE "InternalName",     "H.P.W"
-            VALUE "LegalCopyright",   "© 2020-2026 HPW-Dev"
+            VALUE "LegalCopyright",   "© 2020-2027 HPW-Dev"
             VALUE "OriginalFilename", "HPW.exe"
             VALUE "ProductName",      "H.P.W"
             VALUE "ProductVersion",   "1.0.0.0"

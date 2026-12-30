@@ -8,6 +8,7 @@
 #include "game/core/core.hpp"
 #include "game/util/lag-detector.hpp"
 #include "game/util/sync.hpp"
+#include "util/logger.hpp"
 
 #ifdef WINDOWS
   #ifndef NOMINMAX
@@ -19,8 +20,6 @@
   #include <windows.h>
   #include <timeapi.h>
 
-  #include <iostream>
-  #include <clocale>
   #include <cstdlib>
   #include <string>
 #else // Linux
@@ -52,46 +51,39 @@ static uint g_fps {}; // сколько кадров в секунду
 // выводит окно с ошибкой
 static void draw_error_window(cr<Str> msg) {
 #ifdef WINDOWS
-  std::setlocale(LC_ALL, "en_US.utf8");
   std::wstring msg_wstr;
-  msg_wstr.resize(msg.size());
-  std::mbstowcs(msg_wstr.data(), msg.data(), msg.size());
-  ::MessageBoxW(NULL, msg_wstr.c_str(), L"Error", MB_ICONERROR | MB_OK);
-#else // Linux
-  const Str title = "Error";
-// буду перебирать все конструкторы окон пока не найду рабочий:
-  // zenity:
-  Str cmd = "zenity --error --title=\"" + title + "\" --text=\"" + msg + "\" 2>/dev/null";
-  int result = std::system(cmd.c_str());
-  // kdialog (KDE):
-  if (result != 0) {
-    cmd = "kdialog --error \"" + msg + "\" --title \"" + title + "\" 2>/dev/null";
-    result = std::system(cmd.c_str());
+  if (!msg.empty()) {
+    const int wlen = ::MultiByteToWideChar(
+        CP_UTF8, 0, msg.data(), static_cast<int>(msg.size()), nullptr, 0);
+    if (wlen > 0) {
+      msg_wstr.resize(wlen);
+      ::MultiByteToWideChar(
+          CP_UTF8, 0, msg.data(), static_cast<int>(msg.size()), msg_wstr.data(), wlen);
+    }
   }
-  // xmessage (X11):
-  if (result != 0) {
-    cmd = "xmessage -center \"" + title + ": " + msg + "\" 2>/dev/null";
-    std::system(cmd.c_str());
+  ::MessageBoxW(nullptr, msg_wstr.c_str(), L"Error", MB_ICONERROR | MB_OK);
+#else // Linux
+  // Экранируем кавычки в msg, чтобы bash не сломался на сообщении об ошибке
+  Str safe_msg = msg;
+  replace_all(safe_msg, "\"", "\\\"");
+
+  const Str title = "Error";
+  Str cmd = "zenity --error --title=\"" + title + "\" --text=\"" + safe_msg + "\" 2>/dev/null";
+  if (std::system(cmd.c_str()) != 0) {
+    cmd = "kdialog --error \"" + safe_msg + "\" --title \"" + title + "\" 2>/dev/null";
+    if (std::system(cmd.c_str()) != 0) {
+      cmd = "xmessage -center \"" + title + ": " + safe_msg + "\" 2>/dev/null";
+      std::system(cmd.c_str());
+    }
   }
 #endif
 }
 
+
 static void init_platform() {
-  log_info << "platform initialization...";
-  std::setlocale(LC_ALL, "C"); // чтобы нормально парсить дробные числа
+  log_info("platform initialization...");
 
 #ifdef WINDOWS
-  // переключить консоль винды в UTF8
-  ::SetConsoleOutputCP(CP_UTF8);
-  ::SetConsoleCP(CP_UTF8);
-
-  auto hOut = ::GetStdHandle(STD_OUTPUT_HANDLE);
-  if (hOut != INVALID_HANDLE_VALUE) {
-    DWORD mode = 0;
-    if (::GetConsoleMode(hOut, &mode))
-      ::SetConsoleMode(hOut, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
-  }
-
   ::timeBeginPeriod(1); // Повысит точность таймера Windows до 1 мс
 
   // не предлагать краш-дампы и зависшее окно "Не отвечает"
@@ -108,18 +100,18 @@ static void finalize_platform() {
 // для предупреждения о двух окнах игры
 static void init_app_mutex() {
   #ifdef WINDOWS
-    g_app_mutex = ::CreateMutex(NULL, TRUE, "HPW: Double window mutex");
+    g_app_mutex = ::CreateMutex(NULL, TRUE, TEXT("HPW: Double window mutex"));
     if (::GetLastError() == ERROR_ALREADY_EXISTS) {
       hpw::multiple_apps = true;
       ::CloseHandle(g_app_mutex);
       g_app_mutex = nullptr;
-      log_warning << "Запущено больше двух экземпляров игры";
+      log_warning("Запущено больше двух экземпляров игры");
     }
   #else // Linux
     // Создаём или открываем lock-файл в /tmp (O_CLOEXEC чтобы не передавать дочерним процессам)
     g_app_lock_fd = ::open("/tmp/hpw_double_window.lock", O_CREAT | O_RDWR | O_CLOEXEC, 0666);
     if (g_app_lock_fd == -1) {
-      log_warning << "Не удалось открыть lock-файл для проверки копий игры";
+      log_warning("Не удалось открыть lock-файл для проверки копий игры");
       return;
     }
 
@@ -127,7 +119,7 @@ static void init_app_mutex() {
     if (::flock(g_app_lock_fd, LOCK_EX | LOCK_NB) == -1) {
       if (errno == EWOULDBLOCK) {
         hpw::multiple_apps = true;
-        log_warning << "Запущено больше двух экземпляров игры";
+        log_warning("Запущено больше двух экземпляров игры");
       }
       ::close(g_app_lock_fd);
       g_app_lock_fd = -1;
@@ -163,6 +155,10 @@ static void fps_process() {
 //------------------------------------------------------------------------------
 
 void init(int argc, char** argv) {
+  hpw::cur_dir = get_launch_dir(); // узнать в какой папке игра запущена
+  logger::set_log_file((hpw::cur_dir + hpw::log_file_path).c_str());
+  log_debug("launch directory: {}", hpw::cur_dir);
+  
   init_platform();
   init_app_mutex();
   glfw3_init(argc, argv);
@@ -209,16 +205,13 @@ void finalize() {
   finalize_platform();
   glfw3_finalize();
   free_app_mutex();
-  log_info << "Корректное завершение";
+  log_info("Корректное завершение");
 }
 
 void process_error(cr<Str> error) {
-  std::cerr << error << std::endl;
-
-  bool print_source_bak = hpw::logger.config.print_source;
-  hpw::logger.config.print_source = false;
-  log_error << error;
-  hpw::logger.config.print_source = print_source_bak;
+  logger::set_show_metadata(false);
+  log_error("{}", error);
+  logger::set_show_metadata(true);
 
   draw_error_window(error);
 }

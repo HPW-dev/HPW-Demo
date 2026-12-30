@@ -14,14 +14,14 @@ cr<utf32> get_locale_str(cr<Str> key) {
     if (auto ret = hpw::store_locale->find(key); ret) {
       return ret->str;
     } elif (!hpw::ignore_locale_errors) {
-      log_debug << "not found string: \"" + key + "\"";
+      log_debug("not found string: '{}'", key);
     }
   } elif (!hpw::ignore_locale_errors) {
-    log_error << "store_locale is not initialized\n";
+    log_error("store_locale is not initialized\n");
   }
 
   if (!hpw::ignore_locale_errors)
-    log_debug << "not finded string \"" + key + "\"";
+    log_debug("not finded string '{}'", key);
 
   static utf32 last_error;
   #ifdef DEBUG
@@ -38,12 +38,12 @@ std::optional<utf32> get_locale_str_with_check(cr<Str> key) {
   if (auto ret = hpw::store_locale->find(key); ret)
     return ret->str;
   
-  log_debug << "not found string: \"" + key + "\"";
+  log_debug("not found string: {}", key);
   return {};
 }
 
 void load_locale(cr<Str> user_path) {
-  log_info << "загрузка локализации...";
+  log_info("загрузка локализации...");
 
   File mem; 
   Str path;
@@ -55,35 +55,35 @@ void load_locale(cr<Str> user_path) {
     path = hpw::fallback_locale_path;
     
   conv_sep(path);
-  log_info << "файл для загрузки: \"" << path << "\"";
+  log_info("файл для загрузки: {}", path);
 
   try {
     mem = load_res(path);
   } catch (...) {
-    log_error << "ошибка при загрузке перевода \"" + path + "\". Попытка загрузить перевод \""
-      + hpw::fallback_locale_path + "\"";
+    log_error("ошибка при загрузке перевода '{}'. Попытка загрузить перевод '{}'...",
+      path, hpw::fallback_locale_path);
     mem = load_res(hpw::fallback_locale_path);
   }
 
   hpw::locale_path = path;
   try {
-    log_debug << "parsing locale...";
+    log_debug("parsing locale...");
     auto cfg = nlohmann::json::parse(mem.data);
     load_locales_to_store(cfg);
   } catch (cr<nlohmann::json::parse_error> e) {
     const Str msg = "error while parsing JSON data from \"" + path + "\":\n"
       + "  " + e.what();
-    error(msg);
+    fail(msg);
   } catch (...) {
-    error("unknown error while parsing locale-JSON (" + path + ")");
+    fail("unknown error while parsing locale-JSON (" + path + ")");
   }
 
-  log_debug << "перевод загружен";
+  log_debug("перевод загружен");
 }
 
 void load_locales_to_store(cr<nlohmann::json> cfg) {
   init_shared(hpw::store_locale);
-  log_debug << "JSON -> store_locale";
+  log_debug("JSON -> store_locale");
 
   auto key_and_utf32s = get_string_table_utf32(cfg);
   for (rauto [str_name, val]: key_and_utf32s) {

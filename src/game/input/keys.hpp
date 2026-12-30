@@ -32,12 +32,15 @@ enum class keycode {
 }; // Keycode
 
 struct Key {
-  bool cur {};
-  bool prev {};
+  bool cur  : 1 {};
+  bool prev : 1 {};
 };
 
+using Keys = std::array<Key, scast<std::size_t>(keycode::max_code)>;
 // таблица с текущими и прошлыми нажатыми клавишами
-inline std::array<Key, scast<std::size_t>(keycode::max_code)> keys {};
+inline Keys keys {};
+// факт нажатия нажатия любой клавиши
+inline bool any_key_pressed {};
 
 } // npw ns
 
@@ -62,8 +65,8 @@ namespace hpw {
 void press(hpw::keycode code);
 // отпустить кнопку
 void release(hpw::keycode code);
-// сбросить текущие нажатые клавиши
-void clear_cur_keys();
+// сбросить данные о нажатиях
+void clear_keys();
 // перенести текущие нажатия в предыдущие
 void keys_cur_to_prev();
 // узнать что кнопка нажата

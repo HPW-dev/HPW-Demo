@@ -3,7 +3,6 @@
 
 #include "engine/graphic/image/color-table.hpp"
 #include "engine/graphic/util/util-templ.hpp"
-#include "game/util/message.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
@@ -16,6 +15,8 @@
 #include "game/scene/msgbox/msgbox-enter.hpp"
 #include "game/scene/common/scene-cmd.hpp"
 #include "game/scene/scene-mgr.hpp"
+#include "game/vvcard/vvcard.hpp"
+#include "game/replay/replay.hpp"
 #include "game/util/resource-helper.hpp"
 #include "game/util/palette-helper.hpp"
 #include "game/util/sound-helper.hpp"
@@ -23,6 +24,7 @@
 #include "game/util/font-helper.hpp"
 #include "game/util/validation.hpp"
 #include "game/util/dbg-plots.hpp"
+#include "game/util/message.hpp"
 #include "game/util/version.hpp"
 #include "game/util/config.hpp"
 #include "game/util/locale.hpp"
@@ -85,7 +87,7 @@ static void startup_script() {
   #ifdef DEBUG
     hpw::cmd.exec("script " + hpw::cur_dir + hpw::start_script);
   #else
-    log_warning << "startup scripts allowed in DEBUG mode!";
+    log_warning("startup scripts allowed in DEBUG mode!");
   #endif
   }
 }
@@ -120,26 +122,49 @@ static void check_errors() {
 
   // предупреждение при мультиоконном запуске
   if (hpw::multiple_apps) {
-    log_warning << "multiwindow start";
+    log_warning("multiwindow start");
     hpw::multiple_apps = false;
     scene_mgr::add(new_shared<Scene_msgbox_enter>(
-      get_locale_str("common.multiapp_warning"),
-      get_locale_str("common.warning"),
+      get_locale_str("warning.multiapp"),
+      get_locale_str("warning.title"),
       []{}, 15. // автоскип предупреждения через несколько сек
     ));
   }
 
   // пользовательские сообщения
   if (!hpw::user_warnings.empty()) {
-    scene_mgr::add( new_shared<Scene_msgbox_enter>(hpw::user_warnings, get_locale_str("common.warning")) );
+    scene_mgr::add( new_shared<Scene_msgbox_enter>(
+      hpw::user_warnings, get_locale_str("warning.title")) );
     hpw::user_warnings.clear();
+  }
+}
+
+// настройка стартовых сцен
+static void startup_scene() {
+  log_info("настройка игровых сцен...");
+
+  #ifndef DEBUG
+    hpw::empty_level_first = false;
+  #else
+    // запустить только то, что указано в конфиге
+    if (!hpw::start_scene.empty()) {
+      scene_mgr::add(hpw::start_scene);
+      return;
+    }
+  #endif
+
+  if (hpw::empty_level_first) {
+    log_info("start debug level...");
+    scene_mgr::add("Scene_game");
+  } else {
+    scene_mgr::add("Scene_epiwarn"); // отсюда в глав. меню попадаем
   }
 }
 
 namespace Game { //-------------------------------------------------------------
 
 void init() {
-  log_info << "Game core initialization...";
+  log_info("Game core initialization...");
 
   #ifdef RELEASE
     cauto build_preset = Str(get_game_build_preset());
@@ -158,18 +183,7 @@ void init() {
   load_config();
   load_sounds();
 
-  // управление сценами
-  log_info << "настройка игровых сцен...";
-#ifndef DEBUG
-  hpw::empty_level_first = false;
-#endif
-  if (hpw::empty_level_first) {
-    log_info << "start debug level...";
-    scene_mgr::add("Scene_game");
-  } else {
-    scene_mgr::add("Scene_epiwarn"); // отсюда в глав. меню попадаем
-  }
-
+  startup_scene();
   startup_script();
 
   if (hpw::first_start) {
@@ -184,33 +198,32 @@ void init() {
     if (Str(get_game_build_preset()) == "atom-x32")
       safe_call(Port::set_palette, "graphic/images/palettes/TV+BW (OkLab, Gradient).png");
   }
-  hpw::first_start = false;
 
   /* снести LOADING, а то фон меню где первый кадр не
   перерисовывается, будет отображать эту надпись */
   graphic::canvas.fill(Pal8::black);
 
-  log_info << "загрузка игры завершена";
+  log_info("загрузка игры завершена");
 }
 
 void update(Delta_time dt) {
   ret_if ((dt <= 0) || (dt >= 5));
   ret_if (!Port::is_ran());
 
+  // кноки могут браться из реплея
+  replay::process_input(hpw::keys);
+  // узнать что нажали чё-нибудь
   hpw::any_key_pressed = is_any_key_pressed();
-
+  // обработка спец-клавишь
   process_special_keys();
+
   hpw::task_mgr.update(dt);
 
   const bool need_update = graphic::step_mode ? hpw::any_key_pressed : true;
   if (need_update) {
-    /* if (hpw::replay_read_mode) TODO Replay keys
-      replay_load_keys();
-    elif (hpw::enable_replay)
-      replay_save_keys(); */
 
     if ( !scene_mgr::update(dt) ) {
-      log_debug << "scenes are over, call soft_exit";
+      log_debug("scenes are over, call soft_exit");
       safe_call(Port::soft_exit);
     }
 
@@ -229,15 +242,16 @@ void render_canvas() {
 
   check_frame_skip();
   if (!graphic::skip_cur_frame) {
-    scene_mgr::draw(graphic::canvas);
-    post_draw(graphic::canvas);
+    scene_mgr::draw(graphic::canvas); // сцена рисует себя
+    vvcard::flush(graphic::canvas);   // отобразить всё что понарендерили
+    post_draw(graphic::canvas);       // TODO, заменить на компанды vvcard и flush передвинуть вниз
   }
 
   ++graphic::frame_count;
 }
 
 void finalize() {
-  log_debug << "Game finalization...";
+  log_debug("Game finalization...");
   
 #ifndef DISABLE_CONFIG
   save_config();

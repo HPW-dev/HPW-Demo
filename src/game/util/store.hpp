@@ -1,13 +1,16 @@
 #pragma once
+
+#include <unordered_map>
+#include <functional>
+#include <algorithm>
 #include <cassert>
 #include <utility>
-#include <algorithm>
-#include <functional>
-#include <unordered_map>
-#include "util/str.hpp"
-#include "util/log.hpp"
-#include "util/macro.hpp"
+
 #include "util/mem-types.hpp"
+#include "util/logger.hpp"
+#include "util/macro.hpp"
+#include "util/str.hpp"
+
 
 // хранилище контента
 template <class T>
@@ -53,7 +56,7 @@ Store<T>::Velue Store<T>::find(cr<Str> name) const {
   } catch (...) {
     ret_if (m_find_err_cb, m_find_err_cb(name));
     if (!name.empty())
-      log_debug << "resource \"" + name + "\" not finded";
+      log_debug("resource '{}' not finded", name);
   }
   return {};
 }
@@ -65,24 +68,21 @@ Store<T>::Velue Store<T>::operator[](cr<Str> name) const {
 
 template <class T>
 Store<T>::Velue& Store<T>::push(cr<Str> name, cr<Velue> res) {
-  //log_debug << "Store.push: " + name;
   res->set_path(name);
   if (m_table.count(name) != 0)
-    log_debug << 
-      "Store.push: reinit resource "
-      "(это может стать причиной ошибки access free-object error)";
+    log_debug("Store.push: reinit resource"
+      " (TODO это может стать причиной ошибки access free-object error)");
   m_table[name] = res;
   return m_table.at(name);
 }
 
 template <class T>
 Store<T>::Velue& Store<T>::move(cr<Str> name, Velue&& res) {
-  log_debug << "Store.move: " + name;
+  log_debug("Store.move: {}", name);
   res->set_path(name);
   if (m_table.count(name) != 0)
-    log_debug << 
-      "Store.move: reinit resource "
-      "(это может стать причиной ошибки access free-object error)";
+    log_debug("Store.move: reinit resource"
+      " (TODO это может стать причиной ошибки access free-object error)");
   m_table[name] = std::move(res);
   return m_table.at(name);
 }

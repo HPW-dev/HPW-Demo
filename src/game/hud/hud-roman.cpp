@@ -24,7 +24,7 @@ struct Hud_roman::Impl {
   //Rect _player_rect {};
 
   inline Impl(Hud& master): _master{master} {
-    log_warning << "[TODO] need impl for Roman UI hitbox";
+    log_warning("[TODO] need impl for Roman UI hitbox");
   }
 
   inline void update(const Delta_time dt) {

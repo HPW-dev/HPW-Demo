@@ -3,22 +3,22 @@
 #include "palette.hpp"
 
 #define STB_IMAGE_IMPLEMENTATION
-#include "stb/stb_image.h"
+#include <stb/stb_image.h>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "stb/stb_image_write.h"
+#include <stb/stb_image_write.h>
 
 #include "image.hpp"
 #include "engine/graphic/image/color-convert.hpp"
 #include "util/file/file-io.hpp"
 
 inline void _data_to_image(Image& dst, cr<Bytes> mem) {
-  iferror(mem.empty(), "_data_to_image: mem.empty");
+  fail_if(mem.empty(), "_data_to_image: mem.empty");
   // декодирование:
   int x, y;
   int comp; // сколько цветовых каналов
   auto decoded = stbi_load_from_memory( scast<cp<stbi_uc>>(mem.data()),
     mem.size(), &x, &y, &comp, STBI_rgb);
-  iferror( !decoded, "_data_to_image: image data is not decoded");
+  fail_if( !decoded, "_data_to_image: image data is not decoded");
 // переносим данные на растр:
   dst.init(x, y);
   // сконвертировать цвета
@@ -35,12 +35,12 @@ inline void _data_to_image(Image& dst, cr<Bytes> mem) {
 } // _data_to_image
 
 void load(Image& dst, cr<Bytes> mem) {
-  log_debug << "Image.load_file(M)";
+  log_debug("Image.load_file(M)");
   _data_to_image(dst, mem);
 } // load
 
 void load(Image& dst, cr<Str> name) {
-  log_debug << "Image.load_file(F) \"" + name + "\"";
+  log_debug("Image.load_file(F) '{}'", name);
   auto mem = mem_from_file(name);
   _data_to_image(dst, mem);
   dst.set_path(name);
@@ -51,7 +51,7 @@ void save(cr<Image> src, Str name) {
   assert( !name.empty());
   
   conv_sep(name);
-  log_info << "сохранение картинки \"" + name + "\"";
+  log_info("сохранение картинки '{}'", name);
   // pal8 to rgb24
   constexpr uint comp = 3;
   auto rgb24_p = Vector<uint8_t>(src.size * comp);
@@ -65,8 +65,8 @@ void save(cr<Image> src, Str name) {
   
   int mem_sz {};
   cauto file_mem = stbi_write_png_to_mem(rgb24_p.data(), 0, src.X, src.Y, STBI_rgb, &mem_sz);
-  iferror(!file_mem || mem_sz <= 0, "не удалось сохранить картинку \"" << name <<"\" в память");
-  iferror(mem_sz >= 1024 * 1024 * 200, "почему скриншот больше 200 мб?!");
+  fail_if(!file_mem || mem_sz <= 0, "не удалось сохранить картинку \"" << name <<"\" в память");
+  fail_if(mem_sz >= 1024 * 1024 * 200, "почему скриншот больше 200 мб?!");
 
   Bytes image_file_mem(mem_sz);
   std::memcpy(rcast<void*>(image_file_mem.data()), rcast<cp<void>>(file_mem), mem_sz);

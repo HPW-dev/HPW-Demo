@@ -1,4 +1,0 @@
-# в конфиге написать start_script: ../../script/cmd/goto-vvcard-bench
-log_screen 0
-scene Scene_vvcard_test
-clear

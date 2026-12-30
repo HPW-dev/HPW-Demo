@@ -1,10 +1,10 @@
 #include "pch.hpp"
 #include "config.hpp"
 
+#include "game/replay/replay.hpp"
 #include "util/file/file-io.hpp"
 #include "game/core/graphic.hpp"
 #include "game/core/locales.hpp"
-#include "game/core/replays.hpp"
 #include "game/core/common.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/debug.hpp"
@@ -17,6 +17,8 @@
 #include "game/util/sync.hpp"
 #include "game/bgp/bgp.hpp"
 #include "port/port.hpp"
+#include "util/logger.hpp"
+#include <cmath>
 
 #ifndef NO_EPGE
 #include "engine/graphic/epge/epge-util.hpp"
@@ -27,29 +29,16 @@ namespace hpw {
 nlohmann::json config {};
 }
 
-static inline void load_log_config(cr<nlohmann::json> config) {
-  hpw::log_file_path = config.value<Str>("file_name", hpw::log_file_path);
-  hpw::reopen_log_file(hpw::cur_dir + hpw::log_file_path);
-
-  auto streams_node = node_or_empty(config, "streams");
-  rauto cfg = hpw::logger.config;
-  cfg.use_terminal       = streams_node.value<bool>("terminal", cfg.use_terminal);
-  cfg.use_stream_info    = streams_node.value<bool>("info",     cfg.use_stream_info);
-  cfg.use_stream_warning = streams_node.value<bool>("warning",  cfg.use_stream_warning);
-  cfg.use_stream_debug   = streams_node.value<bool>("debug",    cfg.use_stream_debug);
-  cfg.use_stream_error   = streams_node.value<bool>("error",    cfg.use_stream_error);
+namespace logger {
+NLOHMANN_JSON_SERIALIZE_ENUM(Level, {
+  {Level::Debug,   "Debug"},
+  {Level::Info,    "Info"},
+  {Level::Warning, "Warning"},
+  {Level::Error,   "Error"},
+  {Level::None,    "None"}
+})
 }
 
-static inline void save_log_config(nlohmann::json& config) {
-  config["file_name"] = hpw::log_file_path;
-  
-  rauto streams_node = make_node(config, "streams");
-  streams_node["terminal"] = hpw::logger.config.use_terminal;
-  streams_node["info"] = hpw::logger.config.use_stream_info;
-  streams_node["warning"] = hpw::logger.config.use_stream_warning;
-  streams_node["debug"] = hpw::logger.config.use_stream_debug;
-  streams_node["error"] = hpw::logger.config.use_stream_error;
-}
 
 int get_scancode(const hpw::keycode keycode) {
   if(hpw::keys_info.keys.empty())
@@ -83,17 +72,16 @@ static inline void load_heat_distort_mode(cr<nlohmann::json> config) {
 static inline void save_heat_distort_mode(nlohmann::json& config)
   { config["heat_distort_mode"] = scast<int>(graphic::config.heat_distort_mode); }
 
-static inline void save_nickname() {
+static void save_nickname() {
   static_assert(std::is_same_v<utf32, decltype(hpw::nickname)>);
   static_assert(sizeof(char32_t) == sizeof(decltype(hpw::nickname)::value_type));
 
-  std::uint32_t nick_sz = hpw::nickname.size() * sizeof(char32_t);
+  u32_t nick_sz = hpw::nickname.size() * sizeof(char32_t);
   nick_sz = std::min(nick_sz, hpw::MAX_NICKNAME_SZ);
 
-  if (nick_sz) {
-    File_writer fw(hpw::cur_dir + hpw::nickname_path);
+  File_writer fw(hpw::cur_dir + hpw::nickname_path);
+  if (nick_sz > 0)
     fw.write(cptr2ptr<cp<byte>>(hpw::nickname.data()), nick_sz);
-  }
 }
 
 static inline void load_nickname() {
@@ -114,15 +102,14 @@ static inline void load_nickname() {
     assert(hpw::nickname.size() == nick_sz / sizeof(char32_t));
     fr.read(ptr2ptr<byte*>(hpw::nickname.data()), nick_sz);
   } catch (...) {
-    log_debug << "не удалось загрузить файл с никнеймом игрока. Ник будет пустым";
+    log_debug("не удалось загрузить файл с никнеймом игрока. Ник будет пустым");
     hpw::nickname = {};
   }
 }
 
 static inline void node_check(cr<nlohmann::json> config) {
   if (config.empty())
-    log_warning << "не удалось загрузить конфиг. " <<
-      "Будут загружены значения по умолчанию";
+    log_warning("не удалось загрузить конфиг. Будут загружены значения по умолчанию");
 }
 
 static inline void save_game_config(nlohmann::json& config) {
@@ -150,7 +137,7 @@ void load_config_game(cr<nlohmann::json> config) {
     hpw::locale_path = config.value<Str>("locale", hpw::locale_path);
     load_locale(hpw::locale_path);
   } catch (...) {
-    log_error << "не удалось загрузить файл локализации \"" + hpw::locale_path + "\"";
+    log_error("не удалось загрузить файл локализации '{}'", hpw::locale_path);
   }
 }
 
@@ -219,22 +206,24 @@ void save_config() {
   auto& config = hpw::config;
 
   config["first_start"] = hpw::first_start;
-  config["enable_replay"] = hpw::enable_replay;
+  config["enable_replay"] = replay::enabled;
   config["need_tutorial"] = hpw::need_tutorial;
+  config["log_level"] = hpw::log_level; 
 
   rauto game_node = make_node(config, "game");
   save_game_config(game_node);
   save_nickname();
 
   rauto path_node = make_node(config, "path");
-  path_node["screenshots"] = hpw::screenshots_path;
+  path_node["screenshots"] = hpw::screenshots_dir;
   path_node["resources"] = hpw::data_path;
   path_node["os_resources_dir"] = hpw::os_resources_dir;
-  path_node["replays_dir"] = hpw::replays_path;
+  path_node["replays_dir"] = hpw::replays_dir;
 
   rauto debug = make_node(config, "debug");
   debug["empty_level_first"] = hpw::empty_level_first;
   debug["start_script"] = hpw::start_script;
+  debug["start_scene"] = hpw::start_scene;
 
   rauto graphic_node = make_node(config, "graphic");
   graphic_node["light_quality"] = scast<int>(graphic::config.light_quality);
@@ -260,9 +249,6 @@ void save_config() {
   rauto epge_node = make_node(graphic_node, "epge");
   save_epges(epge_node);
   #endif
-
-  rauto log_node = make_node(config, "log");
-  save_log_config(log_node);
 
   rauto sync_node = make_node(graphic_node, "sync");
   sync_node["vsync"] = graphic::get_vsync();
@@ -290,40 +276,41 @@ void save_config() {
 }
 
 void load_config() {
-  log_info << "чтение конфига...";
+  log_info("чтение конфига...");
   
   // сделать папки под конфиги, если нету
   make_dir_if_not_exist(hpw::cur_dir + hpw::config_dir);
 
   Str config_path = hpw::cur_dir + hpw::config_path;
   conv_sep(config_path);
-  log_info << "файл конфига: \"" + config_path + "\"";
+  log_info("файл конфига: '{}'", config_path);
   load(hpw::config, config_path, true);
 
   crauto config = hpw::config;
   hpw::first_start = config.value<bool>("first_start", true);
-  hpw::enable_replay = config.value<bool>("enable_replay", hpw::enable_replay);
+  replay::enabled = config.value<bool>("enable_replay", replay::enabled);
   hpw::need_tutorial = config.value<bool>("need_tutorial", hpw::need_tutorial);
+
+  hpw::log_level = config.value("log_level", logger::Level::Info);
+  logger::set_level(hpw::forced_debug_level ? logger::Level::Debug : hpw::log_level);
   
   cauto debug = node_or_empty(config, "debug");
   hpw::empty_level_first = debug.value<bool>("empty_level_first", hpw::empty_level_first);
   hpw::start_script = debug.value<Str>("start_script", hpw::start_script);
+  hpw::start_scene = debug.value<Str>("start_scene", hpw::start_scene);
 
   cauto path_node = node_or_empty(config, "path");
-  hpw::screenshots_path = path_node.value<Str>("screenshots", hpw::screenshots_path);
+  hpw::screenshots_dir = path_node.value<Str>("screenshots", hpw::screenshots_dir);
   hpw::data_path = path_node.value<Str>("resources", hpw::data_path);
   hpw::os_resources_dir = path_node.value<Str>("os_resources_dir", hpw::os_resources_dir);
-  hpw::replays_path = path_node.value<Str>("replays_dir", hpw::replays_path);
+  hpw::replays_dir = path_node.value<Str>("replays_dir", hpw::replays_dir);
 
   // сделать папки, если их нет
-  make_dir_if_not_exist(hpw::cur_dir + path_node.value<Str>("screenshots", hpw::screenshots_path));
-  make_dir_if_not_exist(hpw::cur_dir + hpw::replays_path);
+  make_dir_if_not_exist(hpw::cur_dir + path_node.value<Str>("screenshots", hpw::screenshots_dir));
+  make_dir_if_not_exist(hpw::cur_dir + hpw::replays_dir);
 
   cauto graphic_node = node_or_empty(config, "graphic");
   load_config_graphic(graphic_node);
-
-  cauto log_node = node_or_empty(config, "log");
-  load_log_config(log_node);
 
   cauto game_node = node_or_empty(config, "game");
   load_config_game(game_node);

@@ -50,7 +50,7 @@ struct Scene_locale_select::Impl {
         info.author = utf8_to_32(info_node["author"].get<Str>());
         _locale_infos.emplace_back(std::move(info));
       } catch (...) {
-        log_info << "проблемы при загрузке локализации в \"" + path + "\"";
+        log_info("проблемы при загрузке локализации в '{}'", path);
       }
     }
   } // load_locale_info
@@ -66,7 +66,11 @@ struct Scene_locale_select::Impl {
       translation_str = get_locale_str("locale_select.translation");
       author_str = get_locale_str("common.author");
     }
-    Table_menu::Rows rows {{translation_str, 330}, {author_str, 0}};
+
+    // сортировка по названию:
+    std::ranges::stable_sort(_locale_infos, {}, &Locale_info::name);
+
+    // добавление элементов в таблицу:
     Menu_items items;
     for (crauto info: _locale_infos) {
       auto item = new_shared<Menu_item_table_row>(
@@ -79,9 +83,11 @@ struct Scene_locale_select::Impl {
           [info]{ return info.author; },
         }
       );
-
+      
       items.emplace_back(std::move(item));
     }
+
+    Table_menu::Rows rows {{translation_str, 330}, {author_str, 0}};
     init_unique(_menu, title, rows, row_height, items, elems_empty_txt);
   }
 

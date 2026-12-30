@@ -143,6 +143,13 @@
 			"**/vgcore.*": true,
 			"**/.git": true
 		},
+		"files.watcherExclude": {
+		  "**/build/**": true,
+		  "**/.tmp/**": true,
+		  "**/pgo/**": true,
+		  "**/*.o": true,
+		  "**/*.gch": true
+		},
 		"C_Cpp.default.defines": [
 			"_DEBUG",
 			"DEBUG",
@@ -154,7 +161,6 @@
 			"USE_TESTS",
 			"USE_LAN",
 			"_OPENMP",
-			"STABLE_REPLAY",
 			"PORT_GLFW3",
 			"GLFW_DLL"
 		]

@@ -1,11 +1,14 @@
 #include "pch.hpp"
 #include "glfw-input.hpp"
 
-#include "glfw-context.hpp"
-#include "glfw-include.hpp"
+#include "game/scene/options/scene-graphic.hpp"
+#include "game/scene/scene-mgr.hpp"
 #include "port/port-keycodes.hpp"
+#include "game/replay/replay.hpp"
 #include "game/core/common.hpp"
 #include "game/core/user.hpp"
+#include "glfw-context.hpp"
+#include "glfw-include.hpp"
 
 
 void Key_mapper::bind(hpw::keycode dst_hpw_key, int scancode) {
@@ -109,6 +112,20 @@ int key, int scancode, int action, int mods) {
       hpw::text_input_pos = 0;
     }
   }
+
+  // быстрый вызов настроек графики (Ctrl + g)
+  if (action == GLFW_PRESS && key == GLFW_KEY_G && mods == GLFW_MOD_CONTROL)
+    scene_mgr::add("graphic");
+  
+  // сброс настроек графики (Ctrl + r)
+  if (action == GLFW_PRESS && key == GLFW_KEY_R && mods == GLFW_MOD_CONTROL)
+    reset_graphic();
+
+  // выключить реплей (Alt + Esc)
+  if (action == GLFW_PRESS && key == GLFW_KEY_R && mods == GLFW_MOD_ALT) {
+    log_debug("остановка реплея через хоткей");
+    replay::stop();
+  }
 }
 
 void mouse_button_cb(GLFWwindow* window,
@@ -141,8 +158,8 @@ int action, int mods) {
   }
 
   // проверить нажатия на игровые клавиши
-  for (crauto [hpw_key, key]: keymap_table) {
-    if (key.scancode == scancode) {
+  for (crauto [hpw_key, glfw_key]: keymap_table) {
+    if (glfw_key.scancode == scancode) {
       if (action == GLFW_PRESS || action == GLFW_REPEAT)
         press(hpw_key);
       else // GLFW_RELEASE
@@ -173,7 +190,7 @@ void rebind_key_by_scancode(hpw::keycode hpw_key, int scancode) {
 };
   
 void reset_keymap() {
-  log_debug << "reseting keymap...";
+  log_debug("reseting keymap...");
   g_ctx.key_mapper.reset();
   hpw::keys_info = g_ctx.key_mapper.get_info();
 };

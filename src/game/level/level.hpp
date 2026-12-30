@@ -9,7 +9,7 @@
 // База для уровней
 class Level {
 public:
-  // if true - level complete. Use Level_mgr::finalize_level
+  // if true - level complete. Use level_mgr::finalize_level
   bool m_complete {false};
   // какое действие выполнить при смерти игрока
   std::function<void ()> on_player_death_action {};

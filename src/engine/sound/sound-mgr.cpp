@@ -19,7 +19,7 @@ inline Str decode_oal_error(const ALenum error_enum) {
 
 inline void check_oal_error(cr<Str> func_name) {
   if (cauto error = alGetError(); error != AL_NO_ERROR)
-    error("error in OAL function: " + func_name + " - " + decode_oal_error(error));
+    fail("error in OAL function: " + func_name + " - " + decode_oal_error(error));
 }
 
 struct Sound_mgr_oal::Impl {
@@ -92,7 +92,7 @@ struct Sound_mgr_oal::Impl {
     ret_if (amplify <= 0, BAD_AUDIO);
 
     if (m_audio_infos.size() >= m_config.sounds) {
-      log_debug << "no more OAL buffer/source";
+      log_debug("no more OAL buffer/source");
       return BAD_AUDIO;
     }
 
@@ -150,7 +150,7 @@ struct Sound_mgr_oal::Impl {
   inline void make_update_thread() {
     m_update_thread_live = true;
     m_update_thread = std::thread( [this] {
-      log_debug << "Sound_mgr_oal: start update thread";
+      log_debug("Sound_mgr_oal: start update thread");
 
       while (true) {
         ret_if (!m_update_thread_live);
@@ -164,7 +164,7 @@ struct Sound_mgr_oal::Impl {
         std::this_thread::sleep_for(50ms);
       }
       
-      log_debug << "Sound_mgr_oal: end of update thread";
+      log_debug("Sound_mgr_oal: end of update thread");
     } );
   }
 
@@ -195,7 +195,8 @@ struct Sound_mgr_oal::Impl {
 
   inline void stop(const Audio_id sound_id) {
     if ( !is_playing(sound_id)) {
-      log_warning << "attempt to stop a sound that is no longer playing (ID: " + n2s(sound_id) + ")";
+      log_warning("attempt to stop a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
       return;
     }
 
@@ -233,24 +234,24 @@ struct Sound_mgr_oal::Impl {
   }
 
   inline void check_audio_ctx(const Audio_id sound_id) const {
-    iferror(sound_id == BAD_AUDIO, "bad audio ID");
+    fail_if(sound_id == BAD_AUDIO, "bad audio ID");
   }
 
   inline void set_amplify(const Audio_id sound_id, const real amplify) {
     if ( !is_playing(sound_id)) {
-      log_warning << "attempt to stop a sound that is no longer playing (ID: "
-        + n2s(sound_id) + ")";
+      log_warning("attempt to stop a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
       return;
     }
 
     std::lock_guard lock(m_mutex);
-    error("need impl");
+    fail("need impl");
   }
 
   inline void set_position(const Audio_id sound_id, const Vec3 new_pos) {
     if ( !is_playing(sound_id)) {
-      log_warning << "attempt to change the position of a sound that is no longer playing (ID: "
-        + n2s(sound_id) + ")";
+      log_warning("attempt to change the position of a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
       return;
     }
     std::lock_guard lock(m_mutex);
@@ -263,8 +264,8 @@ struct Sound_mgr_oal::Impl {
 
   inline void set_velocity(const Audio_id sound_id, const Vec3 new_vel) {
     if ( !is_playing(sound_id)) {
-      log_warning << "attempt to change the speed of a sound that is no longer playing (ID: "
-        + n2s(sound_id) + ")";
+      log_warning("attempt to change the speed of a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
       return;
     }
     std::lock_guard lock(m_mutex);
@@ -289,8 +290,8 @@ struct Sound_mgr_oal::Impl {
 
   void set_pitch(const Audio_id sound_id, const real pitch) {
     if ( !is_playing(sound_id)) {
-      log_warning << "an attempt to change the tone of a sound that is no longer playing (ID: "
-        + n2s(sound_id) + ")";
+      log_warning("an attempt to change the tone of a sound that is no longer playing (ID: {})",
+        n2s(sound_id));
     }
     std::lock_guard lock(m_mutex);
     auto finded_audio_info = m_audio_infos.find(sound_id);
@@ -324,26 +325,26 @@ struct Sound_mgr_oal::Impl {
       std::lock_guard lock(m_mutex);
       return m_store.at(sound_name);
     } catch(...) {
-      error("Sound \"" << sound_name << "\" not finded in Sound Manager");
+      fail("Sound \"" << sound_name << "\" not finded in Sound Manager");
     }
     return *rcast<Audio*>(0); // заглушка для анализатора
   }
 
   inline void init_openal() {
-    log_debug << "init OpenAL";
+    log_debug("init OpenAL");
     // открыть аудио устройство по умолчанию (TODO сделать выбор)
     auto oal_device = alcOpenDevice({});
-    iferror(!oal_device, "alcOpenDevice error " + decode_oal_error(alGetError()));
+    fail_if(!oal_device, "alcOpenDevice error " + decode_oal_error(alGetError()));
     auto oal_context = alcCreateContext(oal_device, {});
     alcMakeContextCurrent(oal_context);
     // Check for EAX 2.0 support
     m_eax_2_0_compat = alIsExtensionPresent("EAX2.0"); 
-    log_debug << Str("EAX 2.0 support: ") + s2yn(m_eax_2_0_compat);
+    log_debug("EAX 2.0 support: {}", s2yn(m_eax_2_0_compat));
     alGetError(); // clear error code 
   } // init_openal
 
   inline void close_oal() {
-    log_debug << "disable OpenAL\n";
+    log_debug("disable OpenAL\n");
     for (crauto audio_info: m_audio_infos) {
       disable(audio_info.first);
       alDeleteSources(1, &audio_info.second.oal_source_id);
@@ -361,7 +362,7 @@ struct Sound_mgr_oal::Impl {
     if (is_playing(sound_id)) {
       std::lock_guard lock(m_mutex);
       auto finded_audio_info = m_audio_infos.find(sound_id);
-      iferror(finded_audio_info == m_audio_infos.end(), "sound id " << sound_id << " not found");
+      fail_if(finded_audio_info == m_audio_infos.end(), "sound id " << sound_id << " not found");
       alSourceStop(finded_audio_info->second.oal_source_id);
       check_oal_error("alSourceStop");
       alSourceRewind(finded_audio_info->second.oal_source_id);
@@ -430,7 +431,7 @@ struct Sound_mgr_oal::Impl {
         return format_info;
     }
 
-    error("not finded OAL format for sound \"" << sound.get_path() << "\"");
+    fail("not finded OAL format for sound \"" << sound.get_path() << "\"");
     return *rcast<Format_game_to_oal*>(0);
   }
 
@@ -477,9 +478,9 @@ struct Sound_mgr_oal::Impl {
       case Audio::Compression::flac: return new_shared<Packet_decoder_flac>(sound); break;
       case Audio::Compression::vorbis: return new_shared<Packet_decoder_vorbis>(sound); break;
       case Audio::Compression::opus: return new_shared<Packet_decoder_opus>(sound); break;
-      case Audio::Compression::mp3: error("need impl for mp3 decoder"); break;
+      case Audio::Compression::mp3: fail("need impl for mp3 decoder"); break;
     }
-    error("packet decoder not created");
+    fail("packet decoder not created");
     return {};
   }
 
@@ -523,7 +524,7 @@ Strs parse_raw_list(Cstr raw_list) {
     cauto enumeration = alcIsExtensionPresent({}, "ALC_ENUMERATION_EXT");
     check_oal_error("alcIsExtensionPresent ALC_ENUMERATION_EXT");
     if (enumeration == AL_FALSE) {
-      error("OAL device enumeration not supported");
+      fail("OAL device enumeration not supported");
     } else {
       Cstr device_list_raw;
       if (alcIsExtensionPresent({}, "ALC_enumerate_all_EXT") == AL_FALSE)
@@ -537,7 +538,7 @@ Strs parse_raw_list(Cstr raw_list) {
     }
     return ret;
   } catch (...) {
-    log_info << ("audio devices not finded");
+    log_info("audio devices not finded");
   }
   return {};
 } // get_audio_devices
@@ -566,6 +567,6 @@ void Sound_mgr_oal::stop_all() { impl->stop_all(); }
 void Sound_mgr_oal::continue_all() { impl->continue_all(); }
 
 cr<Audio> Sound_mgr_nosound::find_audio(cr<Str> sound_name) const {
-  error("called find_audio in nosound mode");
+  fail("called find_audio in nosound mode");
   return *rcast<Audio*>(0); // заглушка для анализатора
 }

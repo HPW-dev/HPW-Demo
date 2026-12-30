@@ -376,7 +376,6 @@ public:
 
 namespace {
   Seed main_seed {};
-  u32_t seed {1};
   u32_t rndr_fast_rpng {1};
   u32_t rnd_fast_lcg_state {1};
   u32_t rndu_fast_lcg_state {1};
@@ -409,9 +408,9 @@ static inline void init_generators() {
 void set_rnd_seed(Seed s) {
   #pragma omp critical(rnd_seed_section)
   {
-    seed = s.old_seed;
+    auto seed = s.old_seed;
     if (seed == 0) {
-      log_warning << "Seed 0 is bad, using seed 97997...";
+      log_warning("Seed 0 is bad, using seed 97997...");
       main_seed.old_seed = seed = 97'997u;
     }
     main_seed = s;
@@ -480,11 +479,11 @@ real rndr(real rmin, real rmax) {
   return ret;
 }
 
-u32_t get_rnd_seed() {
-  u32_t ret;
+Seed get_rnd_seed() {
+  Seed ret;
   #pragma omp critical(rnd_seed_section)
   {
-    ret = seed;
+    ret = main_seed;
   }
   return ret;
 }
@@ -544,7 +543,7 @@ Stl_rnd make_rnd_gen(cr<Str> name) {
   try {
     return Stl_rnd{.gen = std::move(_table.at(name)())};
   } catch (...) {
-    error("error while making random generator (" << name << ")");
+    fail("error while making random generator (" << name << ")");
   }
 
   return {}; // заглушка для анализатора

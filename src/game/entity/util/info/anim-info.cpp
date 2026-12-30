@@ -9,7 +9,7 @@
 
 void Anim_info::load(cr<nlohmann::json> node) {
   if (node.empty()) {
-    log_debug << "пустая нода с анимацией, выход из функции";
+    log_debug("пустая нода с анимацией, выход из функции");
     return;
   }
   
@@ -17,7 +17,7 @@ void Anim_info::load(cr<nlohmann::json> node) {
   try {
     anim = anim_mgr::find_anim(anim_name).get();
   } catch (...) {
-    log_debug << "нет анимации с именем\"" << anim_name << "\"";
+    log_debug("нет анимации с именем '{}'", anim_name);
   }
 
   fixed_deg           = node.value("fixed_deg", false);

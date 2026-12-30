@@ -1043,8 +1043,8 @@ void bgp_unicode_red(Image& dst, const int bg_state) {
 void bgp_glsl_spheres(Image& dst, const int bg_state) {
   // порт glsl шейдера с светящимися сферами (https://glslsandbox.com/e#109700.0)
   constexpr cauto process = [](const Vec uv, const int state)->real {
-    constexpr cauto circle = [](const Vec pos, const real size, const real color, const Vec uv)->real {
-      return color * size / distance(pos, uv);
+    constexpr cauto circle = [](const Vec pos, const real size, const real color, const Vec uv2)->real {
+      return color * size / distance(pos, uv2);
     };
 
     constexpr int N = 7;
@@ -1185,11 +1185,11 @@ void bgp_graph(Image& dst, const int bg_state) {
     Vec(AREA.pos.x + AREA.size.x, AREA.pos.y + AREA.size.y), Pal8::white);
   draw_line(dst, Vec(AREA.pos.x, AREA.pos.y), Vec(AREA.pos.x, AREA.pos.y + AREA.size.y), Pal8::white);
   // цифры на оси
-  cfor (y, 10)
-    graphic::font->draw(dst, Vec(5, 5 + dst.Y / 10.0 * y), n2s<utf32>((10 - y) * 15));
-  cfor (x, 7)
-    graphic::font->draw(dst, Vec(25 + (dst.X / 7.0) * x, AREA.pos.y + AREA.size.y + 7),
-      n2s<utf32>(x * 200));
+  cfor (_y, 10)
+    graphic::font->draw(dst, Vec(5, 5 + dst.Y / 10.0 * _y), n2s<utf32>((10 - _y) * 15));
+  cfor (_x, 7)
+    graphic::font->draw(dst, Vec(25 + (dst.X / 7.0) * _x, AREA.pos.y + AREA.size.y + 7),
+      n2s<utf32>(_x * 200));
 }
 
 void bgp_copy_1(Image& dst, const int state) {

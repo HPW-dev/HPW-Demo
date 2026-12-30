@@ -94,6 +94,7 @@ struct Scene_epiwarn::Impl {
       scene_mgr::add("Scene_nickname");
       // выбрать язык
       scene_mgr::add("Scene_locale_select");
+      hpw::first_start = false;
     }
   }
 

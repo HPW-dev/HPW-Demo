@@ -14,14 +14,14 @@ inline void init_store_sound() {
 }
 
 void load_sounds() {
-  log_info << "загрузка звуков...";
+  log_info("загрузка звуков...");
 
   try {
     // TODO применение настроек при создании
     init_unique<Sound_mgr_oal>(hpw::sound_mgr);
   } catch (cr<hpw::Error> err) {
-    log_error << "Error while initialize OpenAL sound system. Sound disabled";
-    log_error << Str("Details: ") + err.what();
+    log_error("Error while initialize OpenAL sound system. Sound disabled");
+    log_error("Details: {}", err.what());
     hpw::sound_mgr_init_error = true;
     init_unique<Sound_mgr_nosound>(hpw::sound_mgr);
   }
@@ -45,7 +45,7 @@ void load_sounds() {
 
   Strs file_names;
   to_vector(file_names, names | std::views::filter(name_filter));
-  iferror (file_names.empty(), "file_names is empty (bad path or empty dir)");
+  fail_if (file_names.empty(), "file_names is empty (bad path or empty dir)");
   // загрузка в хранилище
   for (auto &name: file_names) {
     auto sound = load_audio_from_memory(load_res(name));

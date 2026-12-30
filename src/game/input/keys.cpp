@@ -8,7 +8,7 @@ void release(hpw::keycode code) {
   hpw::keys.at(scast<std::size_t>(code)).cur = false;
 }
 
-void clear_cur_keys() {
+void clear_keys() {
   for (rauto key: hpw::keys) {
     key.cur = false;
     key.prev = false;

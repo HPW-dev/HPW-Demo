@@ -37,16 +37,16 @@ struct Level::Impl {
 
   // дебажный вывод количества столкновений
   inline static void print_collision_info() {
-    #ifdef CLD_DEBUG
+  #ifdef CLD_DEBUG
     Str txt;
     txt += "circle check: " + n2s<Str>(hpw::circle_checks);
     txt += ", poly: " + n2s<Str>(hpw::poly_checks);
     txt += ", collided: " + n2s<Str>(hpw::total_collided);
-    log_info << txt;
+    log_info("{}", txt);
     hpw::circle_checks = 0;
     hpw::poly_checks = 0;
     hpw::total_collided = 0;
-    #endif
+  #endif
   }
 
   inline void process_player_death(const Delta_time dt) {

@@ -10,44 +10,45 @@ Archive::Archive(Str fname) {
   strm_buf = mem_from_file(fname);
   zip = zip_stream_open(cptr2ptr<Cstr>(strm_buf.data()),
     strm_buf.size(), 0, 'r');
-  iferror( !zip, "Archive.c-tor: zip error (" << fname << ")");
+  fail_if( !zip, "Archive.c-tor: zip error (" << fname << ")");
   set_path(fname);
 }
 
 Archive::Archive(cr<File> file_mem) {
-  cauto path = file_mem.get_path();
-  log_debug << "ARHV: load from memory \"" + path + "\"";
+  cauto _path = file_mem.get_path();
+  log_debug("ARHV: load from memory '{}'", _path);
   strm_buf = file_mem.data;
   zip = zip_stream_open(cptr2ptr<Cstr>(strm_buf.data()),
     strm_buf.size(), 0, 'r');
-  iferror( !zip, "Archive.c-tor: zip error (" << path << ")");
-  set_path(path);
+  fail_if( !zip, "Archive.c-tor: zip error (" << _path << ")");
+  set_path(_path);
 }
 
 Archive::Archive(File&& file_mem) {
-  cauto path = file_mem.get_path();
-  log_debug << "ARHV: load from memory \"" + path + "\"";
+  cauto _path = file_mem.get_path();
+  log_debug("ARHV: load from memory '{}'", _path);
   strm_buf = std::move(file_mem.data);
   zip = zip_stream_open(cptr2ptr<Cstr>(strm_buf.data()),
     strm_buf.size(), 0, 'r');
-  iferror( !zip, "Archive.move c-tor: zip error (" << path << ")");
-  set_path(path);
+  fail_if( !zip, "Archive.move c-tor: zip error (" << _path << ")");
+  set_path(_path);
 }
 
 Archive::~Archive() { zip_close(zip); }
 
-File Archive::get_file(Str fname) const {
+File Archive::get_file(Str fname) {
   replace_all(fname, '\\', '/');
   replace_all(fname, "//", "/");
   delete_all(fname, "./");
-  log_debug << "ARHV: load \"" + fname + "\"";
+  log_debug("ARHV: load '{}'", fname);
   
   _zip_check(zip_entry_open(zip, fname.c_str()),
     "Archive.get_file: zip_entry_open \"" + fname + "\"");
 
   auto out_size = zip_entry_size(zip);
   if (out_size < 1) {
-    log_warning << "ARHV: file \"" + fname + "\" is empty";
+    log_warning("ARHV: file '{}' is empty", fname);
+    zip_entry_close(zip);
     return {};
   }
   
@@ -69,12 +70,12 @@ Strs Archive::get_all_names(bool with_folders) const {
       break;
     }
     _zip_check(errcode, "Archive.get_all_names: zip_entry_openbyindex");
-    const Str path = zip_entry_name(zip);
+    const Str _path = zip_entry_name(zip);
     if (!with_folders) {
-      if (!path.empty() && path.back() != '/')
-        ret.push_back(path);
+      if (!_path.empty() && _path.back() != '/')
+        ret.push_back(_path);
     } else {
-      ret.push_back(path);
+      ret.push_back(_path);
     }
     _zip_check(zip_entry_close(zip), "Archive.get_all_names: zip_entry_close");
     ++idx;
@@ -83,5 +84,5 @@ Strs Archive::get_all_names(bool with_folders) const {
 } // get_all_names
 
 void Archive::_zip_check(int errcode, cr<Str> fname) const {
-  iferror(errcode < 0, fname << ": " << zip_strerror(errcode));
+  fail_if(errcode < 0, fname << ": " << zip_strerror(errcode));
 }

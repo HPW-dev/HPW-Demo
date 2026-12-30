@@ -3,6 +3,7 @@
 #include "util/file/file-io.hpp"
 #include "game/core/common.hpp"
 #include "game/util/resource-helper.hpp"
+#include "util/logger.hpp"
 
 #ifndef DISABLE_ARCHIVE
 #include "game/util/game-archive.hpp"
@@ -22,7 +23,7 @@ static inline Shared<Sprite> sprite_loader(cr<Str> name) {
     load(load_res(name), *spr);
     return spr;
   } catch (...) {
-    log_error << "не удалось найти спрайт с имененм \"" + name + "\"";
+    log_error("не удалось найти спрайт с имененм '{}'", name);
   }
   
   return {};
@@ -32,7 +33,7 @@ static inline decltype(hpw::sprites)::Velue find_err_cb(cr<Str> _name) {
   auto name {_name};
   cauto spr = sprite_loader(name);
   if (!spr)
-    log_error << "sprite \"" + name + "\" not finded";
+    log_error("sprite '{}' not founded", name);
   // закинуть недостающий ресурс в банк
   if (spr)
     hpw::sprites.push(name, spr);
@@ -40,7 +41,7 @@ static inline decltype(hpw::sprites)::Velue find_err_cb(cr<Str> _name) {
 }
 
 void load_resources() {
-  log_info << "загрузка ресурсов...";
+  log_info("загрузка ресурсов...");
   hpw::sprites.clear();
   auto names = get_all_res_names();
 
@@ -64,7 +65,7 @@ void load_resources() {
   };
   Strs image_names;
   to_vector(image_names, names | std::views::filter(name_filter));
-  iferror(image_names.empty(), "image_names is empty (bad path or empty dir)");
+  fail_if(image_names.empty(), "image_names is empty (bad path or empty dir)");
 
   // загрузка в хранилище
   for (auto &name: image_names) {
@@ -190,12 +191,17 @@ File load_res(cr<Str> name) {
   // попытка загрузить ресурс с архива:
 #if !defined(EDITOR) && !defined(DISABLE_ARCHIVE)
   try {
-    iferror(!hpw::archive, "hpw::archive не инициализирован");
-    return hpw::archive->get_file(name);
+    if (!hpw::archive) {
+      log_debug("hpw::archive не инициализирован. Попытка загрузиться...");
+      init_archive();
+    }
+    
+    if (hpw::archive)
+      return hpw::archive->get_file(name);
   } catch(cr<hpw::Error> err) {
-    log_debug << "Ошибка при загрузке ресурса \"" + name + "\" из архива: " + err.what();
+    log_debug("Ошибка при загрузке ресурса '{}' из архива: {}", name, err.what());
   } catch(...) {
-    log_error << "не удалось загрузить ресурс \"" + name + "\" из архива";
+    log_error("не удалось загрузить ресурс '{}' из архива", name);
   }
 #endif
 
@@ -208,13 +214,13 @@ File load_res(cr<Str> name) {
 nlohmann::json json_from_res(const Str& name) {
   try {
     cauto res = load_res(name);
-    iferror (!res, "bad file");
+    fail_if (!res, "bad file");
     cauto ret = nlohmann::json::parse(res.data);
     return ret;
   } catch (cr<nlohmann::json::parse_error> e) {
     const Str msg = "error while parsing JSON data from resource \"" + name + "\":\n"
       + "  " + e.what();
-    error(msg);
+    fail(msg);
   }
 }
 
@@ -223,8 +229,8 @@ Strs get_all_res_names(const bool with_folders) {
   ret_if (hpw::archive, hpw::archive->get_all_names(with_folders));
   #endif
 
-  log_warning << "не удалось получить все имена ресурсов из архива.\n"
-    "Попытка получить их из ОС...";
+  log_warning("не удалось получить все имена ресурсов из архива.\n"
+    "Попытка получить их из ОС...");
 
   auto ret = files_in_dir(hpw::cur_dir + hpw::os_resources_dir, true);
   for (rauto fname: ret)

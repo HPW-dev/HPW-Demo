@@ -3,7 +3,7 @@
 
 #include "game/scene/options/scene-options.hpp"
 #include "game/scene/scene-mgr.hpp"
-#include "game/core/replays.hpp"
+#include "game/replay/replay.hpp"
 #include "game/core/sounds.hpp"
 #include "game/core/fonts.hpp"
 #include "game/input/keys.hpp"
@@ -14,6 +14,7 @@
 #include "game/menu/text-menu.hpp"
 #include "engine/graphic/image/image.hpp"
 #include "port/port.hpp"
+
 
 Scene_game_pause::Scene_game_pause() {
   init_menu();
@@ -45,12 +46,9 @@ void Scene_game_pause::init_menu() {
         []{ safe_call(Port::make_screenshot); }),
       palette_list_item(),
       new_shared<Menu_text_item>(get_locale_str("pause.main_menu"), []{
+        replay::stop();     // стопаем запись повтора
         scene_mgr::back(3); // cur->пауза->игровой процесс->окно загрузки
-        // в реплее в выбор сложности не заходим (TODO может поменяться)
-        if (!hpw::replay_read_mode) {
-          scene_mgr::back(); // выйти из меню выбора сложности
-          hpw::replay = {};
-        }
+        scene_mgr::back();  // выйти из меню выбора сложности
       }),
       new_shared<Menu_text_item>(get_locale_str("pause.game_exit"),
         []{ safe_call(Port::soft_exit); }),

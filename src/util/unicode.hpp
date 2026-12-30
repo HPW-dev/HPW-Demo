@@ -3,12 +3,13 @@
 #include <type_traits>
 #include <algorithm>
 #include <sstream>
+#include <cstring>
 #include <vector>
 #include <string>
-#include <cstring>
-#include "util/macro.hpp"
+
 #include "util/vector-types.hpp"
 #include "util/hpw-concept.hpp"
+#include "util/macro.hpp"
 #include "util/str.hpp"
 
 using utf8 = std::u8string;

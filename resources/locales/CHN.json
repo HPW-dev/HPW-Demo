@@ -1,0 +1,593 @@
+{
+  "info": {
+    "author": "Gemini 4 Hydrogen",
+    "name": "简体中文",
+    "for_game_version": "0.279.2.0",
+    "revision": 1
+  },
+  "common": {
+    "author": "作者",
+    "auto": "自动",
+    "loading": "加载中...",
+    "gameover": "游戏结束",
+    "score": "最高分",
+    "continue": "继续",
+    "reset": "重置",
+    "back": "返回",
+    "exit": "退出",
+    "remove": "删除",
+    "on": "开启",
+    "off": "关闭",
+    "money_symbol": "¥",
+    "unknown": "未知",
+    "game_version": "版本",
+    "error": "错误信息",
+    "empty": "空",
+    "warning": "警告",
+    "high": "高",
+    "low": "低",
+    "hide_nemu": "隐藏菜单",
+    "multiapp_warning": "同时运行多个游戏窗口可能会导致存档稳定性问题"
+  },
+  "netplay": {
+    "title": "联机游戏",
+    "connect_by_ipv4": {
+      "title": "通过 IP 连接",
+      "desc": "通过 IPv4 地址和端口号连接到服务器"
+    },
+    "find_server": {
+      "title": "搜索服务器",
+      "desc": "尝试寻找正在进行联机游戏的服务器"
+    },
+    "start_server": {
+      "title": "创建服务器",
+      "desc": "您将成为游戏主机，其他玩家可以连接到您"
+    }
+  },
+  "difficulty_select": {
+    "title": "游戏设置",
+    "start": "开始游戏",
+    "start_tutorial": "新手教程",
+    "write_replay": "录制回放（实验性）",
+    "difficulty": {
+      "title": "难度",
+      "easy": "简单",
+      "normal": "普通",
+      "hardcore": "困难"
+    },
+    "description": {
+      "write_replay": "可以将您的游戏过程录制为文件，并通过“主菜单” -> “回放”进行播放。只有通过回放才能验证玩家获得的分数。全球排行榜位于游戏文件和项目网站中。\n",
+      "difficulty": {
+        "easy": "简单难度：更容易躲避敌人，拥有更多生命值，敌人更弱且攻击性更低。在此难度下无法完整通关游戏并解锁结局。\n",
+        "normal": "平衡的难度级别，可以完整通关游戏，需要一定的操作技巧。",
+        "hardcore": "困难难度：生命值更少且防御力更弱，敌人更耐打、攻击性更强且伤害更高，但您获得的分数也会更高。\n"
+      }
+    }
+  },
+  "gameover": {
+    "title": "游戏结束",
+    "try_again": "重新开始",
+    "save_replay_question": "保存回放",
+    "description": {
+      "save_replay_question": "退出时回放将保存在 replays 文件夹中。默认情况下，即使未开启保存回放功能，每局游戏也会记录在 \"replays/last_replay.hpw_replay\" 文件中\n"
+    }
+  },
+  "replay": {
+    "play": "播放",
+    "name": "回放（实验性）",
+    "watch": "观看回放（实验性）",
+    "no_replay": "没有回放文件",
+    "table": {
+      "player": "玩家",
+      "date": "日期",
+      "difficulty": "难度",
+      "levels": "关卡",
+      "score": "得分"
+    },
+    "error": {
+      "while_save_to": "无法将回放保存至"
+    }
+  },
+  "main_menu": {
+    "start": "开始",
+    "info": "信息",
+    "next_bg": "随机背景",
+    "rnd_pal": "切换调色板"
+  },
+  "pause": {
+    "name": "暂停",
+    "screenshot": "屏幕截图",
+    "main_menu": "返回主菜单",
+    "game_exit": "退出游戏"
+  },
+  "options": {
+    "title": "设置",
+    "input": "控制"
+  },
+  "language_menu": {
+    "name": "选择语言",
+    "lang": "语言",
+    "author": "作者",
+    "ver": "版本"
+  },
+  "palette_select": {
+    "title": "调色板",
+    "cur_file": "调色板",
+    "show_gb": "显示指示器"
+  },
+  "graphic_menu": {
+    "title": "画面设置",
+    "desc": "Ctrl+G — 快速进入\nCtrl+R — 快速重置设置",
+    "motion_blur_quality_mul": "动态模糊质量",
+    "blink_particles": "粒子闪烁",
+    "disable_frame_limit": "解除帧率限制",
+    "vsync": "垂直同步",
+    "frame_limit": "帧率上限 (FPS)",
+    "wait_frame": "等待帧渲染完成",
+    "fullscreen": "全屏模式",
+    "show_mouse_cursour": "鼠标光标",
+    "draw_border": "窗口边框",
+    "double_buffering": "双缓冲",
+    "test_image_list": {
+      "title": "背景图像"
+    },
+    "blur_mode": {
+      "title": "图像模糊",
+      "high_desc": "高质量图像模糊可能会降低低配置电脑的性能",
+      "low_desc": "使用简化图像模糊以提高性能",
+      "autoopt_desc": "根据电脑性能自动选择图像模糊质量"
+    },
+    "motion_blur_mode": {
+      "title": "动态模糊",
+      "autoopt_desc": "根据电脑性能自动选择动态模糊质量",
+      "enabled_desc": "为快速移动的物体开启动态模糊；可能会降低低配置电脑的性能",
+      "disabled_desc": "不使用动态模糊以提高性能"
+    },
+    "resize_type": {
+      "name": "画面缩放",
+      "one_to_one": "1:1",
+      "x_only": "适应宽度",
+      "y_only": "适应高度",
+      "full": "拉伸全屏"
+    },
+    "goto_detailed": "详细设置",
+    "pressets": {
+      "name": "画质预设",
+      "default": "自适应",
+      "low_pc": "低",
+      "high_quality": "高",
+      "high_quality_plus_stream": "高（直播推流优化）"
+    },
+    "frame_skip": "跳帧数",
+    "auto_frame_skip": "自动跳帧",
+    "gamma": {
+      "title": "伽马设置",
+      "gamma_value": "伽马值",
+      "description": {
+        "gamma_value": "调整伽马值，使渐变中心的圆点既不会过亮也不会过暗"
+      }
+    },
+    "epilepsy": "极端视觉特效",
+    "motion_blur": {
+      "enable": {
+        "desc": "开启"
+      },
+      "disabled": {
+        "desc": "关闭"
+      }
+    },
+    "enable_motion_interp": {
+      "title": "运动插值",
+      "desc": "插值使物体的移动更加平滑。禁用此选项时，您将看到物体处于其精确的物理坐标位置，但移动可能显得不够连贯\n"
+    },
+    "light_quality": {
+      "title": "闪光效果质量",
+      "disabled": {
+        "title": "无闪光",
+        "desc": "完全关闭光效闪光"
+      },
+      "low": {
+        "title": "低",
+        "desc": "仅显示闪光轮廓，无发光效果"
+      },
+      "medium": {
+        "title": "中",
+        "desc": "使用预渲染的闪光纹理以优化性能"
+      },
+      "high": {
+        "title": "高",
+        "desc": "最高质量的光效闪光（可能会降低性能）"
+      }
+    },
+    "heat_distort_mode": {
+      "title": "空气热浪扭曲",
+      "autoopts_desc": "性能下降时自动关闭空气扭曲效果",
+      "disabled_desc": "关闭空气扭曲效果",
+      "enabled_desc": "冲击波出现时产生空气扭曲效果；可能会显著降低性能\n"
+    },
+    "show_fps": {
+      "title": "显示帧率与帧时间",
+      "desc": "在游戏画面上方显示每秒帧数 (FPS)、帧间隔时间 (Δt) 以及每秒游戏逻辑更新频率 (UPS) 窗口\n"
+    },
+    "description": {
+      "palette_select": "更改每一帧游戏的调色板。调色板文件位于 resources.zip/graphic/images/palettes/ 目录中\n",
+      "epilepsy": "开启高强度图形特效，会严重干扰视觉识别。激活前请务必记住快速重置画面设置的快捷键\n",
+      "motion_blur_quality_mul": "数值越小，移动物体的模糊越平滑，但对 CPU 的负载越高",
+      "blink_particles": "隔帧渲染烟雾和碎片粒子，以便在帧率下降时提高性能",
+      "disable_frame_limit": "关闭帧率限制器。提高操作响应速度，但会增加 CPU 负载",
+      "vsync": "消除画面撕裂，但在屏幕录制时可能会引起延迟。仅在开启双缓冲的全屏模式下生效",
+      "frame_limit": "设置每秒最大帧数",
+      "wait_frame": "仅在当前帧渲染完成后更新游戏逻辑；提高画面移动的平滑度\n",
+      "fullscreen": "将游戏窗口全屏显示",
+      "show_mouse_cursour": "在游戏窗口范围内隐藏系统鼠标光标",
+      "draw_border": "在游戏窗口周围显示边框",
+      "double_buffering": "使帧切换更平滑，但会增加一帧的延迟。关闭此选项也会同时禁用垂直同步",
+      "resize_type": {
+        "y_only": "按窗口高度缩放图像",
+        "x_only": "按窗口宽度缩放图像",
+        "full": "将图像拉伸至整个窗口区域",
+        "one_to_one": "保持像素整数倍缩放"
+      },
+      "pressets": {
+        "default": "自适应模式：当性能下降时，游戏会自动简化图形效果",
+        "low_pc": "适用于低配置电脑：关闭高负载特效以获得最高性能",
+        "high_quality": "最高画质；在低配置系统上可能会降低性能",
+        "high_quality_plus_stream": "与高画质相同，但针对屏幕录制和直播推流优化了参数"
+      },
+      "frame_skip": "渲染时跳过的帧数以节省系统资源；有助于在性能下降时保持运行稳定\n",
+      "auto_frame_skip": "当性能下降时自动开启跳帧"
+    }
+  },
+  "input": {
+    "up": "向上",
+    "down": "向下",
+    "left": "向左",
+    "right": "向右",
+    "enable": "确认 / 应用",
+    "escape": "返回 / 暂停",
+    "fulscrn": "全屏模式",
+    "screenshot": "屏幕截图",
+    "focus": "聚焦与减速（按住）",
+    "shoot": "攻击",
+    "mode": "切换模式",
+    "bomb": "特殊攻击",
+    "exit_and_save": "保存并退出"
+  },
+  "tutorial": {
+    "text": {
+      "move_keys": "移动按键",
+      "wave_warning": "注意闪避",
+      "move_up": "向上移动的速度比向下移动更快",
+      "end": "新手教程已顺利完成",
+      "shoot_key": "射击按键",
+      "energy_info": "射击会消耗能量。\n停止射击时，\n能量会自动恢复\n",
+      "focus_key": "按住此键可减缓移动速度"
+    }
+  },
+  "sound_settings": {
+    "title": "音频设置",
+    "master_gain": {
+      "title": "主音量"
+    },
+    "music_gain": {
+      "title": "音乐音量"
+    },
+    "ui_gain": {
+      "title": "界面音量",
+      "desc": "菜单和界面元素的音效音量"
+    },
+    "sfx_gain": {
+      "title": "音效音量",
+      "desc": "爆炸、射击和游戏事件的音效音量"
+    },
+    "count_buffers": {
+      "title": "音频缓冲区数量",
+      "desc": "增加音频缓冲区数量会提高内存占用，但可消除声音断续现象。最佳值为 3。\n"
+    },
+    "size_buffers": {
+      "title": "音频缓冲区大小",
+      "desc": "增大音频缓冲区尺寸会提高内存占用，但可消除声音断续现象。最佳值为 16 KB。\n"
+    },
+    "count_sounds": {
+      "title": "最大同时发声数",
+      "desc": "限制同时播放的声音数量。数值过低可能导致部分音效无法播放，数值过高则会增加内存消耗。\n"
+    },
+    "device_init_error": "无法初始化默认音频设备。游戏将以静音模式启动。请在音频设置菜单中手动选择音频设备。\n"
+  },
+  "game_opts": {
+    "title": "游戏选项",
+    "priority": {
+      "title": "进程优先级",
+      "low": "低",
+      "normal": "正常",
+      "high": "高",
+      "realtime": "实时",
+      "low_desc": "降低系统负载，但会减少游戏的响应速度",
+      "normal_desc": "操作系统中的标准进程优先级",
+      "high_desc": "提高游戏响应速度，但可能会减慢后台应用程序的运行",
+      "realtime_desc": "为游戏分配最大系统资源，可能会导致其他程序严重卡顿\n"
+    },
+    "rnd_pal": {
+      "title": "随机调色板",
+      "title_after_death": "战败时随机切换调色板",
+      "desc": "每次战败时自动选择随机调色板"
+    },
+    "collider_autoopt": {
+      "title": "自动碰撞优化",
+      "desc": "当对象数量过多导致性能下降时，自动选择更高效的碰撞检测算法；切换瞬间可能会出现短暂卡顿\n"
+    }
+  },
+  "version_info": {
+    "title": "构建信息",
+    "desc": "游戏版本、构建作者及技术信息",
+    "game_ver": "游戏版本",
+    "creation_date_time": "代码更新日期",
+    "build_preset": "构建配置",
+    "for_system": "目标平台"
+  },
+  "locale_select": {
+    "translation": "本地化翻译"
+  },
+  "hud_select": {
+    "title": "游戏界面 (HUD)",
+    "default": "标准界面",
+    "no_image": "无界面图像"
+  },
+  "bgp_select": {
+    "title": "背景选择",
+    "desc": "允许更改游戏主菜单的背景图像",
+    "random_bg": {
+      "title": "随机背景",
+      "desc": "每分钟自动更换一次背景图像"
+    }
+  },
+  "nickname": {
+    "title": "玩家名称",
+    "enter_name": "请输入名称",
+    "press_key": "按",
+    "for_exit": "以继续。",
+    "copy_paste": "要从剪贴板粘贴名称，请按 Ctrl+V 或鼠标右键。若要将文件内容用作名称，请将其编码为 Base64 以避免游戏崩溃\n"
+  },
+  "UI": {
+    "hp": "生命值",
+    "en": "能量",
+    "hud_type": {
+      "name": "界面位置",
+      "none": "关闭",
+      "line_u": "顶部",
+      "line_d": "底部"
+    }
+  },
+  "secret": {
+    "score": "0"
+  },
+  "plyaer": {
+    "ability": {
+      "power_shoot": {
+        "name": "强力射击",
+        "desc_0": "能量充足时可发射强化射击",
+        "desc_1": "增加强化射击的弹药数量及能量消耗\n",
+        "desc_2": "进一步增加弹药数量与能量消耗；弹药击中目标时会产生爆炸\n",
+        "desc_3": "大幅增加强化射击的弹药数量及能量消耗\n"
+      },
+      "invise": {
+        "name": "隐身",
+        "desc_0": "使您的飞船对您和敌人都处于隐身状态。敌人会向随机方向开火。射击时您会显形。得分倍率：x1.1\n",
+        "desc_1": "敌人也会变为隐身状态，但其发射的子弹仍然可见。得分倍率：x1.3\n",
+        "desc_2": "敌人及其子弹均不会在屏幕上显示。得分倍率：x2.5\n",
+        "desc_3": "隐藏所有游戏物体，仅保留界面可见。得分倍率：x4（最高升级等级）\n"
+      },
+      "home": {
+        "name": "俘获敌人",
+        "desc_0": "在敌人正上方保持位置一段时间，即可将其策反至我方阵营直至游戏结束\n",
+        "desc_1": "缩短俘获敌人的时间，并允许策反 Boss\n",
+        "desc_2": "瞬间俘获敌人（最高升级等级）\n"
+      },
+      "fullscreen_shoot": {
+        "name": "弹幕密度",
+        "desc_0": "您的射击将覆盖大部分屏幕，敌人也会以同样方式反击\n",
+        "desc_1": "屏幕上的弹药数量进一步增加\n",
+        "desc_2": "弹药触碰屏幕边缘时会发生反弹\n",
+        "desc_3": "屏幕上的弹药数量达到最大增幅\n"
+      },
+      "speedup": {
+        "name": "加速",
+        "desc_0": "基础移动速度降低，但按住聚焦键将消耗能量激活加速\n",
+        "desc_1": "提高激活加速时的移动速度与能量消耗\n"
+      }
+    }
+  },
+  "epge": {
+    "list_title": "特效列表",
+    "title": "图形后处理特效",
+    "desc": "后处理特效将叠加在游戏画面之上。您可以组合多种特效并调整其参数",
+    "add_new": "添加",
+    "move": {
+      "up": "上移",
+      "down": "下移",
+      "desc": "更改特效的应用顺序"
+    },
+    "preset": {
+      "save": {
+        "title": "保存配置",
+        "desc": "将当前特效设置保存至 preset/graphic/文件名.json\n"
+      },
+      "load": {
+        "title": "加载配置",
+        "desc": "从 preset/graphic/ 目录中的文件加载特效设置\n"
+      }
+    },
+    "effect": {
+      "display_3d": {
+        "name": "老式屏幕矩阵",
+        "desc": "模拟老式手机显示屏的像素矩阵效果"
+      },
+      "color_rotation": {
+        "name": "色相偏移",
+        "desc": "循环偏移调色板颜色"
+      },
+      "crazy_blur": {
+        "name": "画面扭曲",
+        "desc": "非线性扭曲图像比例"
+      },
+      "epilepsy": {
+        "name": "频闪",
+        "desc": "高强度闪烁与色彩切换"
+      },
+      "fading": {
+        "name": "残影衰减",
+        "desc": "平滑衰减上一帧的亮度，产生运动拖尾效果"
+      },
+      "flashes": {
+        "name": "火花",
+        "desc": "在图像表面随机产生点状闪光"
+      },
+      "glow": {
+        "name": "泛光",
+        "desc": "图像高亮区域产生柔和发光效果"
+      },
+      "interlacer": {
+        "name": "隔行扫描",
+        "desc": "交替渲染像素的行与列"
+      },
+      "inversion": {
+        "name": "反色",
+        "desc": "将图像颜色反转为底片效果"
+      },
+      "mirror": {
+        "name": "镜像",
+        "desc": "镜像翻转画面"
+      },
+      "noise": {
+        "name": "噪点",
+        "desc": "叠加视觉颗粒噪点"
+      },
+      "pixelate": {
+        "name": "像素化",
+        "desc": "增大图像像素颗粒尺寸"
+      },
+      "resize": {
+        "name": "帧缩放",
+        "desc": "更改渲染帧的分辨率"
+      },
+      "scanline": {
+        "name": "扫描线",
+        "desc": "模拟阴极射线管 (CRT) 显示器的隔行扫描条纹"
+      },
+      "shaker": {
+        "name": "震动",
+        "desc": "沿坐标轴随机偏移画面"
+      },
+      "shuffler": {
+        "name": "碎片打乱",
+        "desc": "将画面分割成块并随机改变其位置和方向"
+      },
+      "pixels_per_frame": {
+        "name": "逐行扫描渲染",
+        "desc": "模拟显像管电子枪的扫描工作方式"
+      },
+      "fast_hblur": {
+        "name": "快速模糊",
+        "desc": "对图像进行快速水平模糊处理",
+        "param": {
+          "power": {
+            "name": "效果强度",
+            "desc": "像素模糊半径"
+          },
+          "mode": {
+            "name": "模式",
+            "desc": "0 — 普通，1 — 相邻像素模糊，2 — 双向，3 — 精确"
+          }
+        }
+      },
+      "stretch": {
+        "name": "条纹偏移",
+        "desc": "偏移每一个偶数像素条纹",
+        "param": {
+          "shift": {
+            "name": "偏移量",
+            "desc": "条纹偏移的像素距离"
+          },
+          "mode": {
+            "name": "模式",
+            "desc": "0 — 水平，1 — 垂直"
+          },
+          "random": {
+            "name": "随机偏移",
+            "desc": "条纹在 0 到“偏移量”参数值之间随机偏移一定距离"
+          }
+        }
+      },
+      "fast_dither": {
+        "name": "快速抖动",
+        "desc": "快速单色半色调抖动处理",
+        "param": {
+          "mode": {
+            "name": "模式",
+            "desc": "0 — 快速；1 — 误差扩散；\n2 — 带闪烁的误差扩散；\n3 — 加权；4 — 带闪烁的加权\n"
+          }
+        }
+      },
+      "dither_blue_noise": {
+        "name": "蓝噪点抖动",
+        "desc": "使用蓝噪点算法的半色调抖动处理",
+        "param": {
+          "mode": {
+            "name": "模式",
+            "desc": "0 — 快速；1 — 精确"
+          },
+          "use_gamma_corr": {
+            "name": "伽马校正",
+            "desc": "减少亮部区域的过曝"
+          },
+          "use_jitter": {
+            "name": "抖动干扰",
+            "desc": "打乱纹理图案结构"
+          }
+        }
+      }
+    }
+  },
+  "tests": {
+    "title": "调试与测试"
+  },
+  "gpraphic_tests": {
+    "title": "图形测试",
+    "desc": "全面检查图像与精灵渲染的正确性，并进行基础性能测试"
+  },
+  "motion_interpolation_test": {
+    "title": "运动插值测试",
+    "desc": "验证物体运动插值功能的正确性"
+  },
+  "input_delay_test": {
+    "title": "输入延迟测试",
+    "desc": "测量玩家的反应速度",
+    "info_1": "此模式用于测试反应速度：当白色方块出现时，请立即按下按键",
+    "info_2": "",
+    "info_3": "按此键重置："
+  },
+  "vvcard_test": {
+    "title": "虚拟显卡性能测试",
+    "desc": "对虚拟显卡进行压力测试"
+  },
+  "scene_empty": {
+    "title": "空场景",
+    "desc": "已禁用画面渲染与清屏；按任意键退出"
+  },
+  "qr_generator_test": {
+    "title": "二维码生成器",
+    "desc": "使用二维码扫描器验证生成的正确性"
+  },
+  "subpixel_test": {
+    "title": "亚像素精度测试",
+    "desc": "测试亚像素渲染下的移动平滑度"
+  },
+  "interpolation_test": {
+    "title": "缩放插值测试",
+    "desc": "检查图像放大和缩小时的平滑抗锯齿质量"
+  },
+  "random_test": {
+    "title": "随机数生成器测试",
+    "desc": "可视化检查随机数生成器的运行效果"
+  }
+}

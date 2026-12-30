@@ -84,7 +84,7 @@ void delete_all(Str& str, cr<Str> val) {
 
 void replace_all(Str& str, cr<Str> val, cr<Str> new_) {
 #ifdef DEBUG
-  iferror(val == str, "replace_all: need different args \"" + val +
+  fail_if(val == str, "replace_all: need different args \"" + val +
     "\", \"" + new_ + "\"");
 #endif
   while (1) {

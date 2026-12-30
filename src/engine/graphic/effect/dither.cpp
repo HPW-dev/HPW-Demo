@@ -79,14 +79,14 @@ cr<Table> get_table(Dither type) {
   try {
     return map.at(type);
   } catch (...) {
-    log_error << "need impl for other tables";
+    log_error("need impl for other tables");
     return null_table;
   }
 } // get_table
 
 void dither_blend(Image& dst, cr<Image> src, const Vec pos, real alpha,
 Dither type, blend_pf bf) {
-  error("need impl");
+  fail("need impl");
   ret_if (!dst || !src);
   ret_if (alpha <= 0);
   if (alpha >= 1) {

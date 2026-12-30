@@ -28,7 +28,7 @@ struct Scene_interpolation_test::Impl {
 
   inline void load_img() {
     auto spr = hpw::sprites.find("graphic/images/misc/test images/complex test 2.png");
-    iferror(!spr, "sprite not finded");
+    fail_if(!spr, "sprite not finded");
     _img = spr->image();
   }
 
@@ -96,7 +96,7 @@ struct Scene_interpolation_test::Impl {
   inline void draw(Image& dst) const {
     dst.fill({});
 
-    iferror(!_resizer, "resizer is null");
+    fail_if(!_resizer, "resizer is null");
     cauto resized = _resizer(_img,
       std::round(_img.X * smooth_zoom(_scale, 0.1, 2)),
       std::round(_img.Y * smooth_zoom(_scale, 0.1, 2)));

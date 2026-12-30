@@ -1,21 +1,21 @@
 #include "pch.hpp"
 #include "scene-difficulty.hpp"
 
+#include "engine/graphic/image/image.hpp"
 #include "game/scene/common/scene-loading.hpp"
 #include "game/scene/scene-mgr.hpp"
+#include "game/replay/replay.hpp"
 #include "scene-replay-select.hpp"
 #include "scene-game.hpp"
+#include "game/core/difficulty.hpp"
 #include "game/core/canvas.hpp"
 #include "game/core/common.hpp"
-#include "game/core/replays.hpp"
-#include "game/core/difficulty.hpp"
 #include "game/util/locale.hpp"
 #include "game/input/keys.hpp"
 #include "game/menu/advanced-text-menu.hpp"
 #include "game/menu/item/text-item.hpp"
 #include "game/menu/item/list-item.hpp"
 #include "game/menu/item/bool-item.hpp"
-#include "engine/graphic/image/image.hpp"
 
 
 Scene_difficulty::Scene_difficulty() {
@@ -33,20 +33,16 @@ void Scene_difficulty::draw(Image& dst) const {
   menu->draw(dst);
 }
 
-#pragma message("TODO return replays")
-
 void Scene_difficulty::init_menu() {
   Menu_items menu_items {
     new_shared<Menu_text_item>(get_locale_str("difficulty_select.start"), []{
       scene_mgr::add(new_shared<Scene_loading>( []{
-        hpw::replay_read_mode = false;
         hpw::need_tutorial = false;
         scene_mgr::add(new_shared<Scene_game>());
       } ));
     }),
     new_shared<Menu_text_item>(get_locale_str("difficulty_select.start_tutorial"), []{
       scene_mgr::add(new_shared<Scene_loading>( []{
-        hpw::replay_read_mode = false;
         scene_mgr::add(new_shared<Scene_game>(true));
       } ));
     }),
@@ -71,10 +67,9 @@ void Scene_difficulty::init_menu() {
       []{ return scast<std::size_t>(hpw::difficulty); }
     ), // List items (difficulty)
 
-    /* TODO REPLAY
     new_shared<Menu_bool_item>(get_locale_str("difficulty_select.write_replay"),
-      []{ return hpw::enable_replay; },
-      [](const bool val) { hpw::enable_replay = val; },
+      []{ return replay::enabled; },
+      [](const bool val) { replay::enabled = val; },
       get_locale_str("difficulty_select.description.write_replay")
     ),
     // выбор реплея
@@ -83,7 +78,6 @@ void Scene_difficulty::init_menu() {
         scene_mgr::add(new_shared<Scene_replay_select>());
       } ));
     }),
-    */
 
     new_shared<Menu_text_item>(get_locale_str("common.exit"), []{
       scene_mgr::back();

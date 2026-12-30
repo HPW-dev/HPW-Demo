@@ -14,6 +14,7 @@
 #include "game/core/user.hpp"
 #include "game/core/core.hpp"
 #include "port/port.hpp"
+#include "util/logger.hpp"
 
 #ifndef DISABLE_CONFIG
   #include "game/util/game-archive.hpp"
@@ -24,7 +25,7 @@
 //---- Внутренние функции порта ------------------------------------------------
 
 static void soft_exit() {
-  log_info << "software exit...";
+  log_debug("software exit...");
   g_ctx.is_ran = false;
 }
 
@@ -36,7 +37,7 @@ static void set_target_ups(int new_ups) {
 
 // привязка функций порта
 static void init_port_cbs() {
-  log_debug << "init port callbacks...";
+  log_debug("init port callbacks...");
 
   // misc
   Port::make_screenshot = []{ save_screenshot(graphic::canvas); };
@@ -61,7 +62,7 @@ static void init_port_cbs() {
 
 // настроить сид рандома
 static void init_random() {
-  log_debug << "init random seed...";
+  log_debug("init random seed...");
 
   u32_t seed;
   if (g_ctx.custom_seed.has_value()) {
@@ -76,14 +77,14 @@ static void init_random() {
   }
 
   // TODO учесть большой сид
-  log_debug << std::format("seed: {}\n", seed);
+  log_debug("seed: {}\n", seed);
   set_rnd_seed({.old_seed=seed});
 }
 
 // Обработчик для Ctrl+C
 static void signal_handler(int signal) {
   if (signal == SIGINT) {
-    log_warning << "Закрытие через SIGINT...";
+    log_warning("Закрытие через SIGINT...");
     g_ctx.is_ran = false;
   }
 }
@@ -109,8 +110,9 @@ static void process_args(int argc, char** argv) {
       g_ctx.start_fullscreen = true;
     }},
     {{"-d", "--debug"}, "enable debug log stream", [](cr<Str> _){
-      hpw::logger.config.use_stream_debug = true;
-      hpw::forced_debug_log = true;
+      hpw::log_level = logger::Level::Debug;
+      hpw::forced_debug_level = true;
+      logger::set_level(hpw::log_level);
     }},
     {{"-h", "--help", "--info"}, "print this help and exit", [&](cr<Str> val){
       ret.print_info();
@@ -124,7 +126,7 @@ static void process_args(int argc, char** argv) {
       cauto ver = get_game_version();
       cauto creation_date = get_game_creation_date();
       cauto creation_time = get_game_creation_time();
-      log_info << std::format("game version: {} ({} {})", ver, creation_date, creation_time);
+      log_info("game version: {} ({} {})", ver, creation_date, creation_time);
       std::exit(EXIT_SUCCESS);
     }},
   } );
@@ -145,17 +147,15 @@ static void error_cb(int error, Cstr description) {
   if (error == 65540)
     addition_desc += ". Maybe need delete config/config.json";
 
-  error("GLFW error: " << error << ": " << description << addition_desc);
+  fail("GLFW error: " << error << ": " << description << addition_desc);
 }
 
 static void init_port(int argc, char** argv) {
-  log_info << "Common port initialization...";
+  log_debug("Common port initialization...");
 
   std::signal(SIGINT, signal_handler); // для закрытия через Ctrl+C 
 
   process_args(argc, argv); // парс аргументов <--------------------------------
-  hpw::cur_dir = get_launch_dir(); // узнать в какой папке игра запущена
-  log_debug << "launch directory: " << hpw::cur_dir;
 
   init_random();
   print_logo();
@@ -185,15 +185,15 @@ static void init_port(int argc, char** argv) {
 
 //---- Основные функции GLFW3 порта --------------------------------------------
 void glfw3_init(int argc, char** argv) {
-  log_debug << "GLFW3 port initialization...";
+  log_debug("GLFW3 port initialization...");
 
-  iferror(g_ctx.window, "не использовать два окна");
+  fail_if(g_ctx.window, "не использовать два окна");
 
   glfwSetErrorCallback(error_cb);
-  iferror(!glfwInit(), "glfwInit error");
+  fail_if(!glfwInit(), "glfwInit error");
 
   reset_keymap();
-  clear_cur_keys();
+  clear_keys();
 
   init_port(argc, argv);
   init_window();
@@ -245,7 +245,7 @@ void glfw3_sync() {
 }
 
 void glfw3_finalize() {
-  log_debug << "GLFW3 finalization...";
+  log_debug("GLFW3 finalization...");
   cleanup_opengl();
 
   if (g_ctx.window) {

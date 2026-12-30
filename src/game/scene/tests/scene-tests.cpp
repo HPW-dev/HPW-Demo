@@ -8,6 +8,7 @@
 #include "game/scene/tests/scene-subpixel-test.hpp"
 #include "game/scene/tests/scene-vvcard-test.hpp"
 #include "game/scene/tests/scene-random-test.hpp"
+#include "game/scene/tests/scene-replay-test.hpp"
 #include "game/scene/scene-mgr.hpp"
 #include "game/util/resource-helper.hpp"
 #include "game/util/locale.hpp"
@@ -46,6 +47,7 @@ struct Scene_tests::Impl {
         {"interpolation_test", []{ scene_mgr::add(new_shared<Scene_interpolation_test>()); }},
         {"qr_generator_test", []{ scene_mgr::add(new_shared<Scene_qr_generator_test>()); }},
         {"subpixel_test", []{ scene_mgr::add(new_shared<Scene_subpixel_test>()); }},
+        {"replay_test", []{ scene_mgr::add(new_shared<Scene_replay_test>()); }},
       }
     );
   }

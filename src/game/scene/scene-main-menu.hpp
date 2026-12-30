@@ -18,7 +18,7 @@ class Sprite;
 // стартовое меню игры
 class Scene_main_menu final: public Scene {
   Unique<Menu> menu {};
-  Unique<Sprite> logo {};
+  Unique<Sprite> _logo {};
   Vec logo_pos {};
   std::once_flag m_logo_load_once {};
   Strs m_logo_names {};       // пути к картинкам для лого

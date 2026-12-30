@@ -94,7 +94,7 @@ inline Strs split_args_str(cr<Str> cmd_and_args) {
 void Cmd::impl_exec(cr<Str> cmd_and_args) {
   cauto splited = split_args_str(cmd_and_args);
   crauto command = find_command(splited.at(0));
-  iferror(!command, "not finded command \"" << cmd_and_args << "\"");
+  fail_if(!command, "not finded command \"" << cmd_and_args << "\"");
   command->exec(splited);
 }
 
@@ -119,8 +119,8 @@ Strs Cmd::command_matches(cr<Str> cmd_and_args) {
   cauto args = split(cmd_and_args, ' ');
   cauto cmd_name = str_tolower( args.at(0) );
   auto ret = find_cmd_name_matches(cmd_name);
-  for (rauto cmd_name: ret)
-    cmd_name += ' ';
+  for (rauto name: ret)
+    name += ' ';
 
   // если команда введена не до конца, то показать только совпадения
   auto cmd = find_command(cmd_name);
@@ -135,9 +135,9 @@ Strs Cmd::command_matches(cr<Str> cmd_and_args) {
 void Cmd::print_to_console(cr<Str> text, bool is_error) const {
   ret_if(!m_log_console);
   if (is_error)
-    log_error << text;
+    log_error("{}", text);
   else
-    log_info << text;
+    log_info("{}", text);
 }
 
 void Cmd::print_to_screen(cr<Str> text) const {

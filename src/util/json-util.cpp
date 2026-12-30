@@ -20,9 +20,9 @@ void save(cr<nlohmann::json> src, cr<Str> path_, bool readable) {
   conv_sep(path);
 
   auto file = open_ofstream(path);
-  iferror (!file.is_open(), "error while saving JSON-file \"" + path + "\"");
+  fail_if (!file.is_open(), "error while saving JSON-file \"" + path + "\"");
   
-  log_debug << "saving to JSON-file \"" << path << "\"...";
+  log_debug("saving to JSON-file '{}'...", path);
   if (readable)
     file << src.dump(2);
   else
@@ -37,20 +37,20 @@ void load(nlohmann::json& dst, cr<Str> path_, bool make_if_not_exist) {
 
   // если файл не вышло открыть, пытаться его создать:
   if (file.is_open()) {
-    log_debug << "loaded JSON-file \"" << path << "\"";
+    log_debug("loaded JSON-file '{}'", path);
   } else {
     if (make_if_not_exist) {
-      log_warning << "JSON-file \"" << path << "\" not loaded";
+      log_warning("JSON-file '{}' not loaded", path);
       file.close();
-      log_info << "creating empty JSON-file...";
+      log_info("creating empty JSON-file...");
       auto ofile = open_ofstream(path);
-      iferror(!ofile.is_open(),
+      fail_if(!ofile.is_open(),
         "error while creating empty JSON-file \"" << path << "\"");
       ofile << "{}\n";
       ofile.close();
       file = open_ifstream(path);
     } else {
-      error("JSON-file \"" << path << "\" not loaded");
+      fail("JSON-file \"" << path << "\" not loaded");
     }
   }
 
@@ -59,7 +59,7 @@ void load(nlohmann::json& dst, cr<Str> path_, bool make_if_not_exist) {
   } catch (cr<nlohmann::json::parse_error> e) {
     const Str msg = "error while parsing JSON data from \"" + path + "\":\n"
       + "  " + e.what();
-    error(msg);
+    fail(msg);
   }
 }
 
@@ -77,7 +77,7 @@ String_table_utf32& table, cr<Str> key, cr<nlohmann::json> value) {
     for (crauto [k, v]: value.items())
       _get_string_table_utf32(table, key + "." + k, v);
   } else {
-    error("WTF?");
+    fail("WTF?");
   }
 }
 

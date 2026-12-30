@@ -28,7 +28,7 @@ void add(cr<Str> name) {
   try {
     add(find_scene(name));
   } catch (...) {
-    error("error while going to scene \"" + name + "\"");
+    fail("error while going to scene \"" + name + "\"");
   }
 }
 
@@ -91,6 +91,12 @@ void clear() {
   g_status.empty = true;
   g_actions = {};
   g_scenes.clear();
+}
+
+std::optional<Str> current_scene_name() {
+  cauto cur = current();
+  ret_if (cur, cur->name());
+  return {};
 }
 
 } // scene_mgr ns

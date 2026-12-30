@@ -1,4 +1,5 @@
 #include "pch.hpp"
+
 #include <dr_libs/dr_flac.h>
 #include "audio-io.hpp"
 #include "audio.hpp"
@@ -8,9 +9,10 @@
 #define STB_VORBIS_HEADER_ONLY
 #include <stb/stb_vorbis.c>
 
+
 // угадать формат файла по имени
 [[nodiscard]] Audio::Compression quess_format(cr<Str> file_name) {
-  iferror(file_name.empty(), "empty audio file name");
+  fail_if(file_name.empty(), "empty audio file name");
 
   auto ext = std::filesystem::path(file_name).extension().string();
   ext = str_tolower(ext);
@@ -28,7 +30,7 @@
     return extension_table.at(ext);
   } catch(...) {}
 
-  error("error format detection for audio file \"" << file_name << "\"");
+  fail("error format detection for audio file \"" << file_name << "\"");
   return {};
 } // quess_format
 
@@ -56,27 +58,22 @@ Audio load_flac(cr<Bytes> mem, cr<Str> path) {
     case 8: ret.format = Audio::Format::raw_pcm_u8; break;
     case 16: ret.format = Audio::Format::raw_pcm_s16; break;
     case 32: ret.format = Audio::Format::pcm_f32; break;
-    default: error("Error while reading FLAC sample format");
+    default: fail("Error while reading FLAC sample format");
   }
   ret.set_path(path);
   ret.data = std::move(mem);
   ret.compression = Audio::Compression::flac;
   drflac_free(flac_info, {});
 
-  log_debug
-    <<   "chans:"   << ret.channels
-    //<< ", compr:"   << scast<int>(ret.compression)
-    //<< ", format:"  << scast<int>(ret.format)
-    << ", freq:"    << ret.frequency
-    << ", bytes:"   << ret.data.size()
-    << ", samp's':" << ret.samples
-    << '\n';
+  log_debug(
+    "chans:{}, freq:{}, bytes:{}, samp's':{}\n", ret.channels, ret.frequency,
+      ret.data.size(), ret.samples);
   return ret;
 }
 
 Audio load_opus(cr<Bytes> mem, cr<Str> path) {
   // TODO
-  error("need impl for Opus loader");
+  fail("need impl for Opus loader");
   Audio ret;
   ret.set_path(path);
   return ret;
@@ -100,27 +97,27 @@ Audio load_vorbis(cr<Bytes> mem, cr<Str> path) {
   ret.frequency = vorbis_info.sample_rate;
   ret.data = std::move(mem);
   ret.samples = stream_length_in_samples;
-  log_debug << "channels: "    << ret.channels;
-  log_debug << "compression: " << scast<int>(ret.compression);
-  log_debug << "format: "      << scast<int>(ret.format);
-  log_debug << "frequency: "   << ret.frequency;
-  log_debug << "data.sz: "     << ret.data.size();
-  log_debug << "samples: "     << ret.samples;
+  log_debug("channels: {}"   , ret.channels);
+  log_debug("compression: {}", scast<int>(ret.compression));
+  log_debug("format: {}"     , scast<int>(ret.format));
+  log_debug("frequency: {}"  , ret.frequency);
+  log_debug("data.sz: {}"    , ret.data.size());
+  log_debug("samples: {}"    , ret.samples);
   return ret;
 } // load_vorbis
 
 Audio load_audio_from_memory(cr<File> file) {
   cauto path = file.get_path();
-  iferror(path.empty(), "load_audio_from_memory: file.path is empty");
+  fail_if(path.empty(), "load_audio_from_memory: file.path is empty");
   cauto format = quess_format(path);
   switch (format) {
     case Audio::Compression::raw:    return load_raw(file.data, path);    break;
     case Audio::Compression::flac:   return load_flac(file.data, path);   break;
     case Audio::Compression::opus:   return load_opus(file.data, path);   break;
     case Audio::Compression::vorbis: return load_vorbis(file.data, path); break;
-    default: error("unsupported audio compression format");
+    default: fail("unsupported audio compression format");
   }
-  error("audio file \"" << path << "\" not loaded (from memory)");
+  fail("audio file \"" << path << "\" not loaded (from memory)");
   return {};
 }
 
@@ -132,8 +129,8 @@ Audio load_audio(cr<Str> file_name) {
     case Audio::Compression::flac:   return load_flac(file.data, file_name);   break;
     case Audio::Compression::opus:   return load_opus(file.data, file_name);   break;
     case Audio::Compression::vorbis: return load_vorbis(file.data, file_name); break;
-    default: error("unsupported audio compression format");
+    default: fail("unsupported audio compression format");
   }
-  error("audio file \"" << file_name << "\" not loaded");
+  fail("audio file \"" << file_name << "\" not loaded");
   return {};
 }

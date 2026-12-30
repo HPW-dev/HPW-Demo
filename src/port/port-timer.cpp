@@ -116,8 +116,8 @@ void delay_sec(const Seconds seconds) {
 }
 
 void calibrate_delay(const Seconds target) {
-  log_info << "Timer calibration...";
-  log_debug << std::format("целевая задержка {} сек.", target);
+  log_info("Timer calibration...");
+  log_debug("целевая задержка {} сек.", target);
   assert(target >= 1.0 / 10'000.0 && target <= 1.0);
 
   struct Timer_stat {
@@ -158,8 +158,7 @@ void calibrate_delay(const Seconds target) {
     stat.signed_error = avg - target;
     stat.abs_error = std::abs(stat.signed_error);
 
-    log_debug << std::format("погрешность {:.<22} {} Сек",
-      stat.name, n2s(stat.signed_error, 14));
+    log_debug("погрешность {:.<22} {} Сек", stat.name, n2s(stat.signed_error, 14));
   }
 
   // найти самый точный таймер
@@ -172,7 +171,7 @@ void calibrate_delay(const Seconds target) {
   //  set_timer сбрасывает погрешность, так что она обновляется тут:
   g_delay_error = best_timer->signed_error;
 
-  log_debug << std::format("коррекция таймера: {} сек.", n2s(g_delay_error, 14));
+  log_debug("коррекция таймера: {} сек.", n2s(g_delay_error, 14));
 }
 
 void set_timer(cr<Str> name) {
@@ -201,12 +200,37 @@ void set_timer(cr<Str> name) {
 
   // При ручной смене таймера сбрасываем старую калибровку
   g_delay_error = 0.0;
-  log_info << "Selected timer: " << g_timer_name;
+  log_info("Selected timer: {}", g_timer_name);
 } // set_timer
 
 Str get_timer() { return g_timer_name; }
 
-Seconds system_uptime() {
-  return std::chrono::duration_cast<std_seconds>(
-    std::chrono::steady_clock::now().time_since_epoch()).count();
+u64_t get_unix_time() {
+  using namespace std::chrono;
+  return scast<u64_t>(duration_cast<seconds>(system_clock::now().time_since_epoch()).count());
 }
+
+[[nodiscard]] Str format_unix_time_local(u64_t unix_sec, char time_separator) {
+  ret_if (unix_sec == 0, "??");
+
+  ::_tzset(); // принудительно обновляет часовой пояс из ОС
+  const auto time = scast<std::time_t>(unix_sec);
+  std::tm tm_buf{};
+  ::localtime_s(&tm_buf, &time);
+
+  return std::format("{:02}{}{:02}{}{:02} @ {:02}.{:02}.{:04}",
+    tm_buf.tm_hour, time_separator, tm_buf.tm_min, time_separator, tm_buf.tm_sec,
+    tm_buf.tm_mday, tm_buf.tm_mon + 1, tm_buf.tm_year + 1900
+  );
+}
+
+[[nodiscard]] Str format_unix_time_duration(u64_t start_ts, u64_t end_ts) {
+  const u64_t diff = (end_ts >= start_ts) ? (end_ts - start_ts) : 0;
+
+  const u64_t hours   = diff / 3600;
+  const u64_t minutes = (diff % 3600) / 60;
+  const u64_t seconds = diff % 60;
+
+  return std::format("{:02}:{:02}:{:02}", hours, minutes, seconds);
+}
+

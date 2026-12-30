@@ -38,11 +38,17 @@ void operator()(cr<cmd::brightness> cmd, Image& dst) {
 
 // быстрая вставка
 void operator()(cr<cmd::fast_blit> cmd, Image& dst) {
-  insert_fast(dst, cmd.img);
+  ret_if (!cmd.img);
+
+  if (cmd.bf == &blend_past)
+    insert_fast(dst, *cmd.img);
+  else
+    insert(dst, *cmd.img, {}, cmd.bf, cmd.bf_opt);
 }
 
 // Отрисовка спрайта
 void operator()(cr<cmd::sprite> cmd, Image& dst) {
+  ret_if(!cmd.spr);
   ++_rendered_sprite;
 
   // причины, по которым не надо рисовать спрайт:
@@ -54,7 +60,7 @@ void operator()(cr<cmd::sprite> cmd, Image& dst) {
   }
   
   if (draw_me)
-    insert(dst, cmd.spr, cmd.pos, cmd.bf, cmd.bf_opt);
+    insert(dst, *cmd.spr, cmd.pos, cmd.bf, cmd.bf_opt);
 }
 
 // Отрисовка текста

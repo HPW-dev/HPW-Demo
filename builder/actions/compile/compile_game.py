@@ -24,6 +24,9 @@ def compile_game(tgt: Target, ctx: Context, host: Host):
   if tgt.use_openmp:
     tgt.options.append('fopenmp')
 
+  # for std::print
+  tgt.linked_libs.append('-lstdc++exp')
+
   if host.system == Sys_name.windows:
     if ctx.static_linking:
       tgt.defines.append('AL_LIBTYPE_STATIC') # для статического OpenAL-soft
@@ -137,6 +140,7 @@ def compile_game(tgt: Target, ctx: Context, host: Host):
   tgt.sources.extend(find(f'{src_dir}game/bgp/legacy/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}game/bgp/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}game/vvcard/*.cpp'))
+  tgt.sources.extend(find(f'{src_dir}game/replay/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}game/input/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}game/core/*.cpp'))
   tgt.sources.extend(find(f'{src_dir}game/menu/item/*.cpp'))

@@ -28,12 +28,12 @@ Direct* Direct::operator =(cr<Direct> other) {
       this->sprite = this_sprite;
     } else { // если нет в банке, то сгенерить копию
       crauto other_sprite = other.sprite.lock();
-      rauto this_sprite = hpw::sprites.push(
+      rauto this_sprite2 = hpw::sprites.push(
         other_sprite->get_path() + ".copy",
         new_shared<Sprite>(*other_sprite)
       );
-      this_sprite->set_generated(true);
-      this->sprite = this_sprite;
+      this_sprite2->set_generated(true);
+      this->sprite = this_sprite2;
     }
   }
 

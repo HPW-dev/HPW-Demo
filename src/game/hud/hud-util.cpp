@@ -13,9 +13,9 @@ sconst std::map<Str, Hud_maker> g_huds {
   {"ASCI", []{ return new_unique<Hud_asci>(); }},
   {"HEX", []{ return new_unique<Hud_hex>(); }},
   {"ROMAN I", []{ return new_unique<Hud_roman>(); }},
-  //{"ROMAN II", []{ error("need impl for Roman II HUD"); return Unique<Hud>{}; }}, // TODO
-  //{"BRAILLE", []{ error("need impl for Braille HUD"); return Unique<Hud>{}; }}, // TODO
-  //{"MINIMAL", []{ error("need impl for Minimal HUD"); return Unique<Hud>{}; /*return new_unique<Hud_minimal>();*/ }}, // TODO
+  //{"ROMAN II", []{ fail("need impl for Roman II HUD"); return Unique<Hud>{}; }}, // TODO
+  //{"BRAILLE", []{ fail("need impl for Braille HUD"); return Unique<Hud>{}; }}, // TODO
+  //{"MINIMAL", []{ fail("need impl for Minimal HUD"); return Unique<Hud>{}; /*return new_unique<Hud_minimal>();*/ }}, // TODO
   {"NONE", []{ return new_unique<Hud_none>(); }},
 };
 
@@ -25,8 +25,8 @@ Unique<Hud> make_hud(cr<Str> name) {
   try {
     return ::g_huds.at(str_toupper(name)) ();
   } catch (...) {
-    log_warning << "не удалось создать интерфейс с именем \"" + name +
-      "\". Будет создан Hud_asci по умолчанию";
+    log_warning("не удалось создать интерфейс с именем '{}'.",
+      " Будет создан Hud_asci по умолчанию", name);
   }
 
   return new_unique<Hud_asci>();

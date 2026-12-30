@@ -67,10 +67,10 @@ struct Scene_epge_list::Impl {
         epge->localized_name(),
         [_name=name]{
           scene_mgr::back();
-          auto epge = make_epge(_name);
-          assert(epge);
-          scene_mgr::add( new_shared<Scene_epge_config>(epge.get()) );
-          graphic::epges.emplace_back(std::move(epge));
+          auto new_epge = make_epge(_name);
+          assert(new_epge);
+          scene_mgr::add( new_shared<Scene_epge_config>(new_epge.get()) );
+          graphic::epges.emplace_back(std::move(new_epge));
         },
         []{ return utf32{}; },
         desc

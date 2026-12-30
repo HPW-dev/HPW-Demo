@@ -116,8 +116,10 @@ struct Scene_vvcard_test::Impl {
     _frames[4] = &find_sprite_safe("graphic/images/gameplay/bullets/blinker/5.png");
   }
 
-  [[nodiscard]] cr<Sprite> get_frame(uint frame) const {
-    return *_frames.at(frame);
+  [[nodiscard]] cp<Sprite> get_frame(uint frame) const {
+    cauto res = _frames.at(frame);
+    assert(res);
+    return res;
   }
 
   void draw_legacy(Image& dst) const {
@@ -128,7 +130,7 @@ struct Scene_vvcard_test::Impl {
     #endif
 
     for (rauto o: _objects)
-      insert(dst, get_frame(o.frame), o.phys.get_pos());
+      insert(dst, *get_frame(o.frame), o.phys.get_pos());
 
     // показать фпс
     cauto fps_txt = U"FPS " + n2s<utf32>(graphic::cur_fps, 1) + U'\n'

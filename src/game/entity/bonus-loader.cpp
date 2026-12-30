@@ -9,7 +9,7 @@ struct Bonus_loader::Impl {
   }
 
   inline Entity* operator()(Entity* master, const Vec pos, Entity* parent) {
-    error("нужна реализация");
+    fail("нужна реализация");
   }
 }; // Impl
 

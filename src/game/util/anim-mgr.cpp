@@ -17,7 +17,7 @@ std::unordered_map<Str, Shared<Anim>> g_table {};
 std::size_t anim_count() { return g_table.size(); }
 
 void add_anim(cr<Str> str, cr<Shared<Anim>> new_anim) {
-  log_debug << "Anim_mgr.add_anim: \"" + str + "\"";
+  log_debug("Anim_mgr.add_anim: '{}'", str);
   auto str_low = str_tolower(str);
   new_anim->set_name(str_low);
   g_table[str_low] = new_anim; 
@@ -43,17 +43,16 @@ cr<Shared<Anim>> find_anim(cr<Str> name) {
     return g_table.at(str_tolower(name));
   } catch (...) {
     if (anim_mgr::lazy_load_anim) {
-      log_debug << "анимация \"" + name + "\" не загружена.\n"
-        "загрузка \"" + name + "\"";
+      log_debug("анимация '{}'не загружена.\nзагрузка '{}'...", name, name);
       add_anim(name, load_from_config(name));
 
       try {
         return g_table.at(str_tolower(name));
       } catch (...) {
-        log_error << "не удалось загрузить \"" + name + "\"";
+        log_error("не удалось загрузить '{}'", name);
       }
     } else {
-      log_error << "Anim_mgr.find_anim: animation \"" << name << "\" not found";
+      log_error("Anim_mgr.find_anim: animation '{}' not founded", name);
     }
   }
 
@@ -102,7 +101,7 @@ static auto find_helper (cr<Str> name) {
 
 std::size_t get_id(cr<Str> name) {
   auto [anims, finded] = find_helper(name);
-  iferror(finded == anims.end(), "entity name \"" << name << "\" not found");
+  fail_if(finded == anims.end(), "entity name \"" << name << "\" not found");
   return std::distance(anims.begin(), finded);
 }
 
@@ -121,7 +120,7 @@ void load_animations() {
 // создаёт спрайт только с белыми контурами по исходному спрайту
 static Sprite extract_contour(cr<Sprite> src) {
   if (!src) {
-    log_warning << "extract_contour src is empty";
+    log_warning("extract_contour src is empty");
     return {};
   }
   // расширение спрайта во все стороны на 1 пиксель (нужна только маска)

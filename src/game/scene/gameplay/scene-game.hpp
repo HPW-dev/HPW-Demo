@@ -21,9 +21,7 @@ private:
   
   void init_levels();
   void init_entitys();
-  void replay_init();
   void post_draw(Image& dst) const;
   void draw_border(Image& dst) const; // рамка по краям экрана
   Vec get_level_vel() const; // безопасно получить сдвиг кординат уровня
-  void save_named_replay();
 };

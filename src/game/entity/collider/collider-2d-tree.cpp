@@ -11,6 +11,7 @@ using Collidables = Vector<Collidable*>;
 inline void test_collide(Collidable& a, Collidable& b) {
   ret_if (!a.collision_possible(b));
   ret_if (!a.hitbox_test(b));
+  #pragma omp critical
   a.collide_with(b);
 }
 
@@ -60,8 +61,8 @@ struct Node {
   } // split
 
   // добавляет объект в нужные ветви в зависимости от выбранной оси x_axis
-  inline void push_to_list(Vec lu, Vec rd,
-  cr<Unique<Node>> a, cr<Unique<Node>> b, Collidable* const ent) {
+    inline void push_to_list(Vec lu, Vec rd,
+  cr<Unique<Node>> node_a, cr<Unique<Node>> node_b, Collidable* const ent) {
     cauto pos = ent->phys.get_pos();
     crauto hitbox = ent->get_hitbox();
     assert(hitbox);
@@ -73,24 +74,24 @@ struct Node {
     rd.y = pos.y + hitbox->simple.offset.y + hitbox->simple.r;
 
     if (this->x_axis) {
-      if (rd.x < a->area.pos.x + a->area.size.x) {
-        a->list.push_back(ent);
+      if (rd.x < node_a->area.pos.x + node_a->area.size.x) {
+        node_a->list.push_back(ent);
       } else {
-        b->list.push_back(ent);
+        node_b->list.push_back(ent);
         /* если объект залазит на чужую
         территорию, то добавить его в списки там */
-        if (lu.x < a->area.pos.x + a->area.size.x)
-          a->list.push_back(ent);
+        if (lu.x < node_a->area.pos.x + node_a->area.size.x)
+          node_a->list.push_back(ent);
       }
     } else {
-      if (rd.y < a->area.pos.y + a->area.size.y) {
-        a->list.push_back(ent);
+      if (rd.y < node_a->area.pos.y + node_a->area.size.y) {
+        node_a->list.push_back(ent);
       } else {
-        b->list.push_back(ent);
+        node_b->list.push_back(ent);
         /* если объект залазит на чужую
         территорию, то добавить его в списки там */
-        if (lu.y < a->area.pos.y + a->area.size.y)
-          a->list.push_back(ent);
+        if (lu.y < node_a->area.pos.y + node_a->area.size.y)
+          node_a->list.push_back(ent);
       }
     }
   }
@@ -164,8 +165,10 @@ struct Node {
     cauto entitys_sz = list.size();
     ret_if (entitys_sz < 2);
 
-    if (entitys_sz == 2)
+    if (entitys_sz == 2) {
       test_collide(*list[0], *list[1]);
+      return;
+    }
     
     for (std::size_t a_i = 0;       a_i < entitys_sz - 1; ++a_i)
     for (std::size_t b_i = a_i + 1; b_i < entitys_sz;     ++b_i)

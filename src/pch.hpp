@@ -11,9 +11,9 @@
 #include <functional>
 #include <filesystem>
 #include <algorithm>
-#include <algorithm>
+#include <exception>
 #include <stdexcept>
-#include <stdexcept>
+#include <expected>
 #include <iostream>
 #include <stdfloat>
 #include <cstdint>
@@ -59,6 +59,7 @@
 #include "util/unicode.hpp"
 #include "util/polygon.hpp"
 #include "util/average.hpp"
+#include "util/logger.hpp"
 #include "util/circle.hpp"
 #include "util/random.hpp"
 #include "util/macro.hpp"
@@ -67,6 +68,5 @@
 #include "util/path.hpp"
 #include "util/rect.hpp"
 #include "util/str.hpp"
-#include "util/log.hpp"
 #include "util/mat.hpp"
 #include "util/vec.hpp"

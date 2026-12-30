@@ -80,14 +80,14 @@ struct Menu::Impl {
   , _items(items)
   {
     if (_items.empty())
-      log_warning << "_items empty";
+      log_debug("_items empty");
   }
 
   // перейти к следующему элементу
   inline void next_item() {
     ret_if(_items.empty());
     if (_items.empty())
-      log_warning << "Menu.next_item: _items is empty";
+      log_debug("Menu.next_item: _items is empty");
     
     ++_cur_item;
     if (_cur_item >= _items.size())
@@ -98,7 +98,7 @@ struct Menu::Impl {
   inline void prev_item() {
     ret_if(_items.empty());
     if (_items.empty())
-      log_debug << "Menu.prev_item: _items is empty";
+      log_debug("Menu.prev_item: _items is empty");
     if (_cur_item == 0) {
       _cur_item = _items.size() - 1;
       return;
@@ -163,7 +163,7 @@ struct Menu::Impl {
 
   inline void set_cur_item_id(std::size_t id) {
     if (id >= _items.size()) {
-      log_warning << "menu item id " << id << " not selected (max " << _items.size() << ")";
+      log_warning("menu item id {}  not selected (max {})", id, _items.size());
       return;
     }
 

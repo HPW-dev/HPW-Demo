@@ -11,8 +11,10 @@ extern "C" {
 // http://mollyrocket.com/849 
 //----------------------------------------------------------------------------- 
 
-struct _vec2 { float x; float y; }; 
-typedef struct _vec2 vec2; 
+typedef struct {
+  float x;
+  float y;
+} vec2;
 
 int gjk (const vec2* vertices1, size_t count1, const vec2* vertices2, size_t count2);
 

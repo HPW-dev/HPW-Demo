@@ -76,7 +76,7 @@ inline void load_hitbox(Anim& anim, cr<nlohmann::json> hitbox_node) {
 } // save_hitbox
 
 void read_anims(cr<nlohmann::json> src) {
-  log_debug << "read all anims...";
+  log_debug("read all anims...");
 
   // прочитать все анимации
   auto animations_node = src["animations"];
@@ -147,7 +147,7 @@ Shared<Anim> read_anim(cr<nlohmann::json> anim_node) {
 } // read_anim
 
 void save_anims(nlohmann::json& dst, cr<Str> save_path) {
-  log_info << "save all anims...";
+  log_info("save all anims...");
   dst.clear();
 
   // нода с анимациями

@@ -31,13 +31,13 @@ cr<nlohmann::json> item_node, cr<Action_table> actions) {
   try {
     action = actions.at(action_name);
   } catch (...) {
-    log_warning << "не удалось привязать действие \"" << action_name
-      << "\" для кнопки \"" << utf32_to_8(title) << "\"";
+    log_warning("не удалось привязать действие '{}' для кнопки '{}'",
+      action_name, utf32_to_8(title));
   }
 
   #ifndef RELEASE
   cauto getter_name = item_node.value("getter", Str{});
-  iferror(!getter_name.empty(), "этот функционал был удалён 04.05.2025");
+  fail_if(!getter_name.empty(), "этот функционал был удалён 04.05.2025");
   #endif
 
   auto getter = []->utf32 { return {}; };
@@ -60,7 +60,7 @@ inline static Shared<Menu_item> make_menu_item(cr<nlohmann::json> item_node, cr<
   ret_if(type == "locale_select", make_locale_select_item(item_node, actions));
   ret_if(type == "back_item", make_back_item(item_node, actions));
   ret_if(type == "exit_item", make_exit_item(item_node, actions));
-  error("неизвестный тип элемента меню: \"" << type << "\"");
+  fail("неизвестный тип элемента меню: \"" << type << "\"");
   return {};
 }
 
