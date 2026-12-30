@@ -1,6 +1,7 @@
 {
   "C_Cpp.default.cppStandard": "c++26",
   "C_Cpp.default.cStandard": "c23",
+  "C_Cpp.intelliSenseEngine": "disabled",
   "files.eol": "\n",
   "files.watcherExclude": {
     ".git/objects/**": true,
@@ -8,11 +9,22 @@
     ".hg/store/**": true,
     "*/.git/objects/**": true,
     "*/.git/subtree-cache/**": true,
-    "*/.hg/store/**": true
+    "*/.hg/store/**": true,
+    "**/build/**": true,
+    "**/out/**": true
   },
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
   "editor.unicodeHighlight.ambiguousCharacters": false,
   "editor.unicodeHighlight.nonBasicASCII": false,
-  "editor.rulers": [80, 120]
+  "editor.rulers": [80, 120],
+  "clangd.path": "O:/dev/mingw64-clang/bin/clangd.exe",
+  "clangd.arguments": [
+    "--query-driver=O:/dev/mingw64-clang/bin/*",
+    "--pch-storage=disk",
+    "--background-index=false",
+    "-j=6"
+  ],
+  "typescript.disableAutomaticTypeAcquisition": true,
+  "search.followSymlinks": false
 }
