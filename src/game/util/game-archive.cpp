@@ -4,15 +4,19 @@
 #include "game/core/common.hpp"
 #include "game/util/config.hpp"
 #include "util/logger.hpp"
+#include "util/str-util.hpp"
 
 
 void init_archive() {
 #ifndef DISABLE_ARCHIVE
   try {
     cauto data_path = hpw::config.value(
-      nlohmann::json::json_pointer("/path/resources"), hpw::cur_dir + hpw::data_path);
-    log_info("загрузка архива ресурсов из '{}'...", data_path);
-    init_unique(hpw::archive, data_path);
+      nlohmann::json::json_pointer("/path/resources"), hpw::data_path);
+    auto path = hpw::cur_dir + data_path;
+    conv_sep(path);
+    
+    log_info("загрузка архива ресурсов из '{}'...", path);
+    init_unique(hpw::archive, path);
 
     log_debug("...загружен.");
     return;

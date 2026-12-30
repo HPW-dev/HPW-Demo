@@ -192,7 +192,7 @@ File load_res(cr<Str> name) {
 #if !defined(EDITOR) && !defined(DISABLE_ARCHIVE)
   try {
     if (!hpw::archive) {
-      log_warning("hpw::archive не инициализирован. Попытка загрузиться...");
+      log_debug("hpw::archive не инициализирован. Попытка загрузиться...");
       init_archive();
     }
     
