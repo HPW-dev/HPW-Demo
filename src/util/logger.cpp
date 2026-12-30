@@ -33,7 +33,10 @@ struct State {
   std::atomic<Level> min_level{Level::Info};
 
   State() {
-#ifdef _WIN32
+  #ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+
     for (DWORD std_handle : {STD_OUTPUT_HANDLE, STD_ERROR_HANDLE}) {
       HANDLE hOut = GetStdHandle(std_handle);
       if (hOut != INVALID_HANDLE_VALUE && hOut != nullptr) {
@@ -44,7 +47,7 @@ struct State {
         }
       }
     }
-#endif
+  #endif
     g_alive.store(true, std::memory_order_release);
   }
 
